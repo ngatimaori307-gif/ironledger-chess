@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-fd3ad9d02c2a";
+const CACHE = "ilc-4f11cf16ec33";
 const FILES = [
 "./",
 "index.html",
