@@ -19,10 +19,10 @@ const EMB_PATHS = {                                           // Iron Ledger's d
 };
 const EMB_OF = { "⚔": "swords", "🛡": "shield", "⚙": "gear", "🧠": "brain", "♜": "ladder", "♞": "knight" };
 /* 1.21.0 — the medallions as his son's pictures (Iron Ledger v8.68: cut out of their black and brought to one palette by Iron Ledger's
-   tools/emblem_cutout.py), img/emblems/<name>.png, 96 px. A sign with a picture shows it; the knight (no picture yet) and any picture that
-   fails to load keep the drawn medallion above. */
+   tools/emblem_cutout.py), img/emblems/<name>.png, 96 px. A sign with a picture shows it (all six now); any picture that
+   fails to load falls back to the drawn medallion above. */
 const EMB_PIC_DIR = "img/emblems/", EMB_PIC_PX = 96;
-const EMB_PICS = new Set(["brain", "gear", "ladder", "shield", "swords"]);
+const EMB_PICS = new Set(["brain", "gear", "knight", "ladder", "shield", "swords"]);
 function embPic(span, name) {                                  // the picture, or the drawn medallion if it can't be loaded
   const img = document.createElement("img"); img.className = "emb-img"; img.alt = ""; img.decoding = "async";
   img.width = img.height = EMB_PIC_PX; img.src = EMB_PIC_DIR + name + ".png";

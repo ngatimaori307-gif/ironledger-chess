@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-4f11cf16ec33";
+const CACHE = "ilc-f1fc54ff9193";
 const FILES = [
 "./",
 "index.html",
@@ -12,6 +12,7 @@ const FILES = [
 "img/icon-maskable-512.png",
 "img/emblems/brain.png",
 "img/emblems/gear.png",
+"img/emblems/knight.png",
 "img/emblems/ladder.png",
 "img/emblems/shield.png",
 "img/emblems/swords.png",
