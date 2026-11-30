@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-a2508d636b18";
+const CACHE = "ilc-46225eae0525";
 const FILES = [
 "./",
 "index.html",
@@ -10,6 +10,7 @@ const FILES = [
 "img/icon-192.png",
 "img/icon-512.png",
 "img/icon-maskable-512.png",
+"img/emblems/book.png",
 "img/emblems/brain.png",
 "img/emblems/gear.png",
 "img/emblems/knight.png",
@@ -50,6 +51,9 @@ const FILES = [
 "js/fsrs.js",
 "js/guard.js",
 "js/illusion.js",
+"js/libplan.js",
+"js/libprops.js",
+"js/library3d.js",
 "js/log.js",
 "js/looks-data.js",
 "js/looks.js",
@@ -60,6 +64,7 @@ const FILES = [
 "js/maia3-worker.js",
 "js/maia3.js",
 "js/match.js",
+"js/mybook.js",
 "js/overtime.js",
 "js/personality.js",
 "js/presence.js",
@@ -83,6 +88,7 @@ const FILES = [
 "js/screens/hardcore.js",
 "js/screens/home.js",
 "js/screens/ladder.js",
+"js/screens/library.js",
 "js/screens/me.js",
 "js/screens/play.js",
 "js/screens/profile.js",

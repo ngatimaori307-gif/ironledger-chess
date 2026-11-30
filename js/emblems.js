@@ -17,12 +17,12 @@ const EMB_PATHS = {                                           // Iron Ledger's d
   knight: "M6.5 20.5h11M8 20.5V18c0-2.5 1.3-4.1 3.3-5.6l-2.9-.5-1.9 1.5c-1-.4-1.5-1.3-1.3-2.3.4-2.8 2.6-5.6 6.3-7l.7-1.6 1.6 1.5c3.2.6 5 3.4 5 7.2v8.3M13.7 8.4h.01",
   brain: "M12 5.5c-1-1.6-3.6-1.9-4.9-.3-1.7-.2-3.2 1.4-2.8 3.1-1.6.9-1.8 3.3-.3 4.4-.6 1.8.7 3.6 2.6 3.6.6 1.7 2.8 2.4 4.2 1.3M12 5.5c1-1.6 3.6-1.9 4.9-.3 1.7-.2 3.2 1.4 2.8 3.1 1.6.9 1.8 3.3.3 4.4.6 1.8-.7 3.6-2.6 3.6-.6 1.7-2.8 2.4-4.2 1.3M12 5.5v12.1M8.5 9.5c1.2 0 2 .8 2 2M15.5 9.5c-1.2 0-2 .8-2 2",
 };
-const EMB_OF = { "⚔": "swords", "🛡": "shield", "⚙": "gear", "🧠": "brain", "♜": "ladder", "♞": "knight" };
+const EMB_OF = { "⚔": "swords", "🛡": "shield", "⚙": "gear", "🧠": "brain", "♜": "ladder", "♞": "knight", "📖": "book" };   // 1.24.0: the Library's book
 /* 1.21.0 — the medallions as his son's pictures (Iron Ledger v8.68: cut out of their black and brought to one palette by Iron Ledger's
    tools/emblem_cutout.py), img/emblems/<name>.png, 96 px. A sign with a picture shows it (all six now); any picture that
    fails to load falls back to the drawn medallion above. */
 const EMB_PIC_DIR = "img/emblems/", EMB_PIC_PX = 96;
-const EMB_PICS = new Set(["brain", "gear", "knight", "ladder", "shield", "swords"]);
+const EMB_PICS = new Set(["book", "brain", "gear", "knight", "ladder", "shield", "swords"]);
 function embPic(span, name) {                                  // the picture, or the drawn medallion if it can't be loaded
   const img = document.createElement("img"); img.className = "emb-img"; img.alt = ""; img.decoding = "async";
   img.width = img.height = EMB_PIC_PX; img.src = EMB_PIC_DIR + name + ".png";

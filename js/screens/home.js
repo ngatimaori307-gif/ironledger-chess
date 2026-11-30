@@ -15,6 +15,7 @@ export function render(v) {
       ${card("#computer", "⚔", "Play the Computer", "A full game at the level you choose")}
       ${card("#ladder", "♜", "The Ladder", next ? `Next rung: ${next.name} · ${next.rating}` : "Every rung beaten")}
       ${card("#friend", "♞", "Play a Friend", "Send a link, play on two phones")}
+      ${card("#library", "📖", "The Library", "A book of your own games, in a room of bookcases")}
     </nav>
     ${last ? `<h2 class="overline">Last game</h2><div class="ilc-plate"><div><div class="ilc-plate__over">${last.mode === "friend" ? "Against a friend" : "Against the computer"}</div>
       <div class="ilc-plate__rank">${esc(last.opp)}</div></div><div><div class="ilc-plate__fig ${last.mine === "win" ? "ilc-up" : last.mine === "loss" ? "ilc-down" : ""}">${{ win: "Won", loss: "Lost", draw: "Draw" }[last.mine]}</div>

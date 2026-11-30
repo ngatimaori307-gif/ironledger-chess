@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.23.0", build: "2026-12-01" };
+export const APP = { name: "Iron Ledger Chess", version: "1.24.0", build: "2026-12-01" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -145,4 +145,14 @@ export const OVERTIME = {
   accDrop: 0.5,       // less accurate: the latest stretch's share right at least this much under the best's (2 of 4)
   keepSessions: 60,   // sessions kept for the summary
   summaryMin: 3,      // "usually after about …" only from this many sessions that showed it
+};
+/* 1.24.0: his own book in the Library (js/mybook.js), written from his games on this phone */
+export const MYBOOK = {
+  title: "The Ledger of Your Games",
+  openingPlies: 2,        // an opening is named by its first moves: White's and Black's first
+  openingsPerColour: 4,   // the most played, with each colour
+  bestMax: 6,             // best games: his wins, the most accurate first
+  lessonsMax: 6,          // reviewed games with blunders or mistakes
+  opponentsMax: 6,
+  listMax: 10,            // games or lessons listed in one chapter
 };
