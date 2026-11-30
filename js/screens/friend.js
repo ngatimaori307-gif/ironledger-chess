@@ -37,7 +37,7 @@ function session(v, { code, host, hostColor, inviteTo = null }) {
     m = newMatch({ mode: "friend", me, code, moves, oppName: theirName });
     m.listeners.push((kind) => { if (kind === "move" || kind === "end") save(); });
     ui = mountGame(v, m, {
-      name: theirName || "Your friend", back: "#friend",
+      name: theirName || "Your friend", back: "#friend", person: true,   // 1.22.0: a person: the fighters read their name (js/fightart.js)
       paused: () => link.status !== "connected",
       status: () => link.status !== "connected" ? "Connection lost — reconnecting…" : null,
       onMine: (mv) => { link.send({ t: "move", uci: mv.from + mv.to + (mv.promotion || ""), ply: m.moves.length - 1 }); },

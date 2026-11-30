@@ -362,3 +362,6 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .board-quote.leave::before { transform: scaleY(1); transition: none; }
 @media (prefers-reduced-motion: reduce) { .board-quote, .board-quote :is(.qw, cite), .board-quote::before { transition: none; transform: none; } }
 .board-quote.calm, .board-quote.calm :is(.qw, cite), .board-quote.calm::before { transition: none; }   /* Me → Moving pieces off */
+/* 1.22.0: the five fighters above Play the Computer on Home (js/fightduel.js, Iron Ledger v8.53–v8.62) */
+.home-duel { display: block; color: inherit; text-decoration: none; }
+.home-duel .duel { display: block; width: 100%; container-type: inline-size; line-height: 0; }

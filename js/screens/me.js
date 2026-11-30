@@ -7,6 +7,7 @@ import { esc } from "./ui.js";
 import { OPPONENTS } from "../config.js";
 import { profile } from "../rating.js";
 import { SCENE_NAMES, SCENE_VOLUMES, fireside } from "../sound.js";
+const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Bearded brawler"], ["ronin", "Headband"], ["shadow", "Masked"], ["mirror", "Dark gi"], ["android", "Android"]];   // 1.22.0: Iron Ledger's names
 
 export function render(v) {
   const g = games(), w = g.filter((x) => x.mine === "win").length, d = g.filter((x) => x.mine === "draw").length, l = g.filter((x) => x.mine === "loss").length;
@@ -37,6 +38,8 @@ export function render(v) {
     <label class="switch"><span>Room life: dust in the light, the lamp breathing</span><input type="checkbox" id="rlife"${settings.room3dLife !== false ? " checked" : ""}></label>
     <label class="switch"><span>A raised board, its side and shadow</span><input type="checkbox" id="edge"${settings.boardEdge !== "flat" ? " checked" : ""}></label>
     <div class="field"><label for="bq">Quotes beside the board</label><select id="bq">${[["on", "On"], ["off", "Off"]].map(([k, l]) => `<option value="${k}"${k === (settings.boardQuotes || "on") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label for="fp">Fighters in games</label><select id="fp">${[["on", "On"], ["off", "Off"]].map(([k, l]) => `<option value="${k}"${k === (settings.fightPop || "on") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label for="fme">Your fighter</label><select id="fme">${FIGHTER_PICKS.map(([k, l]) => `<option value="${k}"${k === (settings.fighterMe || "auto") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <label class="switch"><span>Moving pieces</span><input type="checkbox" id="mot"${settings.motion !== "calm" ? " checked" : ""}></label>
     <div class="field"><label for="cfx">When a piece is taken</label><select id="cfx">${CAPTURE_FX.map(([k, l]) => `<option value="${k}"${k === settings.captureFx ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <h2 class="overline">About</h2>
@@ -51,7 +54,8 @@ export function render(v) {
   const set = (id, key, conv = (x) => x) => { v.querySelector(id).onchange = (e) => { settings[key] = conv(e.target.type === "checkbox" ? e.target.checked : e.target.value); saveSettings(); if (key.startsWith("ambience")) fireside(); }; };
   set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
   v.querySelector("#bview").onchange = (e) => { settings.boardView = e.target.value; saveSettings(); };   // 1.11.0: the next board opened
-  set("#bq", "boardQuotes");   // 1.20.0: quotes beside the board
+  set("#bq", "boardQuotes");
+  set("#fp", "fightPop"); set("#fme", "fighterMe");   // 1.22.0: the fighters (Iron Ledger v8.54)   // 1.20.0: quotes beside the board
   set("#room", "room3d"); set("#rlife", "room3dLife");   // 1.16.0: the 3D board's room (Iron Ledger v8.26), for the next board opened
   v.querySelector("#edge").onchange = (e) => { settings.boardEdge = e.target.checked ? "raised" : "flat"; saveSettings(); applyBoard(); };
   v.querySelector("#mot").onchange = (e) => { settings.motion = e.target.checked ? "full" : "calm"; saveSettings(); };
