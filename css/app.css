@@ -309,3 +309,26 @@ html[data-veneer] .bd-grid > :nth-child(n+33):nth-child(-n+40) { background-posi
 html[data-veneer] .bd-grid > :nth-child(n+41):nth-child(-n+48) { background-position-y: 33.33%; }
 html[data-veneer] .bd-grid > :nth-child(n+49):nth-child(-n+56) { background-position-y: 66.67%; }
 html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-position-y: 100.0%; }
+/* 1.19.0 — Iron Ledger's medallions (v8.65): the field is dark enamel tinted by the look's gold, so the pale drawing reads on every look.
+   No blurred shadow: a hard 1 px drop. */
+.emb { display: inline-block; width: 1.18em; height: 1.18em; margin-right: .38em; vertical-align: -.22em; flex: none; line-height: 0; }
+.emb-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
+.emb-f0 { stop-color: color-mix(in srgb, var(--gold) 58%, #1A110B 42%); }
+.emb-f1 { stop-color: color-mix(in srgb, var(--gold) 34%, #1A110B 66%); }
+.emb-f2 { stop-color: color-mix(in srgb, var(--gold) 14%, #000 86%); }
+.emb-r0 { stop-color: color-mix(in srgb, var(--gold) 45%, #fff 55%); }
+.emb-r1 { stop-color: var(--gold); }
+.emb-r2 { stop-color: color-mix(in srgb, var(--gold) 50%, #000 50%); }
+.emb-bevel { stroke: rgba(255, 255, 255, .16); }
+.emb-cut { stroke: rgba(0, 0, 0, .55); }
+.emb-line { stroke: color-mix(in srgb, var(--gold) 48%, #FFF4DC 52%); }
+.emb-shine { fill: rgba(255, 255, 255, .17); }
+.ilc-card__icon:has(.emb) { background: none; border: 0; }
+.ilc-card__icon .emb { width: 44px; height: 44px; margin: 0; vertical-align: 0; }
+/* the Ladders' three tabs one line each (Iron Ledger v8.64: "Human + Guard" broke in two at 360 and 412) */
+.seg-opt > span { white-space: nowrap; }
+@media (max-width: 420px) { .seg-opt > span { font-size: .94em; padding-inline: 8px; } }
+.seg-opt > span { display: flex; align-items: center; justify-content: center; }   /* the medallion beside its word, not above it */
+.seg[aria-label="Ladder"] { grid-auto-columns: auto; }
+@media (max-width: 420px) { .seg[aria-label="Ladder"] .seg-opt > span { font-size: .86em; padding-inline: 6px; } .seg[aria-label="Ladder"] .emb { margin-right: .25em; } }
+:is(html[data-theme], html:not([data-theme])) .seg-opt span.emb { display: inline-block; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; }   /* the medallion is not a tab of its own */
