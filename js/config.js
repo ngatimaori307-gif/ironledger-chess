@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.22.0", build: "2026-12-01" };
+export const APP = { name: "Iron Ledger Chess", version: "1.23.0", build: "2026-12-01" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -136,3 +136,13 @@ export const ANIM_MS = 160;
 export const MOTION = { moveMs: 160, ease: "cubic-bezier(.65,0,.35,1)", knightSteps: 8, landAt: 0.82, landSquash: 0.12, landStretch: 0.07,
   dragScale: 1.25, dragLiftTouch: 0.35, dragStartPx: 6, captureFx: "topple" };
 export const CAPTURE_FX = [["fade", "Fade"], ["topple", "Knocked over"], ["shatter", "Shatter"], ["dissolve", "Ash"], ["holo", "Hologram"], ["vortex", "Black hole"], ["random", "Surprise me"], ["off", "Off"]];
+/* 1.23.0: Overtime in puzzles (js/overtime.js), Iron Ledger's FATIGUE_* numbers (config.py, v8.47) */
+export const OVERTIME = {
+  gapMin: 20,         // a pause longer than this (minutes) starts a new session
+  minPuzzles: 8,      // no verdict before this many puzzles in a session
+  window: 4,          // the latest puzzles, compared with the session's best stretch of the same length before them
+  slowRatio: 1.6,     // slower: the latest stretch's middle time at least this many times the best stretch's
+  accDrop: 0.5,       // less accurate: the latest stretch's share right at least this much under the best's (2 of 4)
+  keepSessions: 60,   // sessions kept for the summary
+  summaryMin: 3,      // "usually after about …" only from this many sessions that showed it
+};
