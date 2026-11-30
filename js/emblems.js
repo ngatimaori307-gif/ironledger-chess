@@ -18,6 +18,17 @@ const EMB_PATHS = {                                           // Iron Ledger's d
   brain: "M12 5.5c-1-1.6-3.6-1.9-4.9-.3-1.7-.2-3.2 1.4-2.8 3.1-1.6.9-1.8 3.3-.3 4.4-.6 1.8.7 3.6 2.6 3.6.6 1.7 2.8 2.4 4.2 1.3M12 5.5c1-1.6 3.6-1.9 4.9-.3 1.7-.2 3.2 1.4 2.8 3.1 1.6.9 1.8 3.3.3 4.4.6 1.8-.7 3.6-2.6 3.6-.6 1.7-2.8 2.4-4.2 1.3M12 5.5v12.1M8.5 9.5c1.2 0 2 .8 2 2M15.5 9.5c-1.2 0-2 .8-2 2",
 };
 const EMB_OF = { "⚔": "swords", "🛡": "shield", "⚙": "gear", "🧠": "brain", "♜": "ladder", "♞": "knight" };
+/* 1.21.0 — the medallions as his son's pictures (Iron Ledger v8.68: cut out of their black and brought to one palette by Iron Ledger's
+   tools/emblem_cutout.py), img/emblems/<name>.png, 96 px. A sign with a picture shows it; the knight (no picture yet) and any picture that
+   fails to load keep the drawn medallion above. */
+const EMB_PIC_DIR = "img/emblems/", EMB_PIC_PX = 96;
+const EMB_PICS = new Set(["brain", "gear", "ladder", "shield", "swords"]);
+function embPic(span, name) {                                  // the picture, or the drawn medallion if it can't be loaded
+  const img = document.createElement("img"); img.className = "emb-img"; img.alt = ""; img.decoding = "async";
+  img.width = img.height = EMB_PIC_PX; img.src = EMB_PIC_DIR + name + ".png";
+  img.addEventListener("error", () => { const svg = embSvg(name); if (svg) span.innerHTML = svg; else span.replaceWith(document.createTextNode(span.dataset.sign + " ")); }, { once: true });
+  span.replaceChildren(img); span.dataset.pic = name;
+}
 const EMB_LEAD = /^\s*((?:\p{Extended_Pictographic}|[⌀-⏿☀-➿])(?:️|‍(?:\p{Extended_Pictographic}|[☀-➿])️?)*)\s*/u;
 let embCount = 0;
 function embPath(name) { return EMB_PATHS[name] || ""; }
@@ -44,9 +55,10 @@ function embApply(root) {                                     // the leading sig
     while (t && !t.textContent.trim()) t = tw.nextNode();
     if (!t || t.parentElement.closest(".emb, svg")) continue;
     const m = EMB_LEAD.exec(t.textContent); if (!m) continue;
-    const name = embName(m[1]); if (!name || !embPath(name)) continue;
+    const name = embName(m[1]); if (!name || !(EMB_PICS.has(name) || embPath(name))) continue;
     const span = document.createElement("span"); span.className = "emb"; span.setAttribute("aria-hidden", "true");
-    span.dataset.sign = m[1]; span.innerHTML = embSvg(name);
+    span.dataset.sign = m[1];
+    if (EMB_PICS.has(name)) embPic(span, name); else span.innerHTML = embSvg(name);
     t.textContent = t.textContent.slice(m[0].length); t.parentNode.insertBefore(span, t); el.dataset.emb = name;
   }
 }

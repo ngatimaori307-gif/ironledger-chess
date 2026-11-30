@@ -32,6 +32,8 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   curtains, a painted view) and the medallions for the cards' and tabs' signs (`js/emblems.js`, the drawings Iron Ledger's own)
 - From Iron Ledger too (1.20.0): quotes beside the board (`js/quotes.js`, `js/quotes-data.js`: the legends' sourced words, Iron Ledger
   v8.46 and v8.67's reading card), Me → Quotes beside the board; the words in Source Serif 4 (SIL Open Font License), from Google Fonts
+- From Iron Ledger too (1.21.0): the medallions as his son's own pictures (`img/emblems/`: brain, gear, ladder, shield, swords;
+  made by the developer of Iron Ledger, cut out and colour-matched by its tools/emblem_cutout.py); the knight keeps its drawing
 - Wood veneer photographs (CC0) from Poly Haven — `vendor/textures/`, see `vendor/textures/COPYING.md`
 
 The whole app is covered by the GNU General Public License v3 (see `vendor/stockfish/COPYING.txt`), because it includes Stockfish;
