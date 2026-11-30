@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-5d001e1cfcfe";
+const CACHE = "ilc-a97fea408082";
 const FILES = [
 "./",
 "index.html",
@@ -36,6 +36,8 @@ const FILES = [
 "js/match.js",
 "js/personality.js",
 "js/presence.js",
+"js/quotes-data.js",
+"js/quotes.js",
 "js/rating.js",
 "js/review.js",
 "js/room3d.js",

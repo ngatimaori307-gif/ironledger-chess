@@ -3,6 +3,7 @@ import { APP, FRIEND, THEMES } from "./config.js";
 import * as log from "./log.js";
 import { settings } from "./store.js";
 import { applyBoard } from "./looks.js";
+import "./quotes.js";                                          // 1.20.0: quotes beside the board (Iron Ledger v8.46, v8.67)
 import "./sound.js";                                           // v1.8: taps around the app and the fireside listen from the start
 
 log.install();
