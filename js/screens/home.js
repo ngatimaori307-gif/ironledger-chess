@@ -2,6 +2,7 @@
 import { current, games, ladder } from "../store.js";
 import { OPPONENTS, ALL_OPPONENTS } from "../config.js";
 import { card, esc } from "./ui.js";
+import { settings } from "../store.js";
 
 export function render(v) {
   const cur = current(), last = games()[0], beaten = ladder().beaten, next = OPPONENTS.find((o) => !beaten.includes(o.id));
@@ -10,12 +11,17 @@ export function render(v) {
     <header class="home-head"><img src="img/icon-192.png" alt="" class="home-logo"><div><h1 class="ilc-title title-xl">Iron Ledger Chess</h1>
       <p class="ilc-card__line">Carved in pounamu, bone, tōtara and stone</p></div></header>
     <nav class="cards">${resume}
+      <a class="home-duel" href="#computer" aria-label="Play the Computer" hidden></a>
       ${card("#computer", "⚔", "Play the Computer", "A full game at the level you choose")}
       ${card("#ladder", "♜", "The Ladder", next ? `Next rung: ${next.name} · ${next.rating}` : "Every rung beaten")}
       ${card("#friend", "♞", "Play a Friend", "Send a link, play on two phones")}
+      ${card("#library", "📖", "The Library", "A book of your own games, in a room of bookcases")}
     </nav>
     ${last ? `<h2 class="overline">Last game</h2><div class="ilc-plate"><div><div class="ilc-plate__over">${last.mode === "friend" ? "Against a friend" : "Against the computer"}</div>
       <div class="ilc-plate__rank">${esc(last.opp)}</div></div><div><div class="ilc-plate__fig ${last.mine === "win" ? "ilc-up" : last.mine === "loss" ? "ilc-down" : ""}">${{ win: "Won", loss: "Lost", draw: "Draw" }[last.mine]}</div>
       <div class="ilc-plate__delta">${esc(last.why || "")}</div></div></div>` : ""}
   </section>`;
+  /* 1.22.0 (Iron Ledger v8.53–v8.62): the five fighters above Play the Computer, a pair at a time; nothing when Fighters is Off */
+  const duel = v.querySelector(".home-duel");
+  if (settings.fightPop !== "off") import("../fightduel.js").then((d) => { if (duel.isConnected) { duel.hidden = false; d.mountDuel(duel, settings); } }).catch(() => {});
 }

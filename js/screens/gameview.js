@@ -27,8 +27,15 @@ export function mountGame(v, m, side) {
     onMove: (mv) => { const done = play(m, mv); if (done) side.onMine(done); else redraw(); },
   });
   wireTools(v, board);
+  /* 1.22.0 (Iron Ledger v8.54): the fighters — his and the other side's — come in at the top of the screen when a move is a capture, a
+     check, a block, a dodge … read from the rules only (js/fighters.js), so it is the same in a game against a person. */
+  const fight = { el: v.querySelector("#gm-board"), v3d: false, fight: { me: () => m.me, foe: () => ({ name: side.name, kind: side.person ? undefined : "android" }), person: !!side.person } };
+  let fightFen = m.chess.fen(), fightN = m.chess.history().length;
   function redraw() {
     const lm = lastMove(m); board.set(m.chess, { lastMove: lm, flip }); board.lock(!myTurn(m));
+    const fen = m.chess.fen(), n = m.chess.history().length;
+    if (lm && n === fightN + 1 && settings.fightPop !== "off") { const before = fightFen, last = lm.from + lm.to + (lm.promotion || ""); import("../fighters.js").then((f) => f.onMove(fight, { before, fen, last }, settings)).catch(() => {}); }
+    fightFen = fen; fightN = n;
     const sans = m.chess.history();
     v.querySelector("#gm-moves").innerHTML = sans.map((s, i) => (i % 2 ? "" : `<span class="gm-no">${i / 2 + 1}.</span>`) + `<span class="gm-san${i === sans.length - 1 ? " on" : ""}">${esc(s)}</span>`).join("");
     v.querySelector("#gm-moves").scrollLeft = 1e6;
