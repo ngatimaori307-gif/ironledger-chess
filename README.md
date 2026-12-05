@@ -32,6 +32,10 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   curtains, a painted view) and the medallions for the cards' and tabs' signs (`js/emblems.js`, the drawings Iron Ledger's own)
 - From Iron Ledger too (1.20.0): quotes beside the board (`js/quotes.js`, `js/quotes-data.js`: the legends' sourced words, Iron Ledger
   v8.46 and v8.67's reading card), Me → Quotes beside the board; the words in Source Serif 4 (SIL Open Font License), from Google Fonts
+- 1.25.0: the offline copy (`sw.js`, written by `tools/build_sw.py`) is kept only when every file matches the published version (each
+  file's SHA-256 is in sw.js); otherwise the phone keeps its old copy and tries again next visit, and it never serves a file from an
+  older copy beside the new ones. Fixes "Importing binding name 'OVERTIME' is not found" (1 Dec, three versions up within seconds).
+  Check: `node tools/sw_check.mjs`
 - From Iron Ledger too (1.24.0): the Library (its room: `js/library3d.js`, `libplan.js`, `libprops.js`, v8.33–v8.66) with one book in it,
   his own, written on the phone from his games here (`js/mybook.js`): Openings, Best games, Lessons, Opponents; each chapter read as a
   newspaper page. Home → The Library. Without WebGL, the same shelves as a list
