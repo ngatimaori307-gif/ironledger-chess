@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-46225eae0525";
+const CACHE = "ilc-7238be058094";
 const FILES = [
 "./",
 "index.html",
@@ -101,14 +101,130 @@ const FILES = [
 "vendor/stockfish/stockfish-19-lite-single.js",
 "vendor/stockfish/stockfish-19-lite-single.wasm"
 ];
-self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+/* 1.25.0: each file's SHA-256 as it was published. The copy is kept only when every file the phone got matches: on 1 Dec three versions
+   went up within seconds, GitHub's servers handed out new and old files together, and his iPhone kept a mixed copy ("Importing binding
+   name 'OVERTIME' is not found": a new overtime.js beside an old config.js). A mismatch fails the install, so the phone keeps the copy it
+   has and tries again on its next visit. Files are fetched past the browser's own store (cache: "reload"). */
+const SUMS = {
+"index.html": "9a8179b7ad35b0d8d4b35929d5050ab9563663cede73ceaab801f67f7743f787",
+"manifest.webmanifest": "687272b93e8f4e6b8ca475848969c74014171a695654bcc6ada12485cd10c947",
+"css/app.css": "b75882a6c0fd6c3e380e6641a0fc883b3f1c9183bd304d7e848192e31ed0bdfe",
+"css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
+"css/tokens.css": "803d7a71d7a5eee922325ee3cbd89740dddcd43bb3110bfc036e984007fb2196",
+"img/icon-192.png": "3c59846b091645735cffbb9dcdde3c36e22c487d051f69bde46b1bf729295a73",
+"img/icon-512.png": "0496fc0c578ec0a8c3837057a666df661c92b4549a7e0b2ca0e450a6220d2813",
+"img/icon-maskable-512.png": "0496fc0c578ec0a8c3837057a666df661c92b4549a7e0b2ca0e450a6220d2813",
+"img/emblems/book.png": "b4890dfb9485f5846d65bf9a67d926efed9a9edbfa1db8bee2f3a11d050c2f22",
+"img/emblems/brain.png": "c2b915cb93adc125c22af8c756ffcdb0d0f002ef9a5d70020490be3080468475",
+"img/emblems/gear.png": "bb71310d81c58c86013ce9166efc7c3983ce91ecf3b16234712ccccd1229430d",
+"img/emblems/knight.png": "882831c1900c75668e164f0a7d3d15893768b1b69fe9c44f1e59d6f0ff59b72a",
+"img/emblems/ladder.png": "0734c6897184f2500821ed85ecb1849fcff5ed52f34ce82f8c416ceac696f483",
+"img/emblems/shield.png": "31219e63e0ba38ce65657c77df1d517c0564fcd02b4862c35f11f6fd2ef80572",
+"img/emblems/swords.png": "515308adf9d40a33db9691587750098852d87f6b9dbaa325f5eb40d9404f1c18",
+"img/fighters/android.parts.png": "be1759587cadc0068ed740436e68024e3d592ac1d4cb69330464f5436f06408a",
+"img/fighters/android.png": "c487058b7fddd117c228d1c54a9bb6f2dc36f4920afdf2973863194f2e2820bf",
+"img/fighters/android.rig.json": "2725a696ff01f7d6717aec5734e7ac91de9d498c0f7d8e5ca7a9a816abe033e0",
+"img/fighters/brawler.parts.png": "2668a62a3df712932c805eea760a377ae2b09db97d7d770f93b7e4b9744507b8",
+"img/fighters/brawler.png": "a220647063b70c222f05d5dbe3ae91d6b6167dcffa62e293cc5fc1578f247e4f",
+"img/fighters/brawler.rig.json": "b3b236853b48bb46f5ac77b0722825ba4102b355ca777f14d50053e6eaea7e4f",
+"img/fighters/mirror.parts.png": "32ed133414af7f5a29349814bc9155c468771d7ceee249b93cdd14d7819c9776",
+"img/fighters/mirror.png": "f0a9c4648c458a583fda3ff44ab4bfb16372ffc460007fb2d93f210536e1b3cc",
+"img/fighters/mirror.rig.json": "2cf845ca694fbde27d66ac01b8bf151575fc7668b7ac407e0852fd2adb15cab2",
+"img/fighters/ronin.parts.png": "691d41c3e8691783fc317b50b2787aa172657bb348ac0ab87bea60bf3a1f1b81",
+"img/fighters/ronin.png": "b34125ba0f2be71516b33ce4d697a0e768c5a31d8915aaf7ce48f47c7bdf2f70",
+"img/fighters/ronin.rig.json": "b7393bd6fe5a2a021c4de175ab67c52213a76f270bc2ae40afcf42abd8fc0333",
+"img/fighters/shadow.parts.png": "f0a762812363e0f8e2d389e8fb570f1f8055135de80c2efc869d5a284e88b5a7",
+"img/fighters/shadow.png": "6d82124bb518bdb6b96ba1487abd428b31e1754cd22e8fc9a44c55297ca19a37",
+"img/fighters/shadow.rig.json": "70f89e3f712ebec46930d677e97fb11419c6fd85d5195d196e6146bb78e67e17",
+"js/app.js": "1214ec0c640186d64a42d72cf5108393cac578cd2fc3a5b927dcaa1ee1ed6670",
+"js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
+"js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
+"js/board3d.js": "db18551c2abe9f3c6b504d9e49fe0fd905c203dadbe6dbebe31a505f99d23d53",
+"js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
+"js/config.js": "c1da4c4a1aa70a0579bd0fdcc3f7191b1ea4c5708d353bb34753ff7b503cc81f",
+"js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
+"js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
+"js/eyes.js": "1de1eab175d69e610af83f34e1047f7b5142451be86949c012d8c9f63d04eb84",
+"js/fightart.js": "e024ad22ed0884a5f70ef9555ce49caae7d4f1a2e4993a0403cc0b869eb2feee",
+"js/fightduel.js": "20b4361a6e0f61be92241834848ef7d3feaf5c4b81f7cedd2d5109ce58344172",
+"js/fighters.js": "7dc5baf3cc010319683ef50d5edf3cd12a4b51feb84668d01ff3cfc8ae0b0f60",
+"js/fightpuppet.js": "792f2c413858d45ee3c35a4c385508f20f18a4bf94d64e2a789b0609fe60c70e",
+"js/fightrig.js": "acd017e57cecffc0287bbf0ba42c2940125cd2f713e8f8922bcac4c751a5ec8a",
+"js/flatzoom.js": "4c69868ea019b71b2a777e8ba59c5e5da4254ceccef60e5503792dbda7ca24eb",
+"js/friend.js": "9ffd9b24f89557d80e30d3fecfd7560d2255a640038397b4c4ba25f751857b17",
+"js/fsrs.js": "960a60ce75e2325b993ca75481be66df0d5ee1ef3dab45feb0ac22d17e3ab9c9",
+"js/guard.js": "5ec4aa6e4639e192c0cdc69f1f41100b9a1733be377a1dda6660ae7654e31992",
+"js/illusion.js": "6edcca19241503ec1c4d5e8a436e0d4a6f9104ee94eb80c593180aabf18d8c1e",
+"js/libplan.js": "2baf167408279fa6ec72212b9089b2a7e7b33ce8f737050a62eb834dcf08d164",
+"js/libprops.js": "bfa5d8ce5cdf21bb2d56b0d988f43c420be9ea9aef735bad6573366a263d4388",
+"js/library3d.js": "8fb8c9b11e415c4322512aef5f4cc629fb2fd29a261f1d6d94eceae4bccc7733",
+"js/log.js": "e09fd8efb150332fa5c2d331afc361d1fd06260498926faa2ffffc8582b2c8cf",
+"js/looks-data.js": "7a26ea9ba78e301fca34abf63056aae97dbf092b3a854f51bd2405e4d4422daf",
+"js/looks.js": "74c84da00b82ae0b86b82f9ead3f6a59ebed336bc488759829f38f8ad49c6a9c",
+"js/maia-net.js": "de33670223775bf5251dd4b91ac4f8a2a1a1171752a1c99242e093700e4296e7",
+"js/maia-worker.js": "24c49ae2ed09f5573fa48ac7f62f869624ce1712fc1981deeb4d3e8c888311f1",
+"js/maia.js": "61fdf32481948b3a6912391a055afe3fe018d7858dd238c120cba7e3cdd6b651",
+"js/maia3-net.js": "facdaf5e936b254e41e6fd33534c7b63d605df7ed423180f0c90bc1b57883623",
+"js/maia3-worker.js": "e55cfa531b43835fd2c3db9644e3ba20ea4e735edb361d5c9f589470e84d0993",
+"js/maia3.js": "f5ff8d4663ad3366df1fa581910a4f68de996fc30bb15f2ea93af555fb1c7431",
+"js/match.js": "32dd425a9184768d37850d9899275e2dab1abb64d97b2611e866ef3d6df472b1",
+"js/mybook.js": "22ad81d6d6b2186a407e803eb0c73ec8aded5210039a3258af8946ce4c83727a",
+"js/overtime.js": "108537f87d3d57f046245c8ac89da113158863040d5abfb4aa5dc33781d628cf",
+"js/personality.js": "9f0820633904d932258907c02d53b3c6dd506d5883247748c800451b015ee0ab",
+"js/presence.js": "5f05634fc668ddfab8fec8f2004916e755686fd177041402d953a0dfa0f4d192",
+"js/quotes-data.js": "23dadf64b421617af61df0467c2207b2923bea4fdf5b3b5d14d4786786501672",
+"js/quotes.js": "5414ef764f907512468b08d1d9ecffa500424b23a9b3503926ba1ce0ec3f725a",
+"js/rating.js": "13039c95f334e216a00b69af04c2ca992953a1cb8d4ba0e7776345b596d4eb43",
+"js/review.js": "e834b61269210c4cc3dbc97126d637ec2b7779896e70383bf50b68adb7b6dfe4",
+"js/room3d.js": "3d3d80c4ce7e7c7afd50f5cb6cd51f3070dcbf5fe4f689e8aa6c8f10f57342b7",
+"js/roomprops.js": "f939975204186f52daf91c1e63d1a9257960adf1116ef98a2c88b53e61b2eb67",
+"js/sendgames.js": "912ced9bbce53ca844980592e49db25e111677837e39bec5c726ac11301f9656",
+"js/share.js": "b2cb77c4c621a3f3d9b290d3f6a7f33a30ef556ef5959e34204ed9ba704d911b",
+"js/sound.js": "227534c17a86ca795ead077856410231ae557e9175a2b0ccfaf51aa6d48eaf85",
+"js/store.js": "6aecc6564c5d3ef1f246899727d7f5a9b6ba06db665e050319c4a0b46f7ce471",
+"js/style.js": "93c86ceb6e303925c5d0f80511563b17ee8da84233c967305406c0766ec55d2e",
+"js/tension.js": "57d791290f22c152c763492d657f053dc33fe4bc1995269362c99ede1056c506",
+"js/screens/computer.js": "12f90e3a2ee588f485c7478a157d8b6c9bac2c34e87ea98d1950ba94a2744d5a",
+"js/screens/duel.js": "5d19b7d3814d209e8e3483ab00f2033376157714c56164eda363dee36c1b856f",
+"js/screens/friend.js": "38331d9c291bd1d6c4dc0c0526d88bfa70aafc1d2f9385956b314930375b66da",
+"js/screens/game.js": "2d00e914441081dcc947a2085e2678034e9e07550e6121d4b40338f3eb00881b",
+"js/screens/gameview.js": "21830fe4bfcad3e64cf718b7d63403c39c7fa412467fe51df61abdfa24e76ca6",
+"js/screens/hardcore.js": "428228b51a3d614f40be96c01bdd14726a764a915c9963aa26d22b898edade5e",
+"js/screens/home.js": "a3b5256e05e9408e47caa798eac51e42610d7c87d17f55d6a737fb8fbc02253d",
+"js/screens/ladder.js": "f27936fb8e98a169b30521f0284bb0880df40091596c5f15ded06b8333e5db50",
+"js/screens/library.js": "4575ec762928b67d787b637744b47cebbd9f51f18b52a5c4be7f98367c2756b9",
+"js/screens/me.js": "d17220cb0782728e11b7d93ed93673852a312be4a0da4df06550dd3c585f9703",
+"js/screens/play.js": "4e242b06e3775e4ba021aca0c18aac8cb483cd380b2f93b64e71ea80d94c1230",
+"js/screens/profile.js": "d6074a2dd2c0b78d2cf64a0e7aad43b9063149c87481a9fb81a536327ab764b0",
+"js/screens/replay.js": "a7dd5c0dd059d716429f1156c29f9dfaf2550e5ad461ccc58116dc1e4aa3dfee",
+"js/screens/train.js": "e25438e0c71a950b570a9f6ad05844fe718f95a9c1a24dd6461d5768eb12df68",
+"js/screens/ui.js": "54adde381408d386737358379b0a6ace74903d54b0d175c52b717c5fa2fff21a",
+"vendor/chess.js": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
+"vendor/peerjs.min.js": "ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5",
+"vendor/pieces-wood.js": "be7bb98ffc6dc91d8fa6f6d9b072b0ee7237cce53094d25289798c1e754c9dda",
+"vendor/stockfish/stockfish-19-lite-single.js": "d3344124ab067fb0b90ee77873bb8e9fbf5fc01bc525fe714b0f942581e889e6",
+"vendor/stockfish/stockfish-19-lite-single.wasm": "57ac2d72312aba346760e3f173f687a8c211208e97a87268436f7f0e10bb5387"
+};
+const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function fill() {
+  const got = await Promise.all(FILES.map(async (f) => {
+    const r = await fetch(new Request(f, { cache: "reload" }));
+    if (!r.ok) throw new Error(`${f}: ${r.status}`);
+    const want = SUMS[f === "./" ? "index.html" : f];
+    if (want) { const sum = hex(await crypto.subtle.digest("SHA-256", await r.clone().arrayBuffer())); if (sum !== want) throw new Error(`${f}: not the published copy yet`); }
+    return [f, r];
+  }));
+  await caches.delete(CACHE); const c = await caches.open(CACHE);       // nothing half-filled is ever kept
+  for (const [f, r] of got) await c.put(f, r);
+}
+self.addEventListener("install", (e) => e.waitUntil(fill().then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("ilc-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
   if (u.origin === location.origin && ["/vendor/maia/", "/vendor/maia3/", "/vendor/lichess/", "/vendor/sounds/", "/vendor/three/", "/vendor/textures/"].some((d) => u.pathname.includes(d)))
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((n) => { if (n.ok) c.put(e.request, n.clone()); return n; }))));
-  else if (u.origin === location.origin) e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+  else if (u.origin === location.origin) e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)));   // 1.25.0: its own copy only, never a file from an older one
   else if (u.host.endsWith("fonts.googleapis.com") || u.host.endsWith("fonts.gstatic.com"))
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((n) => { c.put(e.request, n.clone()); return n; }))));
 });
