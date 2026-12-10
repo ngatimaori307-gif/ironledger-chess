@@ -156,6 +156,10 @@ function grain(ctx, x, y, w, h, rand) {          // Iron Ledger's wood grain ove
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
+/* 1.26.0 (Iron Ledger v8.80): the squares lie 0.002 above the frame; with the lens starting at 0.1 a phone's depth figures can mix the two up
+   (dark bars across the far rank on his son's phone). From 1 they have ten times the precision. */
+const CAMERA_NEAR = 1;
+
 /** A 3D view over `host` (the flat board's element). Returns null when the phone gives no 3D graphics. */
 export function create3d(host, { onSquare, onDown, room: roomKind = "off", veneer: useVeneer = false, alive = true }) {
   const canvas = document.createElement("canvas"); canvas.className = "bd-3d";
@@ -165,7 +169,7 @@ export function create3d(host, { onSquare, onDown, room: roomKind = "off", venee
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PIXEL_RATIO_MAX));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.append(canvas);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(CAMERA.fov, 1, 0.1, 100);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(CAMERA.fov, 1, CAMERA_NEAR, 100);
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a1d12, 1.25));
   const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(-4, 9, 5); scene.add(key);
   const fill = new THREE.DirectionalLight(0xffe2c0, 0.55); fill.position.set(5, 5, -4); scene.add(fill);
