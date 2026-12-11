@@ -420,14 +420,18 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .wm-view { position: relative; height: clamp(180px, calc(100dvh - 500px), 440px); overflow: hidden; border-radius: 8px; perspective: 1300px; touch-action: pan-y; isolation: isolate;
   background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 140, .22), rgba(0, 0, 0, .62)), #7a4a26 url(../vendor/textures/american_walnut_veneer_diff_1k.jpg) center / 420px; background-blend-mode: normal, multiply; }
 .wm-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, .1, .2, 1); }
-.wm-plane > canvas { position: absolute; inset: 0; width: 100%; height: 100%; box-shadow: 0 0 40px rgba(0, 0, 0, .8); }
+.wm-plane > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .wm-lands { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wm-lands path { fill: rgba(62, 44, 24, .34); stroke: none; transition: fill .4s; }
-.wm-lands path.on { fill: rgba(255, 226, 150, .10); stroke: #d9a531; stroke-width: 6; stroke-linejoin: round; }
-.wm-spot { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, .95) 0 34%, rgba(200, 120, 20, .75) 36% 44%, rgba(255, 214, 110, 0) 70%); }
+.wm-lands path[data-land] { cursor: pointer; fill: rgba(40, 26, 12, .30); stroke: none; transition: fill .4s; }
+.wm-lands path.on[data-land] { fill: rgba(255, 226, 150, .04); stroke: #d9a531; stroke-width: 4; stroke-linejoin: round; }
+.wm-view.whole .wm-lands path[data-land] { fill: transparent; stroke: none; }
+.wm-lands .wm-road { fill: none; stroke: #3a2412; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.wm-view.whole :is(.wm-road, .wm-spot, .wm-flags), .wm-view:not(.whole) .wm-names { display: none; }
+.wm-names button { position: absolute; min-height: 0; padding: 2px 8px; border: 1px solid #6b4a2c; border-radius: 3px; background: #efe0ba; color: #2b1a0c; font: 600 12px/17px var(--font-display); white-space: nowrap; margin-left: 0; transform: translate(-50%, -50%) var(--wm-up); box-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
+.wm-spot { pointer-events: none; position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 224, 130, .55) 0 38%, rgba(168, 52, 43, .85) 42% 48%, rgba(255, 214, 110, 0) 52%); }
 .wm-spot[hidden] { display: none; }
-.wm-flags { position: absolute; inset: 0; transform-style: preserve-3d; }
-.wm-flag { position: absolute; width: 48px; height: 66px; margin: -66px 0 0 -24px; min-height: 0; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transform: var(--wm-up); display: flex; flex-direction: column; align-items: center; }
+.wm-flags { pointer-events: none; position: absolute; inset: 0; transform-style: preserve-3d; }
+.wm-flag { pointer-events: auto; position: absolute; width: 48px; height: 66px; margin: -66px 0 0 -24px; min-height: 0; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transform: var(--wm-up); display: flex; flex-direction: column; align-items: center; }
 .wm-flag::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 4px; height: 24px; margin-left: -2px; background: linear-gradient(90deg, #f0d28a, #7a5520); border-radius: 2px; z-index: -1; }
 .wm-flag .portrait, .wm-flag .crest { width: 42px; height: 42px; border: 2px solid #7a5a2c; box-shadow: 0 3px 5px rgba(0, 0, 0, .6); }
 .wm-flag i { font: 700 11px/15px var(--font-sans); margin-top: -6px; padding: 0 5px; border-radius: 4px; background: #2a180b; color: #ffe9bd; position: relative; }

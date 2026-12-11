@@ -36,6 +36,11 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   own pictures, v8.77), on the map and in the game. Fetched when first shown and kept; Show as a list is the old list
 - From Iron Ledger too (1.27.0): the Library's books fill their shelves with titles on their largest lines, a book is two drawings, not six;
   up close to a shelf, swipe or the arrows go along it and its plaque goes with you (`js/library3d.js`, `js/libplan.js`, v8.84)
+- From Iron Ledger too (1.28.0): the war map on his son's own painted map (`img/warmap.jpg`, as in Iron Ledger v8.82–v8.85) in place of the
+  drawn one; the regions, roads and banners read off that picture
+- 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
+  (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
+  a replay or the Library is open
 - 1.25.0: the offline copy (`sw.js`, written by `tools/build_sw.py`) is kept only when every file matches the published version (each
   file's SHA-256 is in sw.js); otherwise the phone keeps its old copy and tries again next visit, and it never serves a file from an
   older copy beside the new ones. Fixes "Importing binding name 'OVERTIME' is not found" (1 Dec, three versions up within seconds).

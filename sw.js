@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-9cb6c8151be8";
+const CACHE = "ilc-6b7977a5580e";
 const FILES = [
 "./",
 "index.html",
@@ -10,6 +10,7 @@ const FILES = [
 "img/icon-192.png",
 "img/icon-512.png",
 "img/icon-maskable-512.png",
+"img/warmap.jpg",
 "img/emblems/book.png",
 "img/emblems/brain.png",
 "img/emblems/gear.png",
@@ -110,12 +111,13 @@ const FILES = [
 const SUMS = {
 "index.html": "9a8179b7ad35b0d8d4b35929d5050ab9563663cede73ceaab801f67f7743f787",
 "manifest.webmanifest": "687272b93e8f4e6b8ca475848969c74014171a695654bcc6ada12485cd10c947",
-"css/app.css": "1efba64035005abde27d99a751841c69184969ab288b172c29b26e8a0db9453f",
+"css/app.css": "1b57b9986dc54ac416f604ff5016176a4a45b2a97830328ceb93527abcb66300",
 "css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
 "css/tokens.css": "803d7a71d7a5eee922325ee3cbd89740dddcd43bb3110bfc036e984007fb2196",
 "img/icon-192.png": "3c59846b091645735cffbb9dcdde3c36e22c487d051f69bde46b1bf729295a73",
 "img/icon-512.png": "0496fc0c578ec0a8c3837057a666df661c92b4549a7e0b2ca0e450a6220d2813",
 "img/icon-maskable-512.png": "0496fc0c578ec0a8c3837057a666df661c92b4549a7e0b2ca0e450a6220d2813",
+"img/warmap.jpg": "caf93fca804188529eebb9f9fce35bf0092532559f4c8c2dc16c2ad6a7b25a59",
 "img/emblems/book.png": "b4890dfb9485f5846d65bf9a67d926efed9a9edbfa1db8bee2f3a11d050c2f22",
 "img/emblems/brain.png": "c2b915cb93adc125c22af8c756ffcdb0d0f002ef9a5d70020490be3080468475",
 "img/emblems/gear.png": "bb71310d81c58c86013ce9166efc7c3983ce91ecf3b16234712ccccd1229430d",
@@ -138,12 +140,12 @@ const SUMS = {
 "img/fighters/shadow.parts.png": "f0a762812363e0f8e2d389e8fb570f1f8055135de80c2efc869d5a284e88b5a7",
 "img/fighters/shadow.png": "6d82124bb518bdb6b96ba1487abd428b31e1754cd22e8fc9a44c55297ca19a37",
 "img/fighters/shadow.rig.json": "70f89e3f712ebec46930d677e97fb11419c6fd85d5195d196e6146bb78e67e17",
-"js/app.js": "1214ec0c640186d64a42d72cf5108393cac578cd2fc3a5b927dcaa1ee1ed6670",
+"js/app.js": "c90772007cbe09a0dabd5b452f0531e2ba03a26e5d3942f5ff46d05259fc9523",
 "js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
 "js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
 "js/board3d.js": "fa244813ea3b85095261cdf601ae3a288de9ff44a2173993e215fe1b98e7f639",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
-"js/config.js": "06c39daf543c2cfcaf535213dfa05e12974cccd19ec85a5e9f2bc2620e1c22f0",
+"js/config.js": "f32c54e91d72ddf1d8f6d5c14e59d767d85bd7c3d9a5d7fb55ffff4fc42a9279",
 "js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
 "js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
 "js/eyes.js": "1de1eab175d69e610af83f34e1047f7b5142451be86949c012d8c9f63d04eb84",
@@ -187,7 +189,7 @@ const SUMS = {
 "js/store.js": "6aecc6564c5d3ef1f246899727d7f5a9b6ba06db665e050319c4a0b46f7ce471",
 "js/style.js": "93c86ceb6e303925c5d0f80511563b17ee8da84233c967305406c0766ec55d2e",
 "js/tension.js": "57d791290f22c152c763492d657f053dc33fe4bc1995269362c99ede1056c506",
-"js/warmap.js": "cd0bbc524d6375d5a9090b94aa0794043b4bbf43fb42d81274eefb0fabbd666e",
+"js/warmap.js": "2bb4ee8d65a58fdcc58913272a66c0e06975c503ef06526b2a8c375e24cae7dd",
 "js/screens/computer.js": "8b407d56b599dc4ff9f6525b37258ec9584f0a8600fb2bc5ddbf90485806ef12",
 "js/screens/duel.js": "5d19b7d3814d209e8e3483ab00f2033376157714c56164eda363dee36c1b856f",
 "js/screens/friend.js": "38331d9c291bd1d6c4dc0c0526d88bfa70aafc1d2f9385956b314930375b66da",
