@@ -32,6 +32,10 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   curtains, a painted view) and the medallions for the cards' and tabs' signs (`js/emblems.js`, the drawings Iron Ledger's own)
 - From Iron Ledger too (1.20.0): quotes beside the board (`js/quotes.js`, `js/quotes-data.js`: the legends' sourced words, Iron Ledger
   v8.46 and v8.67's reading card), Me → Quotes beside the board; the words in Source Serif 4 (SIL Open Font License), from Google Fonts
+- From Iron Ledger too (1.26.0): the war map for Play the Computer (`js/warmap.js`, v8.82), and the opponents' portraits (`img/portraits/`, his son's
+  own pictures, v8.77), on the map and in the game. Fetched when first shown and kept; Show as a list is the old list
+- From Iron Ledger too (1.27.0): the Library's books fill their shelves with titles on their largest lines, a book is two drawings, not six;
+  up close to a shelf, swipe or the arrows go along it and its plaque goes with you (`js/library3d.js`, `js/libplan.js`, v8.84)
 - 1.25.0: the offline copy (`sw.js`, written by `tools/build_sw.py`) is kept only when every file matches the published version (each
   file's SHA-256 is in sw.js); otherwise the phone keeps its old copy and tries again next visit, and it never serves a file from an
   older copy beside the new ones. Fixes "Importing binding name 'OVERTIME' is not found" (1 Dec, three versions up within seconds).

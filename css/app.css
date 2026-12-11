@@ -405,3 +405,65 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .mb-moves { font: 400 15px/1.75 "Source Serif 4", Georgia, serif; } .mb-no { color: #8A2A1A; font-weight: 700; }
 .lib-turn { max-width: 640px; margin: 0 auto; padding: 0 var(--space-4); display: flex; justify-content: space-between; gap: var(--space-3); }
 .lib-turn a { text-decoration: none; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 1.26.0: the war map, from Iron Ledger v8.82 (js/screens/computer.js, js/warmap.js): the crests, the parchment tilted on a walnut table, the portraits' strip, the card */
+.pg.wm { gap: 0; } .wm h1 { margin: 0 0 8px; font-size: 1.35em; }
+.wm-lands-bar { display: flex; justify-content: center; gap: 8px; }
+.wm-lands-bar button { width: 46px; height: 46px; min-height: 0; padding: 9px; border-radius: 50%; border: 2px solid #8a6a34; background: radial-gradient(circle at 35% 28%, #5a3a22, #241509); box-shadow: 0 2px 5px rgba(0, 0, 0, .5); }
+.wm-lands-bar svg { width: 100%; height: 100%; display: block; fill: none; stroke: #cbb07a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wm-lands-bar [aria-selected="true"] { border-color: #f0cf7a; background: radial-gradient(circle at 35% 28%, #a8342b, #4d100e); box-shadow: 0 0 0 3px rgba(240, 207, 122, .28), 0 2px 5px rgba(0, 0, 0, .5); }
+.wm-lands-bar [aria-selected="true"] svg { stroke: #ffeab8; }
+.wm-title { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin: 8px 0 6px; }
+.wm-title b { font-family: var(--font-display); font-size: 1.1em; letter-spacing: .03em; }
+.wm-title span { color: var(--ink-muted); font-size: .92em; }
+.wm-table { border-radius: 12px; padding: 5px; background: linear-gradient(#6b4a2c, #33200f); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+.wm-view { position: relative; height: clamp(180px, calc(100dvh - 500px), 440px); overflow: hidden; border-radius: 8px; perspective: 1300px; touch-action: pan-y; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 140, .22), rgba(0, 0, 0, .62)), #7a4a26 url(../vendor/textures/american_walnut_veneer_diff_1k.jpg) center / 420px; background-blend-mode: normal, multiply; }
+.wm-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, .1, .2, 1); }
+.wm-plane > canvas { position: absolute; inset: 0; width: 100%; height: 100%; box-shadow: 0 0 40px rgba(0, 0, 0, .8); }
+.wm-lands { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wm-lands path { fill: rgba(62, 44, 24, .34); stroke: none; transition: fill .4s; }
+.wm-lands path.on { fill: rgba(255, 226, 150, .10); stroke: #d9a531; stroke-width: 6; stroke-linejoin: round; }
+.wm-spot { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, .95) 0 34%, rgba(200, 120, 20, .75) 36% 44%, rgba(255, 214, 110, 0) 70%); }
+.wm-spot[hidden] { display: none; }
+.wm-flags { position: absolute; inset: 0; transform-style: preserve-3d; }
+.wm-flag { position: absolute; width: 48px; height: 66px; margin: -66px 0 0 -24px; min-height: 0; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transform: var(--wm-up); display: flex; flex-direction: column; align-items: center; }
+.wm-flag::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 4px; height: 24px; margin-left: -2px; background: linear-gradient(90deg, #f0d28a, #7a5520); border-radius: 2px; z-index: -1; }
+.wm-flag .portrait, .wm-flag .crest { width: 42px; height: 42px; border: 2px solid #7a5a2c; box-shadow: 0 3px 5px rgba(0, 0, 0, .6); }
+.wm-flag i { font: 700 11px/15px var(--font-sans); margin-top: -6px; padding: 0 5px; border-radius: 4px; background: #2a180b; color: #ffe9bd; position: relative; }
+.wm-flag.boss .portrait { width: 48px; height: 48px; border-color: #e3bd5c; }
+.wm-flag.beaten .portrait { border-color: #e3bd5c; }
+.wm-flag.beaten::before { content: "✓"; position: absolute; right: -1px; top: -3px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: #2f6b3c; color: #fff; font: 700 12px/18px sans-serif; text-align: center; }
+.wm-flag.on .portrait { border-color: #ffdf87; box-shadow: 0 0 0 3px #a8342b, 0 3px 6px rgba(0, 0, 0, .7); }
+.wm-flag.on { z-index: 2; }
+.wm-dock { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 8px 4px 6px; scrollbar-width: none; }
+.wm-dock::-webkit-scrollbar { display: none; }
+.wm-dock button { position: relative; flex: 0 0 auto; width: 60px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 13px; line-height: 1.3; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wm-dock button:first-child { margin-left: auto; } .wm-dock button:last-child { margin-right: auto; }
+.wm-dock .portrait { width: 54px; height: 54px; border-radius: 10px; opacity: .82; }
+.wm-dock [aria-pressed="true"] .portrait { opacity: 1; border-color: #f0cf7a; box-shadow: 0 0 0 2px #a8342b; }
+.wm-dock .beaten::after { content: "✓"; position: absolute; right: 0; top: -3px; width: 17px; height: 17px; border-radius: 50%; background: #2f6b3c; color: #fff; font: 700 11px/17px sans-serif; }
+.wm-card { position: sticky; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 3; border-radius: 10px; padding: 10px; color: #2b1a0c; background: radial-gradient(ellipse at 50% 30%, #f0e2bf, #dcc592 78%, #c9a96c); border: 1px solid #8a6a34; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+.wm-who { display: flex; align-items: center; gap: 12px; }
+.wm-who .portrait { width: 62px; height: 62px; border: 3px solid #8a6a34; }
+.wm-who > div { min-width: 0; }
+.wm-who b { display: block; font-family: var(--font-display); font-size: 1.15em; line-height: 1.2; }
+.wm-who span { display: block; color: #4a3218; font-size: .92em; line-height: 1.3; }
+.wm-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.wm-side { display: flex; flex: 1 1 178px; border: 1px solid #8a6a34; border-radius: 8px; overflow: hidden; }
+.wm-side button { flex: 1; min-height: 42px; padding: 0 2px; font-size: .92em; border: 0; border-radius: 0; background: rgba(255, 250, 235, .5); color: #2b1a0c; }
+.wm-side [aria-pressed="true"] { background: #4a2c14; color: #ffe9bd; }
+.wm-go select { order: -1; flex: 1 1 100%; min-width: 0; background: #fbf3de; color: #2b1a0c; border-color: #8a6a34; }
+.wm-go .wm-play { flex: 1 1 84px; min-height: 44px; font-size: 1.1em; }
+@media (prefers-reduced-motion: reduce) { .wm-plane, .wm-lands path { transition: none; } }
+@media (min-width: 640px) { .pg.wm { max-width: 640px; } }
+@media (orientation: landscape) and (max-height: 520px) { .wm-view { height: 190px; } .wm-card { position: static; } }
+.portrait { flex: 0 0 auto; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #0b0908; display: block; }
+#gm-face:empty { display: none; }
+.wm button { font-family: var(--font-sans); }
+.wm-flag, .wm-dock button { -webkit-tap-highlight-color: transparent; }
+.wm-list { display: block; text-align: center; padding: 14px 0 4px; }
+/* a step apart in depth, so Safari never has to choose between pictures lying exactly on one another */
+.wm-lands { transform: translateZ(1px); } .wm-spot { transform: translateZ(2px); } .wm-flags { transform: translateZ(3px); }
+/* 1.27.0 (Iron Ledger v8.84): up close to a shelf, the arrows go along it; with nothing more along it, none */
+.lib-room.near:not(.along) .lib-walk button { visibility: hidden; }

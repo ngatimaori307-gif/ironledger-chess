@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-7238be058094";
+const CACHE = "ilc-9cb6c8151be8";
 const FILES = [
 "./",
 "index.html",
@@ -67,6 +67,7 @@ const FILES = [
 "js/mybook.js",
 "js/overtime.js",
 "js/personality.js",
+"js/portraits.js",
 "js/presence.js",
 "js/quotes-data.js",
 "js/quotes.js",
@@ -80,6 +81,7 @@ const FILES = [
 "js/store.js",
 "js/style.js",
 "js/tension.js",
+"js/warmap.js",
 "js/screens/computer.js",
 "js/screens/duel.js",
 "js/screens/friend.js",
@@ -108,7 +110,7 @@ const FILES = [
 const SUMS = {
 "index.html": "9a8179b7ad35b0d8d4b35929d5050ab9563663cede73ceaab801f67f7743f787",
 "manifest.webmanifest": "687272b93e8f4e6b8ca475848969c74014171a695654bcc6ada12485cd10c947",
-"css/app.css": "b75882a6c0fd6c3e380e6641a0fc883b3f1c9183bd304d7e848192e31ed0bdfe",
+"css/app.css": "1efba64035005abde27d99a751841c69184969ab288b172c29b26e8a0db9453f",
 "css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
 "css/tokens.css": "803d7a71d7a5eee922325ee3cbd89740dddcd43bb3110bfc036e984007fb2196",
 "img/icon-192.png": "3c59846b091645735cffbb9dcdde3c36e22c487d051f69bde46b1bf729295a73",
@@ -139,9 +141,9 @@ const SUMS = {
 "js/app.js": "1214ec0c640186d64a42d72cf5108393cac578cd2fc3a5b927dcaa1ee1ed6670",
 "js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
 "js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
-"js/board3d.js": "db18551c2abe9f3c6b504d9e49fe0fd905c203dadbe6dbebe31a505f99d23d53",
+"js/board3d.js": "fa244813ea3b85095261cdf601ae3a288de9ff44a2173993e215fe1b98e7f639",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
-"js/config.js": "c1da4c4a1aa70a0579bd0fdcc3f7191b1ea4c5708d353bb34753ff7b503cc81f",
+"js/config.js": "06c39daf543c2cfcaf535213dfa05e12974cccd19ec85a5e9f2bc2620e1c22f0",
 "js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
 "js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
 "js/eyes.js": "1de1eab175d69e610af83f34e1047f7b5142451be86949c012d8c9f63d04eb84",
@@ -155,9 +157,9 @@ const SUMS = {
 "js/fsrs.js": "960a60ce75e2325b993ca75481be66df0d5ee1ef3dab45feb0ac22d17e3ab9c9",
 "js/guard.js": "5ec4aa6e4639e192c0cdc69f1f41100b9a1733be377a1dda6660ae7654e31992",
 "js/illusion.js": "6edcca19241503ec1c4d5e8a436e0d4a6f9104ee94eb80c593180aabf18d8c1e",
-"js/libplan.js": "2baf167408279fa6ec72212b9089b2a7e7b33ce8f737050a62eb834dcf08d164",
+"js/libplan.js": "8c3dabd28575af02da89d59434f8f0bf8104252d37127686ee450c188f0747c2",
 "js/libprops.js": "bfa5d8ce5cdf21bb2d56b0d988f43c420be9ea9aef735bad6573366a263d4388",
-"js/library3d.js": "8fb8c9b11e415c4322512aef5f4cc629fb2fd29a261f1d6d94eceae4bccc7733",
+"js/library3d.js": "16599f1da6e2721060920d68257d33f3fd16336c32cb9956b088be3912f85dbc",
 "js/log.js": "e09fd8efb150332fa5c2d331afc361d1fd06260498926faa2ffffc8582b2c8cf",
 "js/looks-data.js": "7a26ea9ba78e301fca34abf63056aae97dbf092b3a854f51bd2405e4d4422daf",
 "js/looks.js": "74c84da00b82ae0b86b82f9ead3f6a59ebed336bc488759829f38f8ad49c6a9c",
@@ -171,6 +173,7 @@ const SUMS = {
 "js/mybook.js": "22ad81d6d6b2186a407e803eb0c73ec8aded5210039a3258af8946ce4c83727a",
 "js/overtime.js": "108537f87d3d57f046245c8ac89da113158863040d5abfb4aa5dc33781d628cf",
 "js/personality.js": "9f0820633904d932258907c02d53b3c6dd506d5883247748c800451b015ee0ab",
+"js/portraits.js": "5bb2c356c2450f78d9603c5f31f3192c10f8ffe40ff8084599069779aba1e77a",
 "js/presence.js": "5f05634fc668ddfab8fec8f2004916e755686fd177041402d953a0dfa0f4d192",
 "js/quotes-data.js": "23dadf64b421617af61df0467c2207b2923bea4fdf5b3b5d14d4786786501672",
 "js/quotes.js": "5414ef764f907512468b08d1d9ecffa500424b23a9b3503926ba1ce0ec3f725a",
@@ -184,15 +187,16 @@ const SUMS = {
 "js/store.js": "6aecc6564c5d3ef1f246899727d7f5a9b6ba06db665e050319c4a0b46f7ce471",
 "js/style.js": "93c86ceb6e303925c5d0f80511563b17ee8da84233c967305406c0766ec55d2e",
 "js/tension.js": "57d791290f22c152c763492d657f053dc33fe4bc1995269362c99ede1056c506",
-"js/screens/computer.js": "12f90e3a2ee588f485c7478a157d8b6c9bac2c34e87ea98d1950ba94a2744d5a",
+"js/warmap.js": "cd0bbc524d6375d5a9090b94aa0794043b4bbf43fb42d81274eefb0fabbd666e",
+"js/screens/computer.js": "8b407d56b599dc4ff9f6525b37258ec9584f0a8600fb2bc5ddbf90485806ef12",
 "js/screens/duel.js": "5d19b7d3814d209e8e3483ab00f2033376157714c56164eda363dee36c1b856f",
 "js/screens/friend.js": "38331d9c291bd1d6c4dc0c0526d88bfa70aafc1d2f9385956b314930375b66da",
 "js/screens/game.js": "2d00e914441081dcc947a2085e2678034e9e07550e6121d4b40338f3eb00881b",
-"js/screens/gameview.js": "21830fe4bfcad3e64cf718b7d63403c39c7fa412467fe51df61abdfa24e76ca6",
+"js/screens/gameview.js": "04b36aa7e1d0990507e66efebe4a239c2be3316dd0dfaeb3a0a392a1933a3cee",
 "js/screens/hardcore.js": "428228b51a3d614f40be96c01bdd14726a764a915c9963aa26d22b898edade5e",
 "js/screens/home.js": "a3b5256e05e9408e47caa798eac51e42610d7c87d17f55d6a737fb8fbc02253d",
 "js/screens/ladder.js": "f27936fb8e98a169b30521f0284bb0880df40091596c5f15ded06b8333e5db50",
-"js/screens/library.js": "4575ec762928b67d787b637744b47cebbd9f51f18b52a5c4be7f98367c2756b9",
+"js/screens/library.js": "bed9b30928199e3b1d45edee3a59f5cd8a343a5022afcee6ac6060ff02cdd071",
 "js/screens/me.js": "d17220cb0782728e11b7d93ed93673852a312be4a0da4df06550dd3c585f9703",
 "js/screens/play.js": "4e242b06e3775e4ba021aca0c18aac8cb483cd380b2f93b64e71ea80d94c1230",
 "js/screens/profile.js": "d6074a2dd2c0b78d2cf64a0e7aad43b9063149c87481a9fb81a536327ab764b0",
@@ -222,7 +226,7 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => 
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
-  if (u.origin === location.origin && ["/vendor/maia/", "/vendor/maia3/", "/vendor/lichess/", "/vendor/sounds/", "/vendor/three/", "/vendor/textures/"].some((d) => u.pathname.includes(d)))
+  if (u.origin === location.origin && ["/vendor/maia/", "/vendor/maia3/", "/vendor/lichess/", "/vendor/sounds/", "/vendor/three/", "/vendor/textures/", "/img/portraits/"].some((d) => u.pathname.includes(d)))
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((n) => { if (n.ok) c.put(e.request, n.clone()); return n; }))));
   else if (u.origin === location.origin) e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request)));   // 1.25.0: its own copy only, never a file from an older one
   else if (u.host.endsWith("fonts.googleapis.com") || u.host.endsWith("fonts.gstatic.com"))

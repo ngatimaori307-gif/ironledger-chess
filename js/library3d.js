@@ -6,7 +6,7 @@
    The picture is drawn only when something changes; the fire and the glow move at LIB3D.fps, only while the room is on screen;
    calm motion or safe graphics: no movement, every glide happens at once. The layout comes from libplan.js. */
 import * as THREE from "../vendor/three/three.module.min.js";
-import { PLAN, casePlace, shelfAt, spineLook, fillShelf, roomPose, nearPose, sceneFit, ease } from "./libplan.js";
+import { PLAN, casePlace, shelfAt, spineLook, fillShelf, roomPose, nearPose, shelfStops, sceneFit, ease } from "./libplan.js";
 import { addLibProps } from "./libprops.js";   // v8.66: the rug, the armchair, the ladder, gilt, sconces, a globe, stacks, sparks
 
 export const LIB3D = {
@@ -14,14 +14,16 @@ export const LIB3D = {
   fps: 15,                                          // the fire's and the glow's frames a second (each one redraws the room)
   dpr: { full: 1.5, safe: 1 },                      // the sharpness drawn (device pixels per CSS pixel), capped for his phone's heat
   far: 40,
-  spinePx: [48, 288],                               // a spine's picture (canvas px)
+  spine: { h: 368, w: [56, 136], side: 10, ends: 34, knight: 32, lines: [0.5, 0.36, 0.26], lead: 1.14, short: 4, poor: 0.8, line: 0.05 },   // v8.84: a spine's picture (canvas px), its width as the book's own shape;
+                                                    // the margins; a title on one, two or three lines, each at most this share of the width
+  paintFirst: 4, paintMs: 40,                       // v8.84: the books not in sight get their titles after the room is up, this many every so often
   foil: "#E2C46E", paper: "#EFE2C2", wood: ["#3D2416", "#2A1810", "#5C3A22"],
   mood: {                                           // the room's colour, the window, the fire and the lamp for each light
     day: { tint: [1, 1, 1], sky: ["#FFF6E2", "#C9DCEB"], stars: 0, fire: 0.18, pool: 0.32, shaft: 0.12 },
     moon: { tint: [0.52, 0.6, 0.86], sky: ["#16234A", "#05091A"], stars: 70, fire: 0.42, pool: 0.5, shaft: 0.07 },
     tense: { tint: [1, 0.78, 0.56], sky: ["#2A1A22", "#0C0710"], stars: 25, fire: 1, pool: 0.85, shaft: 0 },
   },
-  glow: { colour: 0xFFC766, low: 0.28, high: 0.6 },  // a key chapter's glow (a game to play through)
+  glow: { colour: 0xFFC766, low: 0.08, high: 0.24 },  // a key chapter's glow (a game to play through)
   board: { px: 512, opacity: 0.9, drawMs: 1100, moveMs: 1100, light: "#E8D2A6", dark: "#8A5A36", last: "rgba(255, 214, 90, .55)" },
 };
 
@@ -68,22 +70,40 @@ function skyTex(m) {
     g.strokeStyle = "#1A0F08"; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); g.lineWidth = 8; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
   });
 }
-function fitText(g, text, max, size, face) {          // the largest font up to `size` that fits `max` px
-  let s = size; do { g.font = `700 ${s}px ${face}`; if (g.measureText(text).width <= max) break; s -= 1; } while (s > 9);
-  return s;
-}
 const FACE = '"Cinzel", Georgia, serif';
-function spineTex(title, leather, key) {
-  const [w, h] = LIB3D.spinePx;
-  return tex(w, h, (g) => {
+function fitText(g, text, max, size, face) {          // the largest font up to `size` that fits `max` px (v8.84: measured once, not size by size)
+  g.font = `700 ${size}px ${face}`; const s = Math.max(9, Math.min(size, Math.floor(size * max / Math.max(1, g.measureText(text).width))));
+  g.font = `700 ${s}px ${face}`; return s;
+}
+/* v8.84: a title's lines: every way to break it into one, two or three; the one that can be drawn largest. */
+const measured = new Map();
+function lineWidth(g, text) { if (!measured.has(text)) { g.font = `700 100px ${FACE}`; measured.set(text, g.measureText(text).width / 100); } return measured.get(text); }   // at 1 px
+function titleLines(g, title, long, wide) {
+  const words = title.split(" "), S = LIB3D.spine; let best = null;
+  const tryIt = (lines) => { const size = Math.min(wide * S.lines[lines.length - 1], long / Math.max(...lines.map((l) => lineWidth(g, l)))); const score = size * (Math.min(...lines.slice(0, -1).map((l) => l.length), S.short) < S.short ? S.poor : 1) * (1 - S.line * lines.length);
+    if (!best || score > best.score) best = { lines, size, score }; };   // a lone "The" on its own line, or a line more, only for a title much larger
+  tryIt([title]);
+  for (let i = 1; i < words.length; i++) { tryIt([words.slice(0, i).join(" "), words.slice(i).join(" ")]);
+    for (let j = i + 1; j < words.length; j++) tryIt([words.slice(0, i).join(" "), words.slice(i, j).join(" "), words.slice(j).join(" ")]); }
+  return best;
+}
+/* the spine's picture: plain leather now; paint() puts the bands and the title on it */
+function spineTex(title, leather, key, shape) {
+  const S = LIB3D.spine, h = S.h, w = Math.round(Math.max(S.w[0], Math.min(S.w[1], h * shape)));
+  const t = tex(w, h, (g) => { g.fillStyle = leather; g.fillRect(0, 0, w, h); });
+  t.paint = () => {
+    t.paint = null; const g = t.image.getContext("2d"); t.needsUpdate = true;
     g.fillStyle = leather; g.fillRect(0, 0, w, h);
     const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, "rgba(0,0,0,.45)"); sh.addColorStop(0.3, "rgba(255,255,255,.08)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.5)");
     g.fillStyle = sh; g.fillRect(0, 0, w, h);
     g.fillStyle = LIB3D.foil; for (const y of [14, 22, h - 26, h - 18]) g.fillRect(4, y, w - 8, 2);
-    if (key) { g.font = `700 18px ${FACE}`; g.textAlign = "center"; g.fillText("♞", w / 2, h - 34); }
-    g.save(); g.translate(w / 2, h / 2 - (key ? 10 : 0)); g.rotate(Math.PI / 2);
-    fitText(g, title, h - (key ? 92 : 64), 22, FACE); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(title, 0, 0); g.restore();
-  });
+    if (key) { g.font = `700 18px ${FACE}`; g.textAlign = "center"; g.fillText("♞", w / 2, h - 36); }
+    const low = S.ends + (key ? S.knight : 0), long = h - S.ends - low, T = titleLines(g, title, long, w - 2 * S.side), step = T.size * S.lead;
+    g.save(); g.translate(w / 2, S.ends + long / 2); g.rotate(Math.PI / 2); g.font = `700 ${T.size}px ${FACE}`; g.textAlign = "center"; g.textBaseline = "middle";
+    T.lines.forEach((l, i) => g.fillText(l, 0, (i - (T.lines.length - 1) / 2) * step)); g.restore();
+    t.lines = T.lines.length; t.size = T.size;
+  };
+  return t;
 }
 function plaqueTex(label) {
   return tex(512, 96, (g, w, h) => {
@@ -126,8 +146,18 @@ export function create(host, opts) {
   const ft = keep(floorTex()); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(6, 6);
   mesh(keep(new THREE.CircleGeometry(R, 48)), basic({ map: ft, color: 0xFFFFFF })).rotation.x = -Math.PI / 2;
   const ceil = mesh(keep(new THREE.CircleGeometry(R, 48)), basic({ color: 0x120A06 })); ceil.rotation.x = Math.PI / 2; ceil.position.y = 6;
+  /* v8.84: a book is two drawings (its leather and paper in one, its spine), not six: 62 books were 372 at every frame */
+  const bodyMat = basic({ color: 0xFFFFFF, vertexColors: true }), bodies = {}, toPaint = [];   // toPaint: [bookcase, spine's picture]
+  const bookGeo = (leather) => bodies[leather] || (bodies[leather] = (() => {
+    const g = keep(new THREE.BoxGeometry(1, 1, 1)), FRONT = 4, TOP = 2, col = new Float32Array(g.attributes.position.count * 3), hide = new THREE.Color(leather), paper = new THREE.Color(LIB3D.paper);
+    for (let i = 0; i < g.attributes.position.count; i++) (Math.floor(i / 4) === TOP ? paper : hide).toArray(col, i * 3);   // four corners a side
+    const ix = [...g.index.array], front = ix.slice(FRONT * 6, FRONT * 6 + 6), rest = [...ix.slice(0, FRONT * 6), ...ix.slice(FRONT * 6 + 6)];
+    g.setIndex([...rest, ...front]); g.clearGroups(); g.addGroup(0, rest.length, 0); g.addGroup(rest.length, front.length, 1);
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3)); return g;
+  })());
+  function paintCase(k) { for (let i = toPaint.length - 1; i >= 0; i--) if (toPaint[i][0] === k) { toPaint[i][1].paint(); toPaint.splice(i, 1); } }
   // ---- the bookcases
-  const n = opts.cases.length, books = new Map(), used = {};      // used: each shelf's books' width, for the walk up to it
+  const n = opts.cases.length, books = new Map(), used = {}, plaques = [];      // used: each shelf's books' width, for the walk up to it
   const glows = [], glowTex = keep(radialTex("rgba(255,210,120,1)", "rgba(255,210,120,0)"));
   opts.cases.forEach((parts, k) => {
     const P = casePlace(k, n), g = new THREE.Group(), C = PLAN.case; g.position.set(P.x, 0, P.z); g.rotation.y = P.turn; scene.add(g);
@@ -141,19 +171,18 @@ export function create(host, opts) {
       box(C.w - 2 * C.side, 0.035, C.d, 0, sh.y, 0, woodMat, g);                  // the board the books stand on
       const label = p.mine ? "Your books" : `${p.numeral} · ${p.part}`;
       const pt = keep(plaqueTex(label)), pl = mesh(plane, basic({ map: pt, color: 0xFFFFFF }), g);
-      pl.scale.set(0.95, 0.18, 1); pl.position.set(0, sh.y + sh.room - 0.02 - 0.09, C.d / 2 + 0.012);
+      (plaques[k] ||= []).push(pl); pl.scale.set(0.95, 0.18, 1); pl.position.set(0, sh.y + sh.room - 0.02 - 0.09, C.d / 2 + 0.012);
       if (!p.mine) { pl.userData = { plaque: p.i }; pick.push(pl); }
       const looks = p.chapters.map((c) => spineLook(c.id, c.title, opts.leathers.length));
       const fill = fillShelf(looks, sh.room - 0.2); used[k + "/" + s] = fill.used;
       p.chapters.forEach((c, j) => {
         const L = looks[j], f = fill.books[j], leather = opts.leathers[L.c], key = !!c.games;
-        const st = keep(spineTex(c.title, leather, key)), side = basic({ color: leather }), top = basic({ color: LIB3D.paper });
-        const mats = [side, side, top, side, basic({ map: st, color: 0xFFFFFF }), side];
-        const b = new THREE.Mesh(unit, mats); b.scale.set(f.w, f.h, PLAN.book.d); b.position.set(f.x, sh.y + 0.0175 + f.h / 2, C.d / 2 - PLAN.book.d / 2 - 0.01);
+        const st = keep(spineTex(c.title, leather, key, f.w / f.h)); toPaint.push([k, st]);
+        const b = new THREE.Mesh(bookGeo(leather), [bodyMat, basic({ map: st, color: 0xFFFFFF })]); b.scale.set(f.w, f.h, PLAN.book.d); b.position.set(f.x, sh.y + 0.0175 + f.h / 2, C.d / 2 - PLAN.book.d / 2 - 0.01);
         b.userData = { kind: p.mine ? "epub" : "chapter", id: c.id, title: c.title, leather, home: { parent: g, pos: b.position.clone(), quat: b.quaternion.clone() } };
         g.add(b); pick.push(b); books.set(c.id, b);
         if (key) { const gl = mesh(plane, new THREE.MeshBasicMaterial({ map: glowTex, color: LIB3D.glow.colour, transparent: true, opacity: LIB3D.glow.low, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), g);
-          own.push(gl.material); gl.scale.set(f.w * 2.2, f.h * 1.2, 1); gl.position.set(f.x, b.position.y, C.d / 2 + 0.02); glows.push(gl); b.userData.glow = gl; }
+          own.push(gl.material); gl.scale.set(f.w * 1.7, f.h * 1.15, 1); gl.position.set(f.x, b.position.y, C.d / 2 + 0.02); glows.push(gl); b.userData.glow = gl; }
         if (c.id === opts.place) { const rib = box(0.025, 0.22, 0.005, f.x + f.w * 0.2, sh.y + 0.0175 + f.h - 0.08, C.d / 2 - 0.005, basic({ color: 0x9E1B1B }), g); rib.userData.ribbon = true; }
       });
     });
@@ -258,7 +287,7 @@ export function create(host, opts) {
   function size() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     if (lift.visible) { const f = liftFit(); lift.position.x = f.x; lift.position.y = f.y; } render(); }
   function render() { renderer.render(scene, camera); }
-  const onResize = () => size(); addEventListener("resize", onResize);
+  const onResize = () => { size(); if (close && !held) api.slide(close.stop, 0); }; addEventListener("resize", onResize);
   // ---- taps: a spine, a plaque, or the room
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   const el = renderer.domElement;
@@ -274,7 +303,7 @@ export function create(host, opts) {
     else if (u.id && opts.onPick) opts.onPick(u.kind, u.id, u.title);
   };
   // ---- what book.js asks for
-  let caseNow = 0;
+  let caseNow = opts.at || 0, close = null;            // close: the shelf he has walked up to { part, stop }
   const shelfOf = (part) => { for (let k = 0; k < n; k++) { const s = opts.cases[k].findIndex((p) => p.i === part && !p.mine); if (s >= 0) return [k, s, opts.cases[k].length]; } return null; };
   function homeBook() {                              // the book flown to the desk goes back to its shelf
     if (!held) return Promise.resolve(); const b = held, h = b.userData.home; held = null;
@@ -282,12 +311,21 @@ export function create(host, opts) {
     h.parent.attach(b); const pa = b.position.clone(), qa = b.quaternion.clone();
     return tween(LIB3D.take * 0.7, (k) => { b.position.lerpVectors(pa, h.pos, k); b.quaternion.slerpQuaternions(qa, h.quat, k); }).then(() => { b.position.copy(h.pos); b.quaternion.copy(h.quat); render(); });
   }
+  function plaquesTo(k, x, ms = LIB3D.glide) {        // v8.84: a shelf's plaque goes along with him, so its name isn't cut off
+    for (const pl of plaques[k] || []) { const x0 = pl.position.x; if (Math.abs(x0 - x) > 1e-3) tween(ms, (t) => { pl.position.x = x0 + (x - x0) * t; }); }
+  }
   const api = {
     walk(k) {                                          // k: a bookcase; −1 the fireplace on the left, n the window on the right
-      caseNow = Math.max(-1, Math.min(n, k)); homeBook();
+      caseNow = Math.max(-1, Math.min(n, k)); close = null; homeBook(); paintCase(caseNow); plaques.forEach((_, i) => plaquesTo(i, 0));
       return glideTo(roomPose(caseNow < 0 ? -SIDE : caseNow >= n ? n - 1 + SIDE : caseNow, n));
     },
-    near(part) { const w = shelfOf(part); if (!w) return api.walk(caseNow); caseNow = w[0]; homeBook(); return glideTo(nearPose(w[0], n, w[1], w[2], used[w[0] + "/" + w[1]], camera.aspect)); },
+    near(part) { const w = shelfOf(part); if (!w) return api.walk(caseNow); caseNow = w[0]; homeBook(); paintCase(caseNow); close = { part, stop: 0 }; return api.slide(0); },
+    stops() { const w = close && shelfOf(close.part); return w ? shelfStops(used[w[0] + "/" + w[1]], camera.aspect).at.length : 1; },   // v8.84: how many steps along the shelf
+    slide(i, ms) {                                     // v8.84: along the shelf he is at, to stop i
+      if (!close) return Promise.resolve(); const w = shelfOf(close.part), s = shelfStops(used[w[0] + "/" + w[1]], camera.aspect);
+      close.stop = Math.max(0, Math.min(s.at.length - 1, i)); 
+      plaquesTo(w[0], s.at[close.stop], ms); return glideTo(nearPose(w[0], n, w[1], w[2], s.wide, camera.aspect, s.at[close.stop]), ms);
+    },
     at() { return caseNow; },
     pause(on) { paused = !!on; },                     // v8.35: no fire or glow frames while Home's door is scrolled away
     take(id) {                                         // the book leaves its shelf, flies to the desk and lies there closed
@@ -302,7 +340,7 @@ export function create(host, opts) {
         const a = p0.clone().lerp(p1, k), c = p1.clone().lerp(p2, k); b.position.copy(a.lerp(c, k)); b.quaternion.slerpQuaternions(q0, q2, k);
       }).then(() => { b.visible = false; deskBook(b.userData.title, b.userData.leather); render(); return true; });
     },
-    putBack() { const w = held; return homeBook().then(() => glideTo(roomPose(caseNow, n))).then(() => !!w); },
+    putBack() { const w = held; return homeBook().then(() => close ? api.slide(close.stop) : glideTo(roomPose(caseNow, n))).then(() => !!w); },   // v8.84: back to the shelf he took it from
     open() {                                           // the cover swings over, the camera comes over the open book
       if (!coverPivot) return Promise.resolve();
       const cp = coverPivot, bk = open, x0 = bk.position.x; glideTo({ from: PLAN.readFrom, at: PLAN.readAt }, LIB3D.open);
@@ -334,18 +372,22 @@ export function create(host, opts) {
     raised: () => !!game,
     where(what, key) {                                 // a book's or a plaque's middle on the screen (CSS px), for a tap; null when out of sight
       let o = null; if (what === "book") o = books.get(key); else o = pick.find((p) => p.userData.plaque === key);
-      if (!o || !o.visible) return null; const v = new THREE.Vector3(); o.getWorldPosition(v); v.project(camera);
+      if (!o || !o.visible) return null; const v = new THREE.Vector3(0, 0, what === "book" ? 0.5 : 0); o.updateWorldMatrix(true, false); v.applyMatrix4(o.matrixWorld).project(camera);   // a book's spine, not its middle
       if (v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null; const r = el.getBoundingClientRect();
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     gameAt: () => game ? game.at : -1,
     render, size,
     dispose() {
-      clearInterval(life); if (game) clearInterval(game.timer); cancelAnimationFrame(frame); removeEventListener("resize", onResize);
+      clearInterval(life); clearInterval(painter); if (game) clearInterval(game.timer); cancelAnimationFrame(frame); removeEventListener("resize", onResize);
       for (const o of own) if (o && o.dispose) o.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch { /* already lost */ } el.remove();
     },
-    stats: () => ({ books: books.size, cases: n, glowing: glows.length, props: props.triangles, alive: !!life, mood: moodNow, held: held ? held.userData.id : null, open: !!open, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
+    stats: () => ({ books: books.size, unpainted: toPaint.length, draws: renderer.info.render.calls, smallest: Math.round(Math.min(...[...books.values()].map((b) => b.material[1].map.size || 0)) * 10) / 10, cases: n, glowing: glows.length, props: props.triangles, alive: !!life, mood: moodNow, held: held ? held.userData.id : null, open: !!open, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
   };
-  from.set(...roomPose(0, n).from); at.set(...roomPose(0, n).at); aim(); size();
+  from.set(...roomPose(caseNow, n).from); at.set(...roomPose(caseNow, n).at); aim(); paintCase(caseNow); size();
+  const painter = setInterval(() => {                  // the other bookcases' titles, a few at a time
+    for (let i = 0; i < LIB3D.paintFirst && toPaint.length; i++) toPaint.shift()[1].paint();
+    if (!toPaint.length) { clearInterval(painter); if (!alive) render(); }
+  }, LIB3D.paintMs);
   return api;
 }
