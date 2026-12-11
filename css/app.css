@@ -465,3 +465,5 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .wm-list { display: block; text-align: center; padding: 14px 0 4px; }
 /* a step apart in depth, so Safari never has to choose between pictures lying exactly on one another */
 .wm-lands { transform: translateZ(1px); } .wm-spot { transform: translateZ(2px); } .wm-flags { transform: translateZ(3px); }
+/* 1.27.0 (Iron Ledger v8.84): up close to a shelf, the arrows go along it; with nothing more along it, none */
+.lib-room.near:not(.along) .lib-walk button { visibility: hidden; }

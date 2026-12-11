@@ -46,15 +46,21 @@ function room(v, book) {
   let lib = null, look = 0, gone = false;
   const flat = () => { v.querySelector(".lib-flat").hidden = false; v.querySelector(".lib-walk").hidden = true; host.remove(); v.querySelector(".lib-room").classList.add("is-flat"); };
   const putBack = () => { take.hidden = true; take.innerHTML = ""; if (lib) lib.putBack(); };
-  const walk = (to) => { if (!lib) return; look = Math.max(-1, Math.min(cases.length, to)); putBack(); lib.walk(look); };
+  let near = false, stop = 0;                                  // up close to a shelf: the arrows and a swipe go along it (Iron Ledger v8.84)
+  const room_ = v.querySelector(".lib-room"), hint = v.querySelector(".lib-hint");
+  const along = (on) => { near = on; stop = 0; room_.classList.toggle("near", on); room_.classList.toggle("along", on && lib.stops() > 1);
+    hint.textContent = on ? "Swipe along · tap a book · tap the wall to go back" : "Swipe to look round · tap a brass plaque · tap a book"; };
+  const walk = (to) => { if (!lib) return;
+    if (near) { if (!take.hidden) return; stop = Math.max(0, Math.min(lib.stops() - 1, stop + (to - look))); lib.slide(stop); return; }
+    look = Math.max(-1, Math.min(cases.length, to)); putBack(); lib.walk(look); };
   onLeave(() => { gone = true; if (lib) lib.dispose(); lib = null; });
   import("../library3d.js").then(({ create }) => {
     if (gone) return;
     try {
       lib = create(host, { cases, leathers: LEATHERS, place, calm: calm(), safe: false, swipe: 40,
         onSwipe: (d) => walk(look + d),
-        onPlaque: (i) => { putBack(); lib.near(i); },
-        onEmpty: () => { if (!take.hidden) putBack(); else lib.walk(look); },
+        onPlaque: (i) => { putBack(); lib.near(i); along(true); },
+        onEmpty: () => { if (!take.hidden) putBack(); else { along(false); lib.walk(look); } },
         onPick: (kind, id, title) => {
           const c = all.find((x) => x.id === id); if (!c) return;
           take.hidden = false;

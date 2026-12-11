@@ -9,7 +9,9 @@ export const PLAN = {
   fov: 52,                         // the camera's height of view (degrees)
   look: 1.95,                      // the height he looks at on a bookcase
   case: { w: 3.0, h: 4.3, d: 0.5, base: 0.3, top: 0.22, side: 0.09, inset: 0.1 },   // a bookcase: width, height, depth, plinth, cornice, side boards, the books' margin
-  book: { w: [0.085, 0.15], h: [0.62, 0.92], d: 0.36, gap: 0.008, room: 0.1 },        // a spine's width and height, the book's depth, the gap, the room kept above it
+  book: { w: [0.085, 0.15], h: [0.72, 0.94], d: 0.36, gap: 0.008, room: 0.1, grow: 2 },   // a spine's width and height, the book's depth, the gap, the room kept
+                                   // above it; grow (v8.84): books fill their shelf, up to this much thicker, so a title is read from the room
+  across: { least: 1.35, tall: 1.5 },   // v8.84: up close, this many metres of a shelf fill the screen (more on its side: tall × width ÷ height); swipe for the rest
   near: [1.1, 0.18],               // walking up to a shelf: the nearest the camera comes (m), and the room kept either side of the books (m)
   desk: { x: 0, z: -1.45, w: 1.7, d: 0.86, h: 0.8 },   // the desk in front of him
   open: { w: 0.62, d: 0.44, t: 0.05 },                 // a book lying open on the desk: one page's width, its height, its thickness
@@ -44,12 +46,19 @@ export function spineLook(id, title, leathers) {
   return { w: B.w[0] + (B.w[1] - B.w[0]) * long, h: B.h[0] + (B.h[1] - B.h[0]) * ((h >>> 11) % 100) / 99, c: h % leathers };
 }
 
+/* v8.84: the stretches a shelf of `used` metres is looked at in, up close: each one's middle (x from the case's middle) and its width. */
+export function shelfStops(used, aspect) {
+  const avail = PLAN.case.w - 2 * PLAN.case.side - 2 * PLAN.case.inset;   // v8.85: a shelf of one book is still looked at a shelf wide, not a book wide
+  const wide = Math.min(avail, Math.max(PLAN.across.least, PLAN.across.tall * aspect)), n = Math.max(1, Math.ceil(used / wide - 0.05));
+  return { wide, at: Array.from({ length: n }, (_, i) => n === 1 ? 0 : -(used - wide) / 2 + i * (used - wide) / (n - 1)) };
+}
+
 /* Books along a shelf: each book's centre (x from the case's middle), width and height, all fitted inside the case.
-   When the books are wider than the shelf they are all made thinner by the same share; when one is taller than the room it is
+   The books are all made thicker or thinner by one share, to fill the shelf (at most `grow` times); when one is taller than the room it is
    made shorter. Returns { books: [{ x, w, h }], fit }. */
 export function fillShelf(looks, roomH) {
   const C = PLAN.case, B = PLAN.book, avail = C.w - 2 * C.side - 2 * C.inset;
-  const want = looks.reduce((s, b) => s + b.w, 0) + B.gap * Math.max(0, looks.length - 1), fit = want > avail ? avail / want : 1;   // gaps between books only
+  const want = looks.reduce((s, b) => s + b.w, 0) + B.gap * Math.max(0, looks.length - 1), fit = want > 0 ? Math.min(B.grow, avail / want) : 1;   // gaps between books only
   let x = -Math.min(avail, want * fit) / 2; const books = [];          // the row stands in the middle of the shelf
   for (const b of looks) {
     const w = b.w * fit; books.push({ x: x + w / 2, w, h: Math.min(b.h, roomH - B.room) }); x += w + B.gap * fit;
@@ -67,9 +76,10 @@ export function fitDistance(used, aspect) {
   const half = Math.tan(PLAN.fov * Math.PI / 360) * aspect;
   return Math.max(PLAN.near[0], Math.min(PLAN.radius + PLAN.back, (used / 2 + PLAN.near[1]) / half));
 }
-export function nearPose(k, n, s, shelves, used = PLAN.case.w, aspect = 1) {
-  const a = caseAngle(k, n), sh = shelfAt(s, shelves), y = sh.y + sh.room * 0.45, r = PLAN.radius, d = r - fitDistance(used, aspect);
-  return { from: [d * Math.sin(a), y + 0.12, -d * Math.cos(a)], at: [r * Math.sin(a), y, -r * Math.cos(a)] };
+export function nearPose(k, n, s, shelves, used = PLAN.case.w, aspect = 1, x = 0) {   // x: metres along the shelf from its middle
+  const a = caseAngle(k, n), sh = shelfAt(s, shelves), y = sh.y + sh.room * 0.45, r = PLAN.radius, d = r - fitDistance(used, aspect) - PLAN.case.d / 2;   // v8.84: from the spines, not the middle of the case
+  const sx = x * Math.cos(a), sz = x * Math.sin(a);
+  return { from: [d * Math.sin(a) + sx, y + 0.12, -d * Math.cos(a) + sz], at: [r * Math.sin(a) + sx, y, -r * Math.cos(a) + sz] };
 }
 
 /* The room's light: "tense" (lamp and fire) for a tense chapter being read; otherwise moonlight in the evening and the night,
