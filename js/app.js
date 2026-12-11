@@ -25,7 +25,9 @@ export function toast(text) {
 }
 export function onLeave(fn) { leave = fn; }
 
+let updated = false;                                          // 1.28.0: a new version took over while a board was open — shown at the next screen
 async function route() {
+  if (updated) { location.reload(); return; }
   const raw = location.hash.slice(1);
   const join = new RegExp(`^${FRIEND.joinHashKey}=([A-Za-z0-9]+)$`).exec(raw);
   const [name, arg] = join ? ["friend", "join:" + join[1]] : raw.split("/");
@@ -52,4 +54,17 @@ addEventListener("hashchange", route);
 route();
 import("./presence.js").then((p) => p.start()).catch((e) => log.record("info", `invites not listened for: ${e.message}`));   // friends' invites pop up
 import("./sendgames.js").then((s) => s.startSending()).catch((e) => log.record("info", `games not sent: ${e.message}`));   // 1.17.0: every game to his son's Iron Ledger
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch((e) => log.record("info", `offline copy not set up: ${e.message}`));
+/* 1.28.0: a new version is used on the first opening after it is published, not the second. A phone's home-screen app often comes back
+   from the background without loading the page, so it looks for a new version then too; when the new copy takes over, the page reloads at
+   once — or, on a board (a game, a replay, the Library), at the next screen, so nothing he is in the middle of is lost. */
+if ("serviceWorker" in navigator) {
+  const hadOne = !!navigator.serviceWorker.controller;          // the first visit ever has no older copy to replace
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadOne || updated) return;
+    log.record("info", "a new version took over");
+    if (BOARD_SCREENS.includes(document.documentElement.dataset.screen)) updated = true; else location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+  }).catch((e) => log.record("info", `offline copy not set up: ${e.message}`));
+}
