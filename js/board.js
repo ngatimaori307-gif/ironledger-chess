@@ -10,6 +10,7 @@ import { pieceSrc } from "./looks.js";
 import * as A from "./arrows.js";
 import { pairs as tensionPairs, TENSION } from "./tension.js";
 import { attach as attachZoom } from "./flatzoom.js";
+import { buzz } from "./sound.js";
 
 const FILES = "abcdefgh";
 const PROMO = ["q", "r", "b", "n"];
@@ -185,13 +186,22 @@ export function createBoard(host, { onMove, canMove }) {
     }
     if (drag.on && !drag.raf) drag.raf = requestAnimationFrame(paintDrag);
   });
+  const refuse = (sq) => {
+    const img = squares[sq] && squares[sq].querySelector("img"), px = MOTION.refusePx;
+    if (img && img.animate && !calm()) img.animate([{ translate: "0 0" }, { translate: `-${px}px 0` }, { translate: `${px}px 0` }, { translate: `-${px / 2}px 0` }, { translate: "0 0" }], { duration: MOTION.refuseMs, easing: "ease-out" });
+    buzz("refuse"); host.dataset.refused = String(Number(host.dataset.refused || 0) + 1);
+  };
   const endDrag = (e, cancel) => {
     const d = drag; drag = null; if (!d) return;
     if (!d.on) { if (!cancel) tap(at(e.clientX, e.clientY) || d.from); return; }
     if (d.raf) cancelAnimationFrame(d.raf); if (d.over) squares[d.over].classList.remove("bd-over"); d.ghost.remove();
     const lifted = squares[d.from] && squares[d.from].querySelector("img"); if (lifted) lifted.classList.remove("bd-lifted");
     const to = cancel ? null : at(e.clientX, e.clientY);
-    if (to && to !== d.from) { picked = d.from; dropped = true; tap(to); dropped = false; } else { picked = null; draw(); }
+    if (to && to !== d.from) {
+      const legal = !!chess && chess.moves({ square: d.from, verbose: true }).some((m) => m.to === to);
+      picked = d.from; dropped = true; tap(to); dropped = false;
+      if (!legal) refuse(d.from);                                   // 1.29.0 (Iron Ledger v9.05): not a legal square — a small shake, a short buzz
+    } else { picked = null; draw(); }
   };
   grid.addEventListener("pointerup", (e) => {
     if (drawFrom) { const from = drawFrom, to = at(e.clientX, e.clientY); drawFrom = null; if (to) mark(from, to); return; }

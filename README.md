@@ -42,7 +42,8 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   middle with Rematch and Done, a crown or "#"/"0"/"½" on the kings, ▾ folds it to a chip); the move squares crisp (v8.97: solid dots and
   rings, an even tint on the last move, no fading edges); a game's end sounds won, lost or drawn (v9.01); the board felt (v9.04: a light
   tick on each move, castling and promotion their own, a game's end felt won / lost / drawn — Me → Vibrate, Me → A light tick on each
-  move; phones that can't vibrate, such as an iPhone's Safari, simply don't)
+  move; phones that can't vibrate, such as an iPhone's Safari, simply don't); a piece dropped where it can't go gives a small
+  shake and a short buzz (v9.05)
 - From Iron Ledger too (1.29.0): Train → My openings — his own repertoire, as Iron Ledger's repertoire trainer: from the games he played on
   this phone, his move in every position of the first 16 plies he has reached twice or more with that colour (the one he played most). The
   moves that led there are shown; he plays his move; FSRS brings each back when he'd start to forget it (`js/openings.js`,

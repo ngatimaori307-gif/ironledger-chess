@@ -143,7 +143,8 @@ export const DEFAULTS = { fightPop: "on", fighterMe: "auto", boardQuotes: "on", 
 export const ANIM_MS = 160;
 /* The board's motion, Iron Ledger's own numbers (app.js: KNIGHT_ARC_STEPS, LAND_AT, LAND_SQUASH, LAND_STRETCH; app/board2d.js) */
 export const MOTION = { moveMs: 160, ease: "cubic-bezier(.65,0,.35,1)", knightSteps: 8, landAt: 0.82, landSquash: 0.12, landStretch: 0.07,
-  dragScale: 1.25, dragLiftTouch: 0.35, dragStartPx: 6, captureFx: "topple" };
+  dragScale: 1.25, dragLiftTouch: 0.35, dragStartPx: 6, captureFx: "topple",
+  refusePx: 4, refuseMs: 260 };   // 1.29.0: a refused drop's shake (Iron Ledger v9.05 REFUSE_SHAKE)
 export const CAPTURE_FX = [["fade", "Fade"], ["topple", "Knocked over"], ["shatter", "Shatter"], ["dissolve", "Ash"], ["holo", "Hologram"], ["vortex", "Black hole"], ["random", "Surprise me"], ["off", "Off"]];
 /* 1.23.0: Overtime in puzzles (js/overtime.js), Iron Ledger's FATIGUE_* numbers (config.py, v8.47) */
 export const OVERTIME = {

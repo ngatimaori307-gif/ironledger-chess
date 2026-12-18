@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-0ba6c44cefe7";
+const CACHE = "ilc-e39be8396fb2";
 const FILES = [
 "./",
 "index.html",
@@ -149,10 +149,10 @@ const SUMS = {
 "img/fighters/shadow.rig.json": "70f89e3f712ebec46930d677e97fb11419c6fd85d5195d196e6146bb78e67e17",
 "js/app.js": "c90772007cbe09a0dabd5b452f0531e2ba03a26e5d3942f5ff46d05259fc9523",
 "js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
-"js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
+"js/board.js": "520edadc98e1d72ad4cfcb5acb6a1caca15575549f75c5f01b643d75f49b0712",
 "js/board3d.js": "fa244813ea3b85095261cdf601ae3a288de9ff44a2173993e215fe1b98e7f639",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
-"js/config.js": "5b1aa335601724109608f4f8e1d5940cf58f2a7ee767af449de89dfd826905b1",
+"js/config.js": "4095ea48fd80876d6e01a7224515d7afb71d11a7f19288117d7d621c55a390c0",
 "js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
 "js/endgames.js": "5657e7370c145e276a3eba9187c95d5a1365bae208d9aaa2e5e8d6704b59b298",
 "js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
@@ -195,7 +195,7 @@ const SUMS = {
 "js/roomprops.js": "f939975204186f52daf91c1e63d1a9257960adf1116ef98a2c88b53e61b2eb67",
 "js/sendgames.js": "912ced9bbce53ca844980592e49db25e111677837e39bec5c726ac11301f9656",
 "js/share.js": "b2cb77c4c621a3f3d9b290d3f6a7f33a30ef556ef5959e34204ed9ba704d911b",
-"js/sound.js": "cd417760e2d239ad35db7b001ede4ff1db59444e2aa6d2152b8b758b82a73790",
+"js/sound.js": "f739337bf5aab7392b7b9e78ae86919b753001712589a32dec5e5285e1171443",
 "js/store.js": "6aecc6564c5d3ef1f246899727d7f5a9b6ba06db665e050319c4a0b46f7ce471",
 "js/style.js": "93c86ceb6e303925c5d0f80511563b17ee8da84233c967305406c0766ec55d2e",
 "js/tension.js": "57d791290f22c152c763492d657f053dc33fe4bc1995269362c99ede1056c506",

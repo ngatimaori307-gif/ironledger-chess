@@ -84,7 +84,7 @@ const END_SOUND = { end: "plate" };
    promotion a ripple; checks and captures as Iron Ledger v7.77; a game's end felt won, lost or drawn. Phones that can't vibrate (an iPhone's
    Safari) simply don't. */
 const BUZZ = { move: 12, castle: [12, 50, 12], promote: [14, 40, 14, 40, 30], capture: 22, check: [35, 45, 35],
-  win: [40, 70, 40, 70, 160], loss: [160, 90, 80], draw: [60, 120, 60] }, MOVE_TICKS = ["move", "castle", "promote"];
+  win: [40, 70, 40, 70, 160], loss: [160, 90, 80], draw: [60, 120, 60], refuse: [18, 40, 18] }, MOVE_TICKS = ["move", "castle", "promote"];
 export function buzz(kind) {
   try {
     if (settings.vibrate === false || !navigator.vibrate || !BUZZ[kind] || (settings.moveBuzz === false && MOVE_TICKS.includes(kind))) return false;
