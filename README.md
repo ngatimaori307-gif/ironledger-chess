@@ -51,6 +51,12 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   the Lichess puzzle database is public domain — fetched one at a time while online (`lichess.org/api/puzzle/next`, the daily puzzle if
   that fails); his moves checked, the replies played; a different mate in one counts; Easier / Normal / Harder (`js/screens/puzzles.js`).
   Iron Ledger's own puzzle sets come from books and stay on his son's phone
+- From Iron Ledger too (1.29.0): Train → Endgames, Iron Ledger's classic ten (endtrain.py: the same positions, goals and hints — queen,
+  rook, two bishops, bishop and knight mates; king and pawn both ways; Lucena; Philidor; queen against rook; the wrong bishop), Stockfish
+  defending at full strength, judged as Iron Ledger judges them (`js/endgames.js`, `js/screens/endgames.js`, `tools/endgames_check.mjs`)
+- From Iron Ledger too (1.29.0): Train → Analysis board, Iron Ledger's Explore: moves for both sides, Stockfish's evaluation with its depth
+  and its best three (tap one to play it), Back, Turn, Start again. Fair play, as Iron Ledger: it refuses while a game against a person is on
+  (`js/screens/analyse.js`)
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open

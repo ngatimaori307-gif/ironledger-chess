@@ -19,6 +19,8 @@ import { onLeave } from "../app.js";
 import { add as overtimeAdd, summary as overtimeSummary } from "../overtime.js";
 import { renderOpenings, openingsCount } from "./openings.js";
 import { renderPuzzles } from "./puzzles.js";
+import { renderAnalyse } from "./analyse.js";
+import { renderEndgames } from "./endgames.js";
 
 const KEY = "ilc-puzzles";
 const progress = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -46,6 +48,8 @@ export function render(v, arg) {
   if (arg === "blind") return renderBlind(v);
   if (arg === "openings") return renderOpenings(v);                        // 1.29.0: his own repertoire
   if (arg === "puzzles") return renderPuzzles(v);                          // 1.29.0: Lichess's puzzles, live
+  if (arg === "analyse") return renderAnalyse(v);                          // 1.29.0: Iron Ledger's Explore, as an analysis board
+  if (arg && arg.startsWith("endgames")) return renderEndgames(v, arg.split(":")[1]);   // 1.29.0: Iron Ledger's classic ten
   const all = mistakes(), prog = progress(), due = all.filter((p) => prog[p.id] && isDue(prog[p.id].srs)).length, fresh = all.filter((p) => !prog[p.id]).length;
   v.innerHTML = `<section class="pg"><h1 class="ilc-title">Train</h1><p class="sub">Practise on your own games, and without seeing the board</p>
     <nav class="cards">
@@ -55,6 +59,10 @@ export function render(v, arg) {
         <span class="ilc-card__line">Lichess's puzzles, one after another, with your own puzzle rating (needs the internet)</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
       <a class="ilc-card" href="#train/openings"><span class="ilc-card__icon" aria-hidden="true">♞</span><span><span class="ilc-card__name">My openings</span>
         <span class="ilc-card__line">${(() => { const o = openingsCount(); return o.all ? `${o.due} due again · ${o.fresh} new · ${o.all} positions of yours` : "Your own moves in the openings you play, learned from your games"; })()}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
+      <a class="ilc-card" href="#train/endgames"><span class="ilc-card__icon" aria-hidden="true">♔</span><span><span class="ilc-card__name">Endgames</span>
+        <span class="ilc-card__line">The classic ten — mates, king and pawn, Lucena, Philidor — against Stockfish's best defence</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
+      <a class="ilc-card" href="#train/analyse"><span class="ilc-card__icon" aria-hidden="true">⌕</span><span><span class="ilc-card__name">Analysis board</span>
+        <span class="ilc-card__line">Play moves for both sides and see what Stockfish thinks</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
       <a class="ilc-card" href="#train/blind"><span class="ilc-card__icon" aria-hidden="true">◐</span><span><span class="ilc-card__name">Blindfold</span>
         <span class="ilc-card__line">A game with the pieces hidden — type or say your moves</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
     </nav></section>`;

@@ -85,6 +85,10 @@ export const TRAIN = { session: 10, altDrop: 5, depth: 14, ms: 1000, peekMs: 300
 /* 1.29.0: his own repertoire (js/openings.js, Iron Ledger's repertoire trainer): the first 16 plies of his games; a position of his twice or more */
 export const REPERTOIRE = { plies: 16, minTimes: 2, key: "ilc-openings" };
 /* 1.29.0: Train → Puzzles (js/screens/puzzles.js): Lichess's public-domain puzzles fetched live; an Elo kept here (start 1500, K 24) */
+/* 1.29.0: Train → Analysis board (js/screens/analyse.js): Stockfish's best 3 at depth 14 within 1.5 s; locked during a game against a person */
+/* 1.29.0: Train → Endgames (js/screens/endgames.js), Iron Ledger's ENDTRAIN_HOLD_MOVES 25; Stockfish defends at depth 16 within 0.8 s */
+export const ENDGAMES = { holdMoves: 25, maxMoves: 60, depth: 16, ms: 800, key: "ilc-endgames" };
+export const ANALYSE = { lines: 3, depth: 14, ms: 1500, mateCp: 90000, lockKey: "ilc-person-game" };
 export const PUZZLES = { api: "https://lichess.org/api/puzzle", start: 1500, k: 24, key: "ilc-lichess-puzzles", replyMs: 450, keepSeen: 200,
   levels: [["easier", "Easier"], ["normal", "Normal"], ["harder", "Harder"]], hideThemes: ["short", "long", "veryLong", "oneMove", "middlegame", "endgame", "opening"] };
 export const ILLUSION = { replies: 6, minP: 0.05, depth: 14, ms: 2500, hold: 5, kept: 200, rating: [1100, 2500] };            // the review between Hardcore rungs

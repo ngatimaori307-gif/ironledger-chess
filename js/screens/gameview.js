@@ -8,6 +8,7 @@ import { sound, checkBeat, heartStop, warm } from "../sound.js";
 import { ask as askEyes } from "../eyes.js";
 import { portrait } from "../portraits.js";
 import { boardEnd } from "../gameend.js";
+import { setPersonGame } from "./analyse.js";
 
 export function mountGame(v, m, side) {
   document.documentElement.setAttribute("data-board", "");             // the board takes the screen; the bottom bar comes back on the next screen
@@ -58,6 +59,7 @@ export function mountGame(v, m, side) {
     if (!el.dataset.eyes) { el.dataset.eyes = "1"; const q = document.createElement("div"); q.className = "eyes-ask"; el.append(q); askEyes(q, m.mode || "game"); }   // 1.15.0: once a game
   }
   warm();                                                            // the pieces' recording, before the first move
+  if (side.person) setPersonGame(!m.result);                         // 1.29.0: no analysis board while a game against a person is on
   v.querySelector("#gm-flip").onclick = () => { flip = !flip; redraw(); };
   v.querySelector("#gm-resign").onclick = (e) => {
     const b = e.currentTarget; if (b.dataset.sure) { side.resign(); finish(m, m.me === "w" ? "0-1" : "1-0", "you resigned"); return; }
@@ -69,6 +71,7 @@ export function mountGame(v, m, side) {
       sound(info.captured ? "capture" : "move", info); if (m.chess.inCheck()) sound("check");
       checkBeat(m.chess.fen(), m.chess.inCheck() && !m.result, () => v.querySelector("#gm-board")?.isConnected);
     }
+    if (kind === "end" && side.person) setPersonGame(false);               // 1.29.0: the analysis board opens again (fair play)
     if (kind === "end") { heartStop(); sound(info.mine === "win" ? "win" : info.mine === "loss" ? "loss" : info.mine === "draw" ? "draw" : "end"); }   // 1.29.0: a draw its own
     redraw();
   });
