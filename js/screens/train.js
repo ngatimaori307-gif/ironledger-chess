@@ -17,6 +17,7 @@ import { esc, colorPicker, pickColor } from "./ui.js";
 import { toolsHtml, wireTools } from "./gameview.js";
 import { onLeave } from "../app.js";
 import { add as overtimeAdd, summary as overtimeSummary } from "../overtime.js";
+import { renderOpenings, openingsCount } from "./openings.js";
 
 const KEY = "ilc-puzzles";
 const progress = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -42,11 +43,14 @@ export function session(all = mistakes(), prog = progress(), now = Date.now() / 
 export function render(v, arg) {
   if (arg === "mistakes") return renderMistakes(v);
   if (arg === "blind") return renderBlind(v);
+  if (arg === "openings") return renderOpenings(v);                        // 1.29.0: his own repertoire
   const all = mistakes(), prog = progress(), due = all.filter((p) => prog[p.id] && isDue(prog[p.id].srs)).length, fresh = all.filter((p) => !prog[p.id]).length;
   v.innerHTML = `<section class="pg"><h1 class="ilc-title">Train</h1><p class="sub">Practise on your own games, and without seeing the board</p>
     <nav class="cards">
       <a class="ilc-card" href="#train/mistakes"><span class="ilc-card__icon" aria-hidden="true">◎</span><span><span class="ilc-card__name">My mistakes</span>
         <span class="ilc-card__line">${all.length ? `${due} due again · ${fresh} new · ${all.length} in all` : "Review a game (Me → a game → Review) and its mistakes come here"}</span>${overtimeSummary() ? `<span class="ilc-card__line ot-sum">⏳ ${esc(overtimeSummary())}</span>` : ""}</span><span class="ilc-card__go" aria-hidden="true">›</span></a>
+      <a class="ilc-card" href="#train/openings"><span class="ilc-card__icon" aria-hidden="true">♞</span><span><span class="ilc-card__name">My openings</span>
+        <span class="ilc-card__line">${(() => { const o = openingsCount(); return o.all ? `${o.due} due again · ${o.fresh} new · ${o.all} positions of yours` : "Your own moves in the openings you play, learned from your games"; })()}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
       <a class="ilc-card" href="#train/blind"><span class="ilc-card__icon" aria-hidden="true">◐</span><span><span class="ilc-card__name">Blindfold</span>
         <span class="ilc-card__line">A game with the pieces hidden — type or say your moves</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
     </nav></section>`;

@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-58f36e38db69";
+const CACHE = "ilc-2f0200276c31";
 const FILES = [
 "./",
 "index.html",
@@ -67,6 +67,7 @@ const FILES = [
 "js/maia3.js",
 "js/match.js",
 "js/mybook.js",
+"js/openings.js",
 "js/overtime.js",
 "js/personality.js",
 "js/portraits.js",
@@ -94,6 +95,7 @@ const FILES = [
 "js/screens/ladder.js",
 "js/screens/library.js",
 "js/screens/me.js",
+"js/screens/openings.js",
 "js/screens/play.js",
 "js/screens/profile.js",
 "js/screens/replay.js",
@@ -146,7 +148,7 @@ const SUMS = {
 "js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
 "js/board3d.js": "fa244813ea3b85095261cdf601ae3a288de9ff44a2173993e215fe1b98e7f639",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
-"js/config.js": "cdd2afd1b66debcbf872e9f27e92c4b1feda1339b016b360654ea0a8d12343e6",
+"js/config.js": "bd6cc69f4e0fade05b27c7577c9515d36887c3320b365a7035c7cd80f4605f90",
 "js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
 "js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
 "js/eyes.js": "1de1eab175d69e610af83f34e1047f7b5142451be86949c012d8c9f63d04eb84",
@@ -175,6 +177,7 @@ const SUMS = {
 "js/maia3.js": "f5ff8d4663ad3366df1fa581910a4f68de996fc30bb15f2ea93af555fb1c7431",
 "js/match.js": "32dd425a9184768d37850d9899275e2dab1abb64d97b2611e866ef3d6df472b1",
 "js/mybook.js": "22ad81d6d6b2186a407e803eb0c73ec8aded5210039a3258af8946ce4c83727a",
+"js/openings.js": "a28ce330e314edaaf6852fe7a1e6fae6708984689bd2d6ba0d3246edeef913ac",
 "js/overtime.js": "108537f87d3d57f046245c8ac89da113158863040d5abfb4aa5dc33781d628cf",
 "js/personality.js": "9f0820633904d932258907c02d53b3c6dd506d5883247748c800451b015ee0ab",
 "js/portraits.js": "5bb2c356c2450f78d9603c5f31f3192c10f8ffe40ff8084599069779aba1e77a",
@@ -202,10 +205,11 @@ const SUMS = {
 "js/screens/ladder.js": "f27936fb8e98a169b30521f0284bb0880df40091596c5f15ded06b8333e5db50",
 "js/screens/library.js": "bed9b30928199e3b1d45edee3a59f5cd8a343a5022afcee6ac6060ff02cdd071",
 "js/screens/me.js": "5328a78d5e2edc6fce223096039a050660ee89f37372aa5d442018a912abdd4f",
+"js/screens/openings.js": "75b1083e30f16fc9cbf9bd2b2644e1996d0e3d087dfc4e049f18fdaee7d546db",
 "js/screens/play.js": "4e242b06e3775e4ba021aca0c18aac8cb483cd380b2f93b64e71ea80d94c1230",
 "js/screens/profile.js": "d6074a2dd2c0b78d2cf64a0e7aad43b9063149c87481a9fb81a536327ab764b0",
 "js/screens/replay.js": "a7dd5c0dd059d716429f1156c29f9dfaf2550e5ad461ccc58116dc1e4aa3dfee",
-"js/screens/train.js": "e25438e0c71a950b570a9f6ad05844fe718f95a9c1a24dd6461d5768eb12df68",
+"js/screens/train.js": "e1e6eca219f620f92494bf1d74f5a8205a4e69c7a53b6844c700c88a0e9ecf4d",
 "js/screens/ui.js": "54adde381408d386737358379b0a6ace74903d54b0d175c52b717c5fa2fff21a",
 "vendor/chess.js": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
 "vendor/peerjs.min.js": "ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5",

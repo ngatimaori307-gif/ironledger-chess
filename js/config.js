@@ -82,6 +82,8 @@ export const STYLE = { minGames: 10, minEvents: 5, earlyMoves: 15, queenEarlyMov
   trim: 0.2, permRuns: 1000, permSeed: 1966, p: 0.05 };
 /* 1.13.0: Train — Iron Ledger's numbers (puzzles.py ALT_WIN_DROP 5, CHECK_LIMIT depth 14 / 1 s; a session of 10 puzzles) */
 export const TRAIN = { session: 10, altDrop: 5, depth: 14, ms: 1000, peekMs: 3000 };
+/* 1.29.0: his own repertoire (js/openings.js, Iron Ledger's repertoire trainer): the first 16 plies of his games; a position of his twice or more */
+export const REPERTOIRE = { plies: 16, minTimes: 2, key: "ilc-openings" };
 export const ILLUSION = { replies: 6, minP: 0.05, depth: 14, ms: 2500, hold: 5, kept: 200, rating: [1100, 2500] };            // the review between Hardcore rungs
 export const DUEL = { maxPlies: 300, pauseMs: 700 };   // match.py MATCH_MAX_PLIES; match.js MATCH_PAUSE_MS
 export const ALL_OPPONENTS = [...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...GUARD_OPPONENTS, ...STYLED_OPPONENTS];

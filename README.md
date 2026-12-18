@@ -43,6 +43,10 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   rings, an even tint on the last move, no fading edges); a game's end sounds won, lost or drawn (v9.01); the board felt (v9.04: a light
   tick on each move, castling and promotion their own, a game's end felt won / lost / drawn — Me → Vibrate, Me → A light tick on each
   move; phones that can't vibrate, such as an iPhone's Safari, simply don't)
+- From Iron Ledger too (1.29.0): Train → My openings — his own repertoire, as Iron Ledger's repertoire trainer: from the games he played on
+  this phone, his move in every position of the first 16 plies he has reached twice or more with that colour (the one he played most). The
+  moves that led there are shown; he plays his move; FSRS brings each back when he'd start to forget it (`js/openings.js`,
+  `js/screens/openings.js`, checked by `tools/repertoire_check.mjs`)
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open
