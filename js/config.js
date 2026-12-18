@@ -84,6 +84,9 @@ export const STYLE = { minGames: 10, minEvents: 5, earlyMoves: 15, queenEarlyMov
 export const TRAIN = { session: 10, altDrop: 5, depth: 14, ms: 1000, peekMs: 3000 };
 /* 1.29.0: his own repertoire (js/openings.js, Iron Ledger's repertoire trainer): the first 16 plies of his games; a position of his twice or more */
 export const REPERTOIRE = { plies: 16, minTimes: 2, key: "ilc-openings" };
+/* 1.29.0: Train → Puzzles (js/screens/puzzles.js): Lichess's public-domain puzzles fetched live; an Elo kept here (start 1500, K 24) */
+export const PUZZLES = { api: "https://lichess.org/api/puzzle", start: 1500, k: 24, key: "ilc-lichess-puzzles", replyMs: 450, keepSeen: 200,
+  levels: [["easier", "Easier"], ["normal", "Normal"], ["harder", "Harder"]], hideThemes: ["short", "long", "veryLong", "oneMove", "middlegame", "endgame", "opening"] };
 export const ILLUSION = { replies: 6, minP: 0.05, depth: 14, ms: 2500, hold: 5, kept: 200, rating: [1100, 2500] };            // the review between Hardcore rungs
 export const DUEL = { maxPlies: 300, pauseMs: 700 };   // match.py MATCH_MAX_PLIES; match.js MATCH_PAUSE_MS
 export const ALL_OPPONENTS = [...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...GUARD_OPPONENTS, ...STYLED_OPPONENTS];

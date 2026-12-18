@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-2f0200276c31";
+const CACHE = "ilc-b695f3a873f7";
 const FILES = [
 "./",
 "index.html",
@@ -98,6 +98,7 @@ const FILES = [
 "js/screens/openings.js",
 "js/screens/play.js",
 "js/screens/profile.js",
+"js/screens/puzzles.js",
 "js/screens/replay.js",
 "js/screens/train.js",
 "js/screens/ui.js",
@@ -148,7 +149,7 @@ const SUMS = {
 "js/board.js": "1b30dfd0d8a2316049a90bc9ec08f8e5ed2f0c057223deafafaa4a3365af6957",
 "js/board3d.js": "fa244813ea3b85095261cdf601ae3a288de9ff44a2173993e215fe1b98e7f639",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
-"js/config.js": "bd6cc69f4e0fade05b27c7577c9515d36887c3320b365a7035c7cd80f4605f90",
+"js/config.js": "697952d440d987aed7ea1852cc747e7f64eee8ca47dd9666a662e478694b70ee",
 "js/emblems.js": "80c9a1642ce9fef402d9426e0758cbf43a5b62d627a6cee9a9982c0acde47bb6",
 "js/engine.js": "738bd8e088355049513d058bfdbdbe20e5037295376b05b889021eb368686474",
 "js/eyes.js": "1de1eab175d69e610af83f34e1047f7b5142451be86949c012d8c9f63d04eb84",
@@ -208,8 +209,9 @@ const SUMS = {
 "js/screens/openings.js": "75b1083e30f16fc9cbf9bd2b2644e1996d0e3d087dfc4e049f18fdaee7d546db",
 "js/screens/play.js": "4e242b06e3775e4ba021aca0c18aac8cb483cd380b2f93b64e71ea80d94c1230",
 "js/screens/profile.js": "d6074a2dd2c0b78d2cf64a0e7aad43b9063149c87481a9fb81a536327ab764b0",
+"js/screens/puzzles.js": "862872fe8b88dda6ada66922dab2572ac05b1b4ed1681a859ca5204480071021",
 "js/screens/replay.js": "a7dd5c0dd059d716429f1156c29f9dfaf2550e5ad461ccc58116dc1e4aa3dfee",
-"js/screens/train.js": "e1e6eca219f620f92494bf1d74f5a8205a4e69c7a53b6844c700c88a0e9ecf4d",
+"js/screens/train.js": "0f6f6e660150021c42564e18a4922a6c5f46f0305bc284e7de5cdaf36e527048",
 "js/screens/ui.js": "54adde381408d386737358379b0a6ace74903d54b0d175c52b717c5fa2fff21a",
 "vendor/chess.js": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
 "vendor/peerjs.min.js": "ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5",

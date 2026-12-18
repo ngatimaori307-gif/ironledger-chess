@@ -47,6 +47,10 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   this phone, his move in every position of the first 16 plies he has reached twice or more with that colour (the one he played most). The
   moves that led there are shown; he plays his move; FSRS brings each back when he'd start to forget it (`js/openings.js`,
   `js/screens/openings.js`, checked by `tools/repertoire_check.mjs`)
+- From Iron Ledger too (1.29.0): Train → Puzzles, with his own puzzle rating (an Elo kept on the phone, start 1500, K 24): Lichess's puzzles —
+  the Lichess puzzle database is public domain — fetched one at a time while online (`lichess.org/api/puzzle/next`, the daily puzzle if
+  that fails); his moves checked, the replies played; a different mate in one counts; Easier / Normal / Harder (`js/screens/puzzles.js`).
+  Iron Ledger's own puzzle sets come from books and stay on his son's phone
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open
