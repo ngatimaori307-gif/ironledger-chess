@@ -500,3 +500,4 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 @keyframes gend-pop { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
 @keyframes gend-up { from { translate: 0 14px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gend-king, .gend-plate { animation: none; } }
+.pu-credit { padding: 0 var(--space-3); text-align: center; }   /* 1.29.0: Puzzles' credit line, off the screen's edge */

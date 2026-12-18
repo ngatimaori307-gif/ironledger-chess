@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-b695f3a873f7";
+const CACHE = "ilc-c3d344514bc9";
 const FILES = [
 "./",
 "index.html",
@@ -115,7 +115,7 @@ const FILES = [
 const SUMS = {
 "index.html": "9a8179b7ad35b0d8d4b35929d5050ab9563663cede73ceaab801f67f7743f787",
 "manifest.webmanifest": "687272b93e8f4e6b8ca475848969c74014171a695654bcc6ada12485cd10c947",
-"css/app.css": "7c63a41891b8afe6a7b2ccf3eba5b80341f04a893678525093e33d3c81ac8802",
+"css/app.css": "032a6fff676de2184194a19bae114d23eceac80e29e316f46375487001816d5c",
 "css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
 "css/tokens.css": "803d7a71d7a5eee922325ee3cbd89740dddcd43bb3110bfc036e984007fb2196",
 "img/icon-192.png": "3c59846b091645735cffbb9dcdde3c36e22c487d051f69bde46b1bf729295a73",
