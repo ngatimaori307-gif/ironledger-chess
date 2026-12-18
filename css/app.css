@@ -133,10 +133,12 @@ html[data-theme="pounamu"], html:not([data-theme]) { background: var(--stone), v
 .bd-sq img { filter: drop-shadow(0 .035em .02em rgba(0, 0, 0, .55)) drop-shadow(0 .12em .12em rgba(0, 0, 0, .38)); font-size: 40px;
   transition: transform 120ms ease-out; transform-origin: 50% 90%; }
 .bd-pick img { transform: translateY(-5%) scale(1.1); filter: drop-shadow(0 .05em .03em rgba(0, 0, 0, .45)) drop-shadow(0 .2em .18em rgba(0, 0, 0, .32)); }
-.bd-last::before { background: radial-gradient(circle at 50% 50%, rgba(255, 222, 120, .62) 0%, rgba(246, 210, 80, .34) 48%, rgba(246, 210, 80, .06) 78%, transparent 100%); opacity: 1; }
-.bd-pick::before { background: rgba(255, 228, 120, .28); box-shadow: inset 0 0 0 3px rgba(255, 228, 120, .85), inset 0 0 12px rgba(255, 240, 180, .55); opacity: 1; }
-.bd-dot::after { background: radial-gradient(circle, rgba(20, 20, 20, .32) 55%, rgba(20, 20, 20, 0) 72%); border: 0; width: 34%; height: 34%; opacity: 1; }
-.bd-take::after { border: 0; box-shadow: none; background: radial-gradient(circle, transparent 64%, rgba(20, 20, 20, .28) 67%, rgba(20, 20, 20, .28) 92%, transparent 96%); }
+/* 1.29.0 — from Iron Ledger v8.97 (his son, 17 Dec: "the squares you can move a piece too just looks blurry"): no fading edges. The last
+   move and the picked-up square an even tint with a sharp inner line; the move dot a solid disc; the capture ring a solid circle. */
+.bd-last::before { background: rgba(246, 210, 80, .4); box-shadow: inset 0 0 0 2px rgba(246, 210, 80, .55); opacity: 1; }
+.bd-pick::before { background: rgba(255, 228, 120, .5); box-shadow: inset 0 0 0 3px rgba(255, 228, 120, .9); opacity: 1; }
+.bd-dot::after { background: rgba(20, 20, 20, .34); border: 0; width: 30%; height: 30%; opacity: 1; }
+.bd-take::after { box-shadow: none; background: none; border: 4px solid rgba(20, 20, 20, .3); box-sizing: border-box; }
 .bd-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; will-change: transform; transform-origin: 50% 50%;
   filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
 .bd-sq img.bd-lifted { opacity: .3; }
@@ -471,3 +473,30 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .wm-lands { transform: translateZ(1px); } .wm-spot { transform: translateZ(2px); } .wm-flags { transform: translateZ(3px); }
 /* 1.27.0 (Iron Ledger v8.84): up close to a shelf, the arrows go along it; with nothing more along it, none */
 .lib-room.near:not(.along) .lib-walk button { visibility: hidden; }
+/* 1.29.0 — from Iron Ledger v8.96: a game's end on the board (js/gameend.js): discs on the kings, a plate over the middle of the board, a chip
+   when folded. Solid fills and borders only; text on the plate bone on leather, a brass title (≥ 4.5 : 1). */
+.gend { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.gend-king { position: absolute; left: 0; top: 0; --d: calc(var(--gend-sq, 44px) * .42); width: var(--d); height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 700 calc(var(--d) * .62) / 1 system-ui, sans-serif; border: 2px solid #1A120C; box-sizing: border-box;
+  animation: gend-pop .26s cubic-bezier(.2, .8, .2, 1.25) both; }
+.gend-king svg { width: 66%; height: 66%; }
+.gend-win { background: #E2B64A; color: #2A1A08; }
+.gend-lose { background: #7A2A22; color: #F6EBDD; }
+.gend-draw { background: #8E949A; color: #14181C; }
+.gend-plate { position: absolute; left: 50%; top: 50%; width: min(88%, 300px); box-sizing: border-box; transform: translate(-50%, -50%);
+  pointer-events: auto; text-align: center; background: #3B2618; color: #EEE8DC; border: 2px solid #CBA64F; border-radius: 12px;
+  padding: 8px 12px 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); animation: gend-up .3s cubic-bezier(.2, .8, .2, 1) both; }
+.gend-title { margin: 0 40px; font: 700 1.6rem/1.1 Georgia, "Noto Serif", serif; letter-spacing: .04em; color: #CBA64F; }
+.gend[data-tone="lose"] .gend-title { color: #F0B9A8; }
+.gend[data-tone="draw"] .gend-title { color: #EEE8DC; }
+.gend-why { margin: 4px 0 10px; font-size: .95rem; }
+.gend-acts { display: flex; flex-wrap: nowrap; gap: 8px; justify-content: center; }
+.gend-acts .ilc-btn { min-height: 44px; margin: 0; white-space: nowrap; }
+.gend-fold { position: absolute; top: 4px; right: 4px; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 1.1rem; }
+.gend-chip { position: absolute; right: 4%; bottom: 4%; pointer-events: auto; min-height: 36px; padding: 6px 12px; border-radius: 18px;
+  background: #3B2618; color: #EEE8DC; border: 2px solid #CBA64F; font: 600 .9rem/1 system-ui, sans-serif; }
+.gend [hidden] { display: none; }
+@keyframes gend-pop { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes gend-up { from { translate: 0 14px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gend-king, .gend-plate { animation: none; } }

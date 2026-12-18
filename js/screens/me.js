@@ -30,6 +30,8 @@ export function render(v) {
     <label class="switch"><span>Sounds</span><input type="checkbox" id="snd"${settings.sound ? " checked" : ""}></label>
     <div class="field"><label for="pv">Piece sounds</label><select id="pv">${[["characters", "Each piece its own"], ["metal", "Struck metal"]].map(([k, l]) => `<option value="${k}"${k === settings.pieceVoices ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <label class="switch"><span>Heartbeat in check</span><input type="checkbox" id="hb"${settings.checkBeat !== false ? " checked" : ""}></label>
+    <label class="switch"><span>Vibrate on checks, captures and results</span><input type="checkbox" id="vib"${settings.vibrate !== false ? " checked" : ""}></label>
+    <label class="switch"><span>A light tick on each move</span><input type="checkbox" id="tick"${settings.moveBuzz !== false ? " checked" : ""}></label>
     <div class="field"><label for="ui">Sounds around the app</label><select id="ui">${[["off", "Off"], ["soft", "Soft"], ["on", "Full"]].map(([k, l]) => `<option value="${k}"${k === settings.uiSound ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label for="amb">Fireside</label><select id="amb">${SCENE_NAMES.map(([k, l]) => `<option value="${k}"${k === settings.ambience ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label for="amv">Fireside volume</label><select id="amv">${SCENE_VOLUMES.map(([k, l]) => `<option value="${k}"${k === Number(settings.ambienceVol) ? " selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -52,7 +54,7 @@ export function render(v) {
   v.querySelector(".sets").onchange = (e) => { settings.pieces = e.target.value; saveSettings(); by(); };
   v.querySelector("#snd").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
   const set = (id, key, conv = (x) => x) => { v.querySelector(id).onchange = (e) => { settings[key] = conv(e.target.type === "checkbox" ? e.target.checked : e.target.value); saveSettings(); if (key.startsWith("ambience")) fireside(); }; };
-  set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
+  set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#vib", "vibrate"); set("#tick", "moveBuzz");   // 1.29.0: the board felt (Iron Ledger v9.04) set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
   v.querySelector("#bview").onchange = (e) => { settings.boardView = e.target.value; saveSettings(); };   // 1.11.0: the next board opened
   set("#bq", "boardQuotes");
   set("#fp", "fightPop"); set("#fme", "fighterMe");   // 1.22.0: the fighters (Iron Ledger v8.54)   // 1.20.0: quotes beside the board

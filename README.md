@@ -38,6 +38,11 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   up close to a shelf, swipe or the arrows go along it and its plaque goes with you (`js/library3d.js`, `js/libplan.js`, v8.84)
 - From Iron Ledger too (1.28.0): the war map on his son's own painted map (`img/warmap.jpg`, as in Iron Ledger v8.82–v8.85) in place of the
   drawn one; the regions, roads and banners read off that picture
+- From Iron Ledger too (1.29.0): a game's end shown on the board itself (`js/gameend.js`, v8.96: Victory / Defeat / Draw over the board's
+  middle with Rematch and Done, a crown or "#"/"0"/"½" on the kings, ▾ folds it to a chip); the move squares crisp (v8.97: solid dots and
+  rings, an even tint on the last move, no fading edges); a game's end sounds won, lost or drawn (v9.01); the board felt (v9.04: a light
+  tick on each move, castling and promotion their own, a game's end felt won / lost / drawn — Me → Vibrate, Me → A light tick on each
+  move; phones that can't vibrate, such as an iPhone's Safari, simply don't)
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open
