@@ -74,8 +74,23 @@ const SOUNDS = {
   castle: [[880, 0, .06, .10, .6], [659, .09, .09, .10, .6]], promote: [[1047, 0, .15, .08, .3], [1319, .08, .2, .08, .3], [1568, .16, .4, .08, .2]],
   good: [[784, 0, .14, .12, .4], [1175, .10, .30, .12, .3]], bad: [[220, 0, .16, .15, 1], [165, .12, .28, .15, .8]],
   plate: [[523, 0, .5, .11, .7], [784, .13, .5, .10, .4], [1047, .26, .8, .10, .3]],
+  /* 1.29.0 — from Iron Ledger v9.01: a game's end from your side — won (rising, brass), lost (soft, falling), drawn (two even notes) */
+  win: [[523, 0, .4, .11, .6], [659, .11, .4, .11, .5], [784, .22, .5, .11, .4], [1047, .36, .9, .12, .3]],
+  loss: [[392, 0, .45, .11, .8], [311, .16, .5, .11, .8], [262, .34, .9, .11, .9]],
+  draw: [[587, 0, .5, .115, .5], [880, .18, .7, .105, .4]],
 };
-const END_SOUND = { win: "good", end: "plate", loss: "bad" };
+const END_SOUND = { end: "plate" };
+/* 1.29.0 — from Iron Ledger v9.04 (the board felt, with Vibrate on): a light tick on each move (its own switch), castling a double tick, a
+   promotion a ripple; checks and captures as Iron Ledger v7.77; a game's end felt won, lost or drawn. Phones that can't vibrate (an iPhone's
+   Safari) simply don't. */
+const BUZZ = { move: 12, castle: [12, 50, 12], promote: [14, 40, 14, 40, 30], capture: 22, check: [35, 45, 35],
+  win: [40, 70, 40, 70, 160], loss: [160, 90, 80], draw: [60, 120, 60] }, MOVE_TICKS = ["move", "castle", "promote"];
+export function buzz(kind) {
+  try {
+    if (settings.vibrate === false || !navigator.vibrate || !BUZZ[kind] || (settings.moveBuzz === false && MOVE_TICKS.includes(kind))) return false;
+    navigator.vibrate(BUZZ[kind]); return true;
+  } catch { return false; }
+}
 
 /* ---- each piece its own voice (app.js PIECE_SPRITE, PIECE_MOVE, PIECE_TAKE, SYNTH_*) ---- */
 const PIECE_SPRITE = { drawKnife1: [0.0, 0.3997], drawKnife2: [0.5197, 0.4458], knifeSlice: [1.0855, 0.5995], knifeSlice2: [1.8051, 0.5688], metalPot1: [2.4939, 1.4605], metalPot3: [4.0743, 0.907], footstep00: [5.1013, 0.2489], footstep03: [5.4702, 0.269], footstep05: [5.8592, 0.2758], chop: [6.255, 0.2402], doorClose_1: [6.6152, 0.675], doorClose_4: [7.4103, 0.6034], gallop: [8.1336, 1.15] };
@@ -132,6 +147,8 @@ const PIECE_TAKE = {
 
 /* sound(kind, move): kind "move" | "capture" | "check" | "win" | "end" | "loss"; move = chess.js's verbose move, when there is one */
 export function sound(kind, mv = null) {
+  const fl = mv ? mv.flags || "" : "";                                                    // 1.29.0: felt even with the sounds off
+  buzz(mv && kind === "move" ? (fl.includes("k") || fl.includes("q") ? "castle" : mv.promotion ? "promote" : kind) : kind);
   if (!settings.sound) return;
   try {
     ctx(); piecesLoad();

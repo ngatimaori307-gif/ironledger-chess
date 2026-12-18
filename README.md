@@ -38,6 +38,25 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   up close to a shelf, swipe or the arrows go along it and its plaque goes with you (`js/library3d.js`, `js/libplan.js`, v8.84)
 - From Iron Ledger too (1.28.0): the war map on his son's own painted map (`img/warmap.jpg`, as in Iron Ledger v8.82–v8.85) in place of the
   drawn one; the regions, roads and banners read off that picture
+- From Iron Ledger too (1.29.0): a game's end shown on the board itself (`js/gameend.js`, v8.96: Victory / Defeat / Draw over the board's
+  middle with Rematch and Done, a crown or "#"/"0"/"½" on the kings, ▾ folds it to a chip); the move squares crisp (v8.97: solid dots and
+  rings, an even tint on the last move, no fading edges); a game's end sounds won, lost or drawn (v9.01); the board felt (v9.04: a light
+  tick on each move, castling and promotion their own, a game's end felt won / lost / drawn — Me → Vibrate, Me → A light tick on each
+  move; phones that can't vibrate, such as an iPhone's Safari, simply don't)
+- From Iron Ledger too (1.29.0): Train → My openings — his own repertoire, as Iron Ledger's repertoire trainer: from the games he played on
+  this phone, his move in every position of the first 16 plies he has reached twice or more with that colour (the one he played most). The
+  moves that led there are shown; he plays his move; FSRS brings each back when he'd start to forget it (`js/openings.js`,
+  `js/screens/openings.js`, checked by `tools/repertoire_check.mjs`)
+- From Iron Ledger too (1.29.0): Train → Puzzles, with his own puzzle rating (an Elo kept on the phone, start 1500, K 24): Lichess's puzzles —
+  the Lichess puzzle database is public domain — fetched one at a time while online (`lichess.org/api/puzzle/next`, the daily puzzle if
+  that fails); his moves checked, the replies played; a different mate in one counts; Easier / Normal / Harder (`js/screens/puzzles.js`).
+  Iron Ledger's own puzzle sets come from books and stay on his son's phone
+- From Iron Ledger too (1.29.0): Train → Endgames, Iron Ledger's classic ten (endtrain.py: the same positions, goals and hints — queen,
+  rook, two bishops, bishop and knight mates; king and pawn both ways; Lucena; Philidor; queen against rook; the wrong bishop), Stockfish
+  defending at full strength, judged as Iron Ledger judges them (`js/endgames.js`, `js/screens/endgames.js`, `tools/endgames_check.mjs`)
+- From Iron Ledger too (1.29.0): Train → Analysis board, Iron Ledger's Explore: moves for both sides, Stockfish's evaluation with its depth
+  and its best three (tap one to play it), Back, Turn, Start again. Fair play, as Iron Ledger: it refuses while a game against a person is on
+  (`js/screens/analyse.js`)
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open

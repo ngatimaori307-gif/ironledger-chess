@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.28.0", build: "2026-12-11" };
+export const APP = { name: "Iron Ledger Chess", version: "1.29.0", build: "2026-12-18" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -82,6 +82,15 @@ export const STYLE = { minGames: 10, minEvents: 5, earlyMoves: 15, queenEarlyMov
   trim: 0.2, permRuns: 1000, permSeed: 1966, p: 0.05 };
 /* 1.13.0: Train — Iron Ledger's numbers (puzzles.py ALT_WIN_DROP 5, CHECK_LIMIT depth 14 / 1 s; a session of 10 puzzles) */
 export const TRAIN = { session: 10, altDrop: 5, depth: 14, ms: 1000, peekMs: 3000 };
+/* 1.29.0: his own repertoire (js/openings.js, Iron Ledger's repertoire trainer): the first 16 plies of his games; a position of his twice or more */
+export const REPERTOIRE = { plies: 16, minTimes: 2, key: "ilc-openings" };
+/* 1.29.0: Train → Puzzles (js/screens/puzzles.js): Lichess's public-domain puzzles fetched live; an Elo kept here (start 1500, K 24) */
+/* 1.29.0: Train → Analysis board (js/screens/analyse.js): Stockfish's best 3 at depth 14 within 1.5 s; locked during a game against a person */
+/* 1.29.0: Train → Endgames (js/screens/endgames.js), Iron Ledger's ENDTRAIN_HOLD_MOVES 25; Stockfish defends at depth 16 within 0.8 s */
+export const ENDGAMES = { holdMoves: 25, maxMoves: 60, depth: 16, ms: 800, key: "ilc-endgames" };
+export const ANALYSE = { lines: 3, depth: 14, ms: 1500, mateCp: 90000, lockKey: "ilc-person-game" };
+export const PUZZLES = { api: "https://lichess.org/api/puzzle", start: 1500, k: 24, key: "ilc-lichess-puzzles", replyMs: 450, keepSeen: 200,
+  levels: [["easier", "Easier"], ["normal", "Normal"], ["harder", "Harder"]], hideThemes: ["short", "long", "veryLong", "oneMove", "middlegame", "endgame", "opening"] };
 export const ILLUSION = { replies: 6, minP: 0.05, depth: 14, ms: 2500, hold: 5, kept: 200, rating: [1100, 2500] };            // the review between Hardcore rungs
 export const DUEL = { maxPlies: 300, pauseMs: 700 };   // match.py MATCH_MAX_PLIES; match.js MATCH_PAUSE_MS
 export const ALL_OPPONENTS = [...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...GUARD_OPPONENTS, ...STYLED_OPPONENTS];
@@ -130,7 +139,7 @@ export const THEMES = [
   { id: "pounamu", name: "Pounamu" }, { id: "toroa", name: "Iwi Toroa" },
   { id: "totara", name: "Whakairo Tōtara" }, { id: "ahika", name: "Te Ahi Kā" },
 ];
-export const DEFAULTS = { fightPop: "on", fighterMe: "auto", boardQuotes: "on", pieceVoices: "characters", checkBeat: true, uiSound: "soft", ambience: "off", ambienceVol: 0.6, board: "look", pieces: "wood", theme: "pounamu", sound: true, name: "", showCoords: true, motion: "full", captureFx: "topple", boardEdge: "raised", layerTension: false, boardView: "flat" };   // 1.11.0: 3D is his to choose (an iPhone tab's memory)   // 1.10.0: the raised board, Tension off
+export const DEFAULTS = { fightPop: "on", fighterMe: "auto", boardQuotes: "on", pieceVoices: "characters", checkBeat: true, uiSound: "soft", ambience: "off", ambienceVol: 0.6, board: "look", pieces: "wood", theme: "pounamu", sound: true, vibrate: true, moveBuzz: true, name: "", showCoords: true, motion: "full", captureFx: "topple", boardEdge: "raised", layerTension: false, boardView: "flat" };   // 1.11.0: 3D is his to choose (an iPhone tab's memory)   // 1.10.0: the raised board, Tension off
 export const ANIM_MS = 160;
 /* The board's motion, Iron Ledger's own numbers (app.js: KNIGHT_ARC_STEPS, LAND_AT, LAND_SQUASH, LAND_STRETCH; app/board2d.js) */
 export const MOTION = { moveMs: 160, ease: "cubic-bezier(.65,0,.35,1)", knightSteps: 8, landAt: 0.82, landSquash: 0.12, landStretch: 0.07,
