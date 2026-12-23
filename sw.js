@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-c05ef3c79faa";
+const CACHE = "ilc-4e35382d0368";
 const FILES = [
 "./",
 "index.html",
@@ -155,8 +155,8 @@ const SUMS = {
 "js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
 "js/awake.js": "3a890adc932def996352713efd24d4be0e5b653198d5e03248c6c8883a96f9eb",
 "js/backup.js": "61374f6bc5221e42027a94ceee1fb69052ec7c9be62b86e69bd5e7803af6c374",
-"js/board.js": "88f13bf6dda038353ab359ad1c716768beb96bda1e266a583fb21b854ace2cff",
-"js/board3d.js": "b020ee9af3ad569e539b4927484ecaba9e29da938a30d7503faf2d23d7b45f3f",
+"js/board.js": "255b199a892865eb09e796279ab65be2dd284d94ad26d236f4e9fdf922ad047e",
+"js/board3d.js": "a4593bd85b6fdd35e5759a132b749b1dcbff4f282fba65c5a3add2d856fd7cf8",
 "js/bottalk.js": "cc6bd04b9d240f32d7ac38508881399930bab4209686a17bc66ac539889890d5",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
 "js/config.js": "45ba5b0de6bc43761ca472c92fd8009bc6d7cd30ddd49ba9ac44bfee747482e4",

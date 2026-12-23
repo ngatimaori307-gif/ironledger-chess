@@ -45,6 +45,14 @@ async def main():
             await pg.mouse.move(*a); await pg.mouse.down()
             for i in range(1, 7): await pg.mouse.move(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6); await pg.wait_for_timeout(16)
             await pg.mouse.up(); await pg.wait_for_timeout(300); say("Nf3" in await moves(), f"[{view}] dragged at once: the move, as before", await moves())
+            # a busy page: it hears nothing for 0.8 s after the finger comes down, and the whole drag is over by then
+            await game(["e2e4", "e7e5"]); a, b = await tap("g1"), await tap("f3")
+            await pg.evaluate("document.querySelector('#gm-board').addEventListener('pointerdown', () => { const t = performance.now(); while (performance.now() - t < 800) { /* busy */ } })")
+            await pg.mouse.move(*a); sent = [asyncio.ensure_future(pg.mouse.down())]
+            for i in range(1, 7): await asyncio.sleep(.03); sent.append(asyncio.ensure_future(pg.mouse.move(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6)))
+            await asyncio.sleep(.03); sent.append(asyncio.ensure_future(pg.mouse.up())); await asyncio.gather(*sent); await pg.wait_for_timeout(700)
+            say("Nf3" in await moves() and not await pg.evaluate("document.querySelectorAll('.bd-marks > *').length"), f"[{view}] a drag while the page is busy: the move, not an arrow", await moves())
+            await game([]); await click("g1"); await click("f3")
             # take back
             for _ in range(60):
                 if await pg.evaluate("!document.querySelector('#gm-takeback').disabled"): break

@@ -273,11 +273,13 @@ export function create3d(host, { onSquare, onDown, holdMs = 0, onHold = () => {}
     ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(plane, hit)) return null;
     const f = Math.floor(hit.x + 4), rk = Math.floor(4 - hit.z); return f >= 0 && f < 8 && rk >= 0 && rk < 8 ? "abcdefgh"[f] + (rk + 1) : null;
   }
-  let down = null, held = false, holdTimer = 0, at = null;          // 1.30.0: held = the finger stood still on its square for holdMs
-  canvas.addEventListener("pointerdown", (e) => { down = squareAt(e.clientX, e.clientY); held = false; at = down; clearTimeout(holdTimer);
+  let downAt = 0, down = null, held = false, holdTimer = 0, at = null;          // 1.30.0: held = the finger stood still on its square for holdMs
+  canvas.addEventListener("pointerdown", (e) => { down = squareAt(e.clientX, e.clientY); held = false; at = down; downAt = e.timeStamp; clearTimeout(holdTimer);
     if (down) { onDown(down); canvas.setPointerCapture(e.pointerId); if (holdMs) holdTimer = setTimeout(() => { if (down && at === down) { held = true; onHold(); } }, holdMs); } });
-  canvas.addEventListener("pointermove", (e) => { if (down && !held) at = squareAt(e.clientX, e.clientY); });
-  canvas.addEventListener("pointerup", (e) => { const from = down, h = held; down = null; held = false; clearTimeout(holdTimer); if (from) onSquare(from, squareAt(e.clientX, e.clientY), h); });
+  canvas.addEventListener("pointermove", (e) => {
+    if (down && held && (e.getCoalescedEvents ? [...e.getCoalescedEvents(), e] : [e]).some((x) => x.timeStamp - downAt < holdMs && squareAt(x.clientX, x.clientY) !== down)) held = false;   // a busy page heard a drag late: it was no hold
+    if (down && !held) at = squareAt(e.clientX, e.clientY); });
+  canvas.addEventListener("pointerup", (e) => { const from = down, h = held && e.timeStamp - downAt >= holdMs; down = null; held = false; clearTimeout(holdTimer); if (from) onSquare(from, squareAt(e.clientX, e.clientY), h); });
   canvas.addEventListener("pointercancel", () => { down = null; held = false; clearTimeout(holdTimer); });
   const ro = new ResizeObserver(() => fit()); ro.observe(host);
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; clearInterval(roomTimer); api.onLost?.(); });

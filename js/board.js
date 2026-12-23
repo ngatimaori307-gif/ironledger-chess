@@ -176,13 +176,14 @@ export function createBoard(host, { onMove, canMove, ask = false }) {   // ask: 
     if (drawing) { const b = e.target.closest(".bd-sq"); if (b && chess) { drawFrom = b.dataset.sq; grid.setPointerCapture(e.pointerId); } return; }
     const b = e.target.closest(".bd-sq"); if (!b || !chess) return;
     const p = chess.get(b.dataset.sq), can = !locked && canMove();          // 1.30.0: an arrow can be drawn while the other side thinks, or in a replay
-    const d = drag = { from: b.dataset.sq, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, can, mine: can && !!(p && p.color === chess.turn()), on: false, pointer: e.pointerType };
+    const d = drag = { from: b.dataset.sq, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, at: e.timeStamp, can, mine: can && !!(p && p.color === chess.turn()), on: false, pointer: e.pointerType };
     d.hold = setTimeout(() => { if (drag === d && !d.on && Math.hypot(d.x - d.x0, d.y - d.y0) <= MOTION.dragStartPx) { d.held = true; holdBuzz(); } }, HOLD_MS);
     grid.setPointerCapture(e.pointerId);
   });
   grid.addEventListener("pointermove", (e) => {
     if (!drag) return;
     drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.held && !drag.arrow && (e.getCoalescedEvents ? [...e.getCoalescedEvents(), e] : [e]).some((x) => x.timeStamp - drag.at < HOLD_MS && Math.hypot(x.clientX - drag.x0, x.clientY - drag.y0) > MOTION.dragStartPx)) drag.held = false;   // a busy page heard a drag late: it was no hold
     if (drag.held) { const s = at(drag.x, drag.y); if (drag.arrow || (s && s !== drag.from && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) >= HOLD_START_PX)) { drag.arrow = true; over(s); } return; }
     if (!drag.mine) return;
     if (!drag.on && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > MOTION.dragStartPx) {
@@ -199,6 +200,7 @@ export function createBoard(host, { onMove, canMove, ask = false }) {   // ask: 
     const d = drag; drag = null; if (!d) return; clearTimeout(d.hold);
     if (d.held && d.over) squares[d.over].classList.remove("bd-over");
     if (d.arrow) { const to = cancel ? null : at(e.clientX, e.clientY); if (to && to !== d.from) mark(d.from, to); return; }   // 1.30.0
+    if (!d.on && !cancel && d.mine && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > MOTION.dragStartPx) { const to = at(e.clientX, e.clientY); if (to && to !== d.from) { picked = d.from; tap(to); return; } }   // a busy page heard only the lift: the drag it was
     if (!d.on) { if (!cancel && d.can) tap(at(e.clientX, e.clientY) || d.from); return; }
     if (d.raf) cancelAnimationFrame(d.raf); if (d.over) squares[d.over].classList.remove("bd-over"); d.ghost.remove();
     const lifted = squares[d.from] && squares[d.from].querySelector("img"); if (lifted) lifted.classList.remove("bd-lifted");
