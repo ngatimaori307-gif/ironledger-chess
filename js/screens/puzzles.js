@@ -47,7 +47,7 @@ export function renderPuzzles(v) {
     <nav class="gm-tools" aria-label="Board tools">${toolsHtml()}</nav>
     <p class="ilc-card__line pu-credit">Puzzles from the Lichess puzzle database (public domain).</p></section>`;
   const line = v.querySelector("#pu-line"), next = v.querySelector("#pu-next"), showB = v.querySelector("#pu-show"), diff = v.querySelector("#pu-diff");
-  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!p, onMove: (mv) => tried(mv) });
+  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!p, onMove: (mv) => tried(mv), ask: true });
   wireTools(v, board);
   const count = () => { v.querySelector("#pu-count").textContent = `Your puzzle rating ${st.rating} · ${st.solved} of ${st.played} solved`; };
   const flip = () => !!p && new Chess(p.fen).turn() === "b";

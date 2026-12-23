@@ -10,9 +10,10 @@ import { pieceSrc } from "./looks.js";
 import * as A from "./arrows.js";
 import { pairs as tensionPairs, TENSION } from "./tension.js";
 import { attach as attachZoom } from "./flatzoom.js";
+import { openPicker, stalemates } from "./promote.js";      // 1.30.0
 
 const FILES = "abcdefgh";
-const PROMO = ["q", "r", "b", "n"];
+const HOLD_MS = 450, HOLD_START_PX = 14, HOLD_BUZZ_MS = 14;   // 1.30.0: a finger held this long, then slid this far, draws an arrow (Iron Ledger v9.10)
 const ARROW_W = 0.15;                                      // your arrows' width, in squares (Iron Ledger's usr arrows)
 let lastDropped = null;                                   // a move dropped by hand settles where it lands (no slide back)
 const NAMES = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
@@ -20,12 +21,13 @@ let fxMod = null;
 const fx = () => (fxMod ||= import("./capturefx.js"));
 const calm = () => settings.motion === "calm" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function createBoard(host, { onMove, canMove }) {
+export function createBoard(host, { onMove, canMove, ask = false }) {   // ask: a training board always asks what a pawn becomes
   let chess = null, flipped = false, picked = null, last = null, locked = false, before = null, drag = null, dropped = false;
   host.classList.add("bd");
   host.innerHTML = "";
   const grid = document.createElement("div"); grid.className = "bd-grid"; host.append(grid);
-  const promo = document.createElement("div"); promo.className = "bd-promo"; promo.hidden = true; host.append(promo);
+  let promo = null, promoFen = "";                                // 1.30.0: js/promote.js
+  const endPromo = () => { if (promo) promo.close(); promo = null; };
   /* 1.10.0 (Iron Ledger's ✎ Draw and ◫ layers): a picture layer over the squares — your arrows and circles, kept per position
      while the game is open, and the Tension threads. It never takes a tap: the squares underneath still do. */
   const marks = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -40,8 +42,9 @@ export function createBoard(host, { onMove, canMove }) {
       if (view3d || settings.boardView !== "3d" || !host.isConnected) return;
       view3d = m.create3d(host, {
         room: settings.room3d || "off", veneer: settings.board === "lacquer", alive: settings.room3dLife !== false && !calm(),   // 1.16.0
-        onDown: (sq) => { if (drawing) drawFrom = sq; },
-        onSquare: (from, to) => {
+        onDown: (sq) => { if (drawing) drawFrom = sq; }, holdMs: HOLD_MS, onHold: holdBuzz,
+        onSquare: (from, to, held) => {
+          if (held && !drawing && chess) { if (to && to !== from) { mark(from, to); return; } }      // 1.30.0: held, then slid: an arrow
           if (drawing) { drawFrom = null; if (to) mark(from, to); return; }
           if (!to || locked || !chess || !canMove()) return;
           if (from === to) { tap(to); return; }
@@ -152,10 +155,12 @@ export function createBoard(host, { onMove, canMove }) {
     picked = p && p.color === chess.turn() && chess.moves({ square: s }).length ? s : null; draw();
   }
   function askPromotion(from, to) {
-    const color = chess.turn();
-    promo.innerHTML = `<p>Your pawn becomes</p><div>${PROMO.map((t) => `<button type="button" data-p="${t}">${pieceImg({ color, type: t })}<span>${NAMES[t]}</span></button>`).join("")}</div>`;
-    promo.hidden = false;
-    promo.onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; promo.hidden = true; picked = null; onMove({ from, to, promotion: b.dataset.p }); };
+    const play = (promotion) => { promo = null; if (chess.fen() !== promoFen) return; picked = null; lastDropped = byHand ? from : null; onMove({ from, to, promotion }); }, byHand = dropped;
+    endPromo(); promoFen = chess.fen();
+    if (settings.autoQueen && !ask && !stalemates(promoFen, from, to)) { play("q"); return; }
+    if (!view3d) draw();
+    promo = openPicker(host, { color: chess.turn(), pieceImg, where: () => (view3d ? [...view3d.pointOf(to), host.getBoundingClientRect().width / 8] : centre(to)),
+      pick: play, cancel: () => { promo = null; picked = null; if (chess) draw(); } });
   }
   /* Drag (Iron Ledger's app/board2d.js): the piece follows the finger once a frame; the square it would land on is ringed. */
   const at = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest && el.closest(".bd-sq"); return b && grid.contains(b) ? b.dataset.sq : null; };
@@ -165,16 +170,21 @@ export function createBoard(host, { onMove, canMove }) {
     drag.ghost.style.visibility = "hidden"; const s = at(drag.x, drag.y); drag.ghost.style.visibility = "";
     if (s !== drag.over) { if (drag.over) squares[drag.over].classList.remove("bd-over"); drag.over = s; if (s) squares[s].classList.add("bd-over"); }
   }
+  function holdBuzz() { if (settings.vibrate !== false && navigator.vibrate) try { navigator.vibrate(HOLD_BUZZ_MS); } catch { /* none */ } }
+  const over = (s) => { if (drag.over === s) return; if (drag.over) squares[drag.over].classList.remove("bd-over"); drag.over = s; if (s) squares[s].classList.add("bd-over"); };
   grid.addEventListener("pointerdown", (e) => {
     if (drawing) { const b = e.target.closest(".bd-sq"); if (b && chess) { drawFrom = b.dataset.sq; grid.setPointerCapture(e.pointerId); } return; }
-    const b = e.target.closest(".bd-sq"); if (!b || locked || !chess || !canMove()) return;
-    const p = chess.get(b.dataset.sq);
-    drag = { from: b.dataset.sq, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mine: !!(p && p.color === chess.turn()), on: false, pointer: e.pointerType };
-    if (drag.mine) grid.setPointerCapture(e.pointerId);
+    const b = e.target.closest(".bd-sq"); if (!b || !chess) return;
+    const p = chess.get(b.dataset.sq), can = !locked && canMove();          // 1.30.0: an arrow can be drawn while the other side thinks, or in a replay
+    const d = drag = { from: b.dataset.sq, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, can, mine: can && !!(p && p.color === chess.turn()), on: false, pointer: e.pointerType };
+    d.hold = setTimeout(() => { if (drag === d && !d.on && Math.hypot(d.x - d.x0, d.y - d.y0) <= MOTION.dragStartPx) { d.held = true; holdBuzz(); } }, HOLD_MS);
+    grid.setPointerCapture(e.pointerId);
   });
   grid.addEventListener("pointermove", (e) => {
-    if (!drag || !drag.mine) return;
+    if (!drag) return;
     drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.held) { const s = at(drag.x, drag.y); if (drag.arrow || (s && s !== drag.from && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) >= HOLD_START_PX)) { drag.arrow = true; over(s); } return; }
+    if (!drag.mine) return;
     if (!drag.on && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > MOTION.dragStartPx) {
       const img = squares[drag.from].querySelector("img"); if (!img) return;
       if (picked !== drag.from) { picked = drag.from; draw(); }
@@ -186,8 +196,10 @@ export function createBoard(host, { onMove, canMove }) {
     if (drag.on && !drag.raf) drag.raf = requestAnimationFrame(paintDrag);
   });
   const endDrag = (e, cancel) => {
-    const d = drag; drag = null; if (!d) return;
-    if (!d.on) { if (!cancel) tap(at(e.clientX, e.clientY) || d.from); return; }
+    const d = drag; drag = null; if (!d) return; clearTimeout(d.hold);
+    if (d.held && d.over) squares[d.over].classList.remove("bd-over");
+    if (d.arrow) { const to = cancel ? null : at(e.clientX, e.clientY); if (to && to !== d.from) mark(d.from, to); return; }   // 1.30.0
+    if (!d.on) { if (!cancel && d.can) tap(at(e.clientX, e.clientY) || d.from); return; }
     if (d.raf) cancelAnimationFrame(d.raf); if (d.over) squares[d.over].classList.remove("bd-over"); d.ghost.remove();
     const lifted = squares[d.from] && squares[d.from].querySelector("img"); if (lifted) lifted.classList.remove("bd-lifted");
     const to = cancel ? null : at(e.clientX, e.clientY);
@@ -201,7 +213,7 @@ export function createBoard(host, { onMove, canMove }) {
   grid.addEventListener("click", (e) => { if (e.detail === 0 && !drawing) { const b = e.target.closest(".bd-sq"); if (b) tap(b.dataset.sq); } });   // the keyboard's Enter / Space
   /* 1.15.0: two fingers zoom the flat board (js/flatzoom.js = Iron Ledger v8.29); a second finger turns a started move into the pinch. */
   attachZoom({ el: grid, cancelTouch() {
-    const d = drag; drag = null; drawFrom = null; if (!d) return;
+    const d = drag; drag = null; drawFrom = null; if (!d) return; clearTimeout(d.hold);
     if (d.raf) cancelAnimationFrame(d.raf); if (d.over) squares[d.over].classList.remove("bd-over"); if (d.ghost) d.ghost.remove();
     const lifted = squares[d.from] && squares[d.from].querySelector("img"); if (lifted) lifted.classList.remove("bd-lifted"); picked = null; if (chess) draw();
   } });
@@ -209,6 +221,7 @@ export function createBoard(host, { onMove, canMove }) {
     set(c, { lastMove = null, flip = flipped } = {}) {
       const moved = lastMove && before && last !== lastMove && c.history().length === before.n + 1;
       const prev = moved ? before : null;
+      if (promo && (c !== chess || c.fen() !== promoFen || flip !== flipped)) endPromo();        // 1.30.0: a new position or a turned board closes the picker
       chess = c; last = lastMove; flipped = flip; picked = null; slide = moved ? lastMove : null; draw(); slide = null; start3d();
       if (moved) animate({ ...lastMove, dropped: lastMove.from === lastDropped }, prev);
       const snap = {}; c.board().forEach((row) => row.forEach((p) => { if (p) snap[p.square] = p; }));

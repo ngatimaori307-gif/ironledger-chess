@@ -61,6 +61,7 @@ export function profile(games) {
   const rows = [], left = [];
   for (const g of [...games].reverse()) {
     const o = opponentOf(g);
+    if (g.takebacks) continue;                               // 1.30.0: a game with a take-back is kept, not rated
     if (o.rating == null || !(g.mine in POINTS)) { if (o.kind !== "friend") left.push(g); continue; }
     // weakened and styled Stockfish have approximate ratings: taken as less sure (oppRdRough)
     rows.push({ at: g.at, oe: o.rating, rd: o.kind === "weak" || o.kind === "styled" ? R.oppRdRough : R.oppRd, s: POINTS[g.mine] });

@@ -161,7 +161,7 @@ const css = (name, fallback) => getComputedStyle(document.documentElement).getPr
 const CAMERA_NEAR = 1;
 
 /** A 3D view over `host` (the flat board's element). Returns null when the phone gives no 3D graphics. */
-export function create3d(host, { onSquare, onDown, room: roomKind = "off", veneer: useVeneer = false, alive = true }) {
+export function create3d(host, { onSquare, onDown, holdMs = 0, onHold = () => {}, room: roomKind = "off", veneer: useVeneer = false, alive = true }) {
   const canvas = document.createElement("canvas"); canvas.className = "bd-3d";
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "default" }); }
@@ -273,10 +273,12 @@ export function create3d(host, { onSquare, onDown, room: roomKind = "off", venee
     ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(plane, hit)) return null;
     const f = Math.floor(hit.x + 4), rk = Math.floor(4 - hit.z); return f >= 0 && f < 8 && rk >= 0 && rk < 8 ? "abcdefgh"[f] + (rk + 1) : null;
   }
-  let down = null;
-  canvas.addEventListener("pointerdown", (e) => { down = squareAt(e.clientX, e.clientY); if (down) { onDown(down); canvas.setPointerCapture(e.pointerId); } });
-  canvas.addEventListener("pointerup", (e) => { const from = down; down = null; if (from) onSquare(from, squareAt(e.clientX, e.clientY)); });
-  canvas.addEventListener("pointercancel", () => { down = null; });
+  let down = null, held = false, holdTimer = 0, at = null;          // 1.30.0: held = the finger stood still on its square for holdMs
+  canvas.addEventListener("pointerdown", (e) => { down = squareAt(e.clientX, e.clientY); held = false; at = down; clearTimeout(holdTimer);
+    if (down) { onDown(down); canvas.setPointerCapture(e.pointerId); if (holdMs) holdTimer = setTimeout(() => { if (down && at === down) { held = true; onHold(); } }, holdMs); } });
+  canvas.addEventListener("pointermove", (e) => { if (down && !held) at = squareAt(e.clientX, e.clientY); });
+  canvas.addEventListener("pointerup", (e) => { const from = down, h = held; down = null; held = false; clearTimeout(holdTimer); if (from) onSquare(from, squareAt(e.clientX, e.clientY), h); });
+  canvas.addEventListener("pointercancel", () => { down = null; held = false; clearTimeout(holdTimer); });
   const ro = new ResizeObserver(() => fit()); ro.observe(host);
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; clearInterval(roomTimer); api.onLost?.(); });
   fit();

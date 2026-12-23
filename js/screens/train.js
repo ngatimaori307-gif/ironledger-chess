@@ -81,7 +81,7 @@ function renderMistakes(v) {
     <nav class="gm-tools" aria-label="Board tools">${toolsHtml()}</nav></section>`;
   const line = v.querySelector("#pz-line"), next = v.querySelector("#pz-next"), showB = v.querySelector("#pz-show");
   let c = null, p = null;
-  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!p, onMove: (mv) => tried(mv) });
+  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!p, onMove: (mv) => tried(mv), ask: true });
   wireTools(v, board);
   function load() {
     p = list[i]; c = new Chess(p.fen); busy = false; started = Date.now();

@@ -10,11 +10,11 @@ import { addGame, setCurrent, beat } from "./store.js";
 import { kindOf } from "./rating.js";
 import { record } from "./log.js";
 
-export function newMatch({ mode, me, oppId = null, code = null, ladder = false, hc = null, moves = [], startedAt = Date.now(), result = null, oppName = "" }) {
+export function newMatch({ mode, me, oppId = null, code = null, ladder = false, hc = null, moves = [], startedAt = Date.now(), result = null, oppName = "", takebacks = 0 }) {
   const chess = new Chess();
   const ok = [];
   for (const u of moves) { try { chess.move(uciObj(u)); ok.push(u); } catch { record("game", `a saved move didn't fit the rules: ${u}`); break; } }
-  return { mode, me, oppId, code, ladder, hc, moves: ok, startedAt, result, oppName, chess, listeners: [] };
+  return { mode, me, oppId, code, ladder, hc, moves: ok, startedAt, result, oppName, takebacks, chess, listeners: [] };
 }
 export function uciObj(u) { return { from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }; }
 export function opponent(m) { return ALL_OPPONENTS.find((o) => o.id === m.oppId) || null; }
@@ -37,6 +37,14 @@ export function play(m, mv) {
   const r = outcome(m.chess); if (r) finish(m, r.result, r.why);
   persist(m); m.listeners.forEach((fn) => fn("move", done)); return done;
 }
+/* 1.30.0: his last move taken back, and the computer's answer with it. Only in Play the Computer, on his own turn; The Ladder and the Hardcore
+   ladders have none. The game is kept as any other, but one with a take-back isn't counted in his rating or as an opponent beaten. */
+export function canTakeBack(m) { return m.mode === "computer" && !m.ladder && !m.hc && myTurn(m) && m.moves.length >= 2; }
+export function takeBack(m) {
+  if (!canTakeBack(m)) return false;
+  m.chess.undo(); m.chess.undo(); m.moves.splice(-2); m.takebacks = (m.takebacks || 0) + 1;
+  persist(m); m.listeners.forEach((fn) => fn("back")); return true;
+}
 export function outcome(c) {
   if (c.isCheckmate()) return { result: c.turn() === "w" ? "0-1" : "1-0", why: "checkmate" };
   if (c.isStalemate()) return { result: "1/2-1/2", why: "stalemate" };
@@ -55,7 +63,7 @@ export function finish(m, result, why) {
   for (const [k, v] of Object.entries(pgnHead)) m.chess.setHeader(k, v);
   const o = opponent(m);                                    // v1.4: the kind and rating kept for the Profile (friends: none)
   addGame({ at: Date.now(), mode: m.mode, opp: oppLabel(m), me: m.me, result, why, mine, moves: m.moves.length, pgn: m.chess.pgn(),
-    ...(o ? { oppId: o.id, oppRating: o.rating, kind: kindOf(o) } : {}), ladder: !!m.ladder, ...(m.hc ? { hc: m.hc } : {}) });
+    ...(o ? { oppId: o.id, oppRating: o.rating, kind: kindOf(o) } : {}), ladder: !!m.ladder, ...(m.hc ? { hc: m.hc } : {}), ...(m.takebacks ? { takebacks: m.takebacks } : {}) });
   persist(m); m.listeners.forEach((fn) => fn("end", { result, why, mine }));
 }
 

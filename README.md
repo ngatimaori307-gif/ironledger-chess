@@ -57,6 +57,12 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
 - From Iron Ledger too (1.29.0): Train → Analysis board, Iron Ledger's Explore: moves for both sides, Stockfish's evaluation with its depth
   and its best three (tap one to play it), Back, Turn, Start again. Fair play, as Iron Ledger: it refuses while a game against a person is on
   (`js/screens/analyse.js`)
+- From Iron Ledger too (1.30.0): the promotion picker on the pawn's own square (`js/promote.js`, v9.08), with "Promote to a queen without asking"
+  in Me (it still asks when a queen would be stalemate, and always in Train); the opponents' own words during a game (`js/bottalk.js`); brass
+  leaves when he wins, and the end's discs on the 3D board too; hold a square and slide to draw an arrow (v9.10). A game with a take-back is
+  kept but not rated.
+- New here (1.30.0): Take back in Play the Computer, the screen kept on during a game (`js/awake.js`), and a copy of his games saved to a file
+  and brought back (`js/backup.js`; it never holds the notification topics). Checks: `tools/board130_check.mjs`, `tools/board130_taps.py`.
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
   (a phone's home-screen app often does not reload), and reloads as soon as the new copy takes over, or at the next screen when a game,
   a replay or the Library is open

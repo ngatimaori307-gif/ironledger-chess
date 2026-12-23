@@ -64,7 +64,7 @@ input[type=text], input:not([type]), .field input, .link { min-height: 48px; pad
 .ask { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0, 0, 0, .55); padding: var(--space-4); }
 .ask .ilc-plate { max-width: 360px; width: 100%; }
 /* the game screen */
-.gm { max-width: 640px; margin: 0 auto; padding: calc(var(--space-2) + env(safe-area-inset-top)) 0 var(--space-4); display: grid; gap: var(--space-3); }
+.gm { max-width: 640px; margin: 0 auto; padding: calc(var(--space-2) + env(safe-area-inset-top)) 0 var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .gm-top { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); }
 .gm-back { min-width: 48px; font-size: 24px; }
 .gm-who { display: grid; } .gm-who b { font: 600 18px/24px var(--font-display); color: var(--ink); }
@@ -90,12 +90,7 @@ input[type=text], input:not([type]), .field input, .link { min-height: 48px; pad
 .bd-cf { right: 3px; bottom: 2px; } .bd-cr { left: 3px; top: 2px; }
 .bd-l .bd-cf, .bd-l .bd-cr { color: var(--sq-dark); } .bd-d .bd-cf, .bd-d .bd-cr { color: var(--sq-light); }
 .bd[data-locked] .bd-sq { cursor: default; }
-.bd-promo { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: var(--space-2); background: rgba(0, 0, 0, .6); text-align: center; color: #F3ECDD; }
-.bd-promo div { display: flex; gap: var(--space-2); }
-.bd-promo button { display: grid; justify-items: center; width: 72px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--gold); color: var(--ink); }
-.bd-promo img { width: 52px; height: 52px; }
-.bd-promo span { font: 500 12px/16px var(--font-sans); }
-.bd-promo[hidden], .ask[hidden], [hidden] { display: none !important; }
+.ask[hidden], [hidden] { display: none !important; }
 /* Pounamu is greenstone (as Iron Ledger v7.79): the stone's clouds and flecks on the page and on every raised surface (--stone: components.css) */
 html[data-theme="pounamu"], html:not([data-theme]) { background: var(--stone), var(--ground); background-attachment: fixed; }
 :is(html[data-theme="pounamu"], html:not([data-theme])) :is(.opp, .rung, .games li, .theme, .switch, .seg-opt span) {
@@ -243,7 +238,6 @@ html[data-boardpic] :is(.bd-l, .bd-d) { background: transparent; }
 .bd-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; touch-action: none; display: block; }
 .bd[data-3d] .bd-grid, .bd[data-3d] .bd-marks { visibility: hidden; }
 :root[data-raised] .bd[data-3d] { margin-bottom: calc(var(--frame) + 2px); }
-.bd-promo { z-index: 6; }
 /* 1.12.0 — the review: the sharpness strip, What if / Illusion, the Illusion window (Iron Ledger v8.10, v8.00, v8.13) */
 .rv-sharp { padding: 0 var(--space-3); }
 .sh-cells { display: flex; gap: 2px; overflow-x: auto; padding: 4px 0; }
@@ -503,3 +497,24 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .pu-credit { padding: 0 var(--space-3); text-align: center; }   /* 1.29.0: Puzzles' credit line, off the screen's edge */
 .an-lines { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 6px var(--space-3); min-height: 52px; }   /* 1.29.0: the analysis board's best moves */
 .an-line .sub { margin-left: 4px; }
+
+/* 1.30.0 — the promotion picker on the square (js/promote.js), the win's brass leaves, an opponent's line beside his name (js/bottalk.js) */
+.promo { position: absolute; inset: 0; z-index: 40; background: rgba(20, 13, 8, .5); touch-action: manipulation; }
+.promo-box { position: absolute; display: flex; background: #3B2618; outline: 2px solid #CBA64F; border-radius: 6px; overflow: hidden; animation: promo-in .14s ease-out both; }
+.promo-btn { flex: 0 0 var(--promo-sq, 44px); width: var(--promo-sq, 44px); height: var(--promo-sq, 44px); margin: 0; padding: 0; border: 0; display: grid; place-items: center; background: #D9C7A3; cursor: pointer; }
+.promo-btn + .promo-btn { box-shadow: 0 0 0 1px #7A5A36; }
+.promo-btn:active, .promo-btn:focus-visible { background: #F0DDA8; outline: 3px solid #CBA64F; outline-offset: -3px; }
+.promo-btn img { width: 92%; height: 92%; pointer-events: none; }
+.gend-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* over the line under his name, so the board never moves; not while the player is in check, which that line says */
+.gm-who { position: relative; }
+.gm-top[data-check] .gm-say { display: none; }
+.gm-say { position: absolute; left: -4px; bottom: -4px; white-space: nowrap; pointer-events: none; padding: 2px 10px; border-radius: 2px 10px 10px 10px; background: #3B2618; color: #EEE8DC; border: 1px solid #CBA64F; font: italic 500 14px/18px var(--font-sans); animation: promo-in .16s ease-out both; }
+.gm-say[hidden] { display: none; }
+.me-copy { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+@keyframes promo-in { from { opacity: 0; scale: .9; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .promo-box, .gm-say { animation: none; } }
+/* 1.30.0: the plate after a game kept to the screen's width (the rematch colours had pushed the page 7 to 59 px wider, and the board with it) */
+.gm-end .ilc-plate { flex-wrap: wrap; }
+.gm-again { flex: 1 1 220px; min-width: 0; }
+.gm-again-pick .seg { flex-wrap: wrap; }

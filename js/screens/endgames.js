@@ -34,7 +34,7 @@ export function renderEndgames(v, id) {
     <div id="gm-board"></div><p class="ilc-card__line rv-line" id="eg-line" role="status">${esc(e.hint)}</p>
     <nav class="gm-bar"><button class="ilc-btn" id="eg-again">Start again</button><a class="ilc-btn" href="#train/endgames">All ten</a></nav></section>`;
   const state = v.querySelector("#eg-state"), line = v.querySelector("#eg-line");
-  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !over && c.turn() === me, onMove: (mv) => mine(mv) });
+  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !over && c.turn() === me, onMove: (mv) => mine(mv), ask: true });
   const flip = me === "b";
   const say = () => { state.textContent = `You play ${e.colour} · ${e.goal === "win" ? "win it" : "hold the draw"} · move ${judge(e, c, startTurn).mine}`; };
   function end(j) {

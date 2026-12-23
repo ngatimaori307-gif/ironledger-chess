@@ -6,9 +6,28 @@ import { BOARDS, PIECE_SETS, pieceSrc, boardThumb, applyBoard, pieceSet } from "
 import { esc } from "./ui.js";
 import { OPPONENTS } from "../config.js";
 import { profile } from "../rating.js";
+import { saveCopy, readCopy, bringBack, MAX_BYTES } from "../backup.js";
+const RELOAD_MS = 1800;                                  // long enough to read what came back
 import { SCENE_NAMES, SCENE_VOLUMES, fireside } from "../sound.js";
 const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Bearded brawler"], ["ronin", "Headband"], ["shadow", "Masked"], ["mirror", "Dark gi"], ["android", "Android"]];   // 1.22.0: Iron Ledger's names
 
+/* 1.30.0: a copy of his games saved to a file, and brought back (js/backup.js). What a file holds is said before anything is changed. */
+function wireCopy(v) {
+  const say = (t) => { v.querySelector("#cp-say").textContent = t; }, file = v.querySelector("#cp-file"), open = v.querySelector("#cp-open"); let ready = null;
+  v.querySelector("#cp-save").onclick = async () => { try { const r = await saveCopy(); say(r === "stopped" ? "Not saved." : r === "shared" ? "Copy handed over." : "Copy saved to your downloads."); } catch (e) { say("The copy couldn't be made: " + e.message); } };
+  open.onclick = () => {
+    if (!ready) { file.click(); return; }
+    try { const r = bringBack(ready); say(`${r.added} game${r.added === 1 ? "" : "s"} brought back. You have ${r.games} now.`); setTimeout(() => location.reload(), RELOAD_MS); } catch (e) { say(e.message); }
+    ready = null; open.textContent = "Bring a copy back";
+  };
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ""; ready = null; open.textContent = "Bring a copy back"; if (!f) return;
+    try { if (f.size > MAX_BYTES) throw new Error("That file is too large to be a copy of your games.");
+      ready = readCopy(await f.text()); const n = ready.games.length; open.textContent = "Yes, bring it back";
+      say(`This copy has ${n} game${n === 1 ? "" : "s"}, saved ${new Date(ready.copy.saved).toLocaleDateString()}. Its games join the ones here; its settings replace yours. Tap again to bring it back.`);
+    } catch (e) { say(e.message); }
+  };
+}
 export function render(v) {
   const g = games(), w = g.filter((x) => x.mine === "win").length, d = g.filter((x) => x.mine === "draw").length, l = g.filter((x) => x.mine === "loss").length;
   const rung = ladder().beaten.length, p = profile(g);
@@ -42,8 +61,16 @@ export function render(v) {
     <div class="field"><label for="bq">Quotes beside the board</label><select id="bq">${[["on", "On"], ["off", "Off"]].map(([k, l]) => `<option value="${k}"${k === (settings.boardQuotes || "on") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label for="fp">Fighters in games</label><select id="fp">${[["on", "On"], ["off", "Off"]].map(([k, l]) => `<option value="${k}"${k === (settings.fightPop || "on") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label for="fme">Your fighter</label><select id="fme">${FIGHTER_PICKS.map(([k, l]) => `<option value="${k}"${k === (settings.fighterMe || "auto") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    <label class="switch"><span>Promote to a queen without asking</span><input type="checkbox" id="aq"${settings.autoQueen ? " checked" : ""}></label>
+    <label class="switch"><span>Opponents talk</span><input type="checkbox" id="talk"${settings.botTalk !== false ? " checked" : ""}></label>
+    <label class="switch"><span>Keep the screen on during a game</span><input type="checkbox" id="awake"${settings.keepAwake !== false ? " checked" : ""}></label>
     <label class="switch"><span>Moving pieces</span><input type="checkbox" id="mot"${settings.motion !== "calm" ? " checked" : ""}></label>
     <div class="field"><label for="cfx">When a piece is taken</label><select id="cfx">${CAPTURE_FX.map(([k, l]) => `<option value="${k}"${k === settings.captureFx ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    <h2 class="overline">Your games</h2>
+    <p class="ilc-card__line">Your ${g.length} game${g.length === 1 ? "" : "s"} and settings are kept on this phone only. Save a copy now and then, and bring it back on a new phone.</p>
+    <div class="me-copy"><button type="button" class="ilc-btn" id="cp-save">Save a copy</button><button type="button" class="ilc-btn" id="cp-open">Bring a copy back</button>
+      <input type="file" id="cp-file" accept=".json,application/json" hidden></div>
+    <p class="ilc-card__line" id="cp-say" role="status"></p>
     <h2 class="overline">About</h2>
     <p class="ilc-card__line">${APP.name} ${APP.version}. The sets are modern Māori art, his own designs. If something goes wrong, a short problem report (what happened, the phone's model and browser, the app's version) goes to the developer so it can be fixed. Chess engine: Stockfish 19 (GPL-3.0, <a href="https://github.com/official-stockfish/Stockfish">source</a>; in the browser by Stockfish.js). Opponents like people: Maia-3 (AGPL-3.0, <a href="https://github.com/CSSLab/maia3">source</a>) and Maia (GPL-3.0, <a href="https://github.com/CSSLab/maia-chess">source</a>), CSSLab, University of Toronto. Sounds: recordings from Moodist (Pixabay licence / CC0) and Kenney's RPG Audio (CC0) — <a href="vendor/sounds/CREDITS.md">list</a>. Boards and the other piece sets: Lichess and its artists, each under its own licence (<a href="vendor/lichess/COPYING.md">list</a>). Rules: chess.js. Connections: PeerJS. This app's own source: <a href="https://github.com/ngatimaori307-gif/ironledger-chess">ironledger-chess</a>.</p>
   </section>`;
@@ -54,8 +81,11 @@ export function render(v) {
   v.querySelector(".sets").onchange = (e) => { settings.pieces = e.target.value; saveSettings(); by(); };
   v.querySelector("#snd").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
   const set = (id, key, conv = (x) => x) => { v.querySelector(id).onchange = (e) => { settings[key] = conv(e.target.type === "checkbox" ? e.target.checked : e.target.value); saveSettings(); if (key.startsWith("ambience")) fireside(); }; };
-  set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#vib", "vibrate"); set("#tick", "moveBuzz");   // 1.29.0: the board felt (Iron Ledger v9.04) set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
+  set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#vib", "vibrate"); set("#tick", "moveBuzz");   // 1.29.0: the board felt (Iron Ledger v9.04)
+  set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
   v.querySelector("#bview").onchange = (e) => { settings.boardView = e.target.value; saveSettings(); };   // 1.11.0: the next board opened
+  set("#aq", "autoQueen"); set("#talk", "botTalk"); set("#awake", "keepAwake");   // 1.30.0
+  wireCopy(v);
   set("#bq", "boardQuotes");
   set("#fp", "fightPop"); set("#fme", "fighterMe");   // 1.22.0: the fighters (Iron Ledger v8.54)   // 1.20.0: quotes beside the board
   set("#room", "room3d"); set("#rlife", "room3dLife");   // 1.16.0: the 3D board's room (Iron Ledger v8.26), for the next board opened

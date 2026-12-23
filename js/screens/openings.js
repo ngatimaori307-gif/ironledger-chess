@@ -39,7 +39,7 @@ export function renderOpenings(v) {
     <nav class="gm-bar"><button class="ilc-btn" id="op-show">Show my move</button><button class="ilc-btn ilc-btn--primary" id="op-next" hidden>Next</button></nav>
     <nav class="gm-tools" aria-label="Board tools">${toolsHtml()}</nav></section>`;
   const line = v.querySelector("#op-line"), next = v.querySelector("#op-next"), showB = v.querySelector("#op-show");
-  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!card, onMove: (mv) => tried(mv) });
+  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !busy && !!card, onMove: (mv) => tried(mv), ask: true });
   wireTools(v, board);
   const flip = () => card.me === "b";
   function load() {

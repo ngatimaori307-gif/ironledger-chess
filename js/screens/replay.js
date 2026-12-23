@@ -48,7 +48,7 @@ export function render(v, arg) {
     <p class="sub rp-note" id="rp-note" role="status"></p></section>`;
   let at = sans.length, flip = g.me === "b", rep = rv.loadReport(g.at), trying = null, gone = false;
   onLeave(() => { gone = true; });
-  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !!trying, onMove: (mv) => tried(mv) });
+  const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !!trying, onMove: (mv) => tried(mv), ask: true });
   board.lock(true); wireTools(v, board);   // 1.10.0: ✎ Draw and ◫ Tension while looking back over a game
   function position(n) { const c = new Chess(); moves.slice(0, n).forEach((x) => c.move(x.san)); return c; }
   function show(n, step) {
