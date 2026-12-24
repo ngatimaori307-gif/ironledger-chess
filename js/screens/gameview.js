@@ -1,7 +1,7 @@
 /* The board screen, for any opponent: who you play, the board, the moves so far, and the buttons along the bottom.
    side = { name, onMine(move), resign(), offerDraw?(), status? } — the computer or a friend's phone. */
 import { createBoard } from "../board.js";
-import { play, finish, lastMove, myTurn, oppLabel } from "../match.js";
+import { play, finish, lastMove, myTurn, oppLabel, canTakeBack, takeBack } from "../match.js";
 import { esc, colorPicker } from "./ui.js";
 import { settings, saveSettings } from "../store.js";
 import { sound, checkBeat, heartStop, warm } from "../sound.js";
@@ -9,18 +9,22 @@ import { ask as askEyes } from "../eyes.js";
 import { portrait } from "../portraits.js";
 import { boardEnd } from "../gameend.js";
 import { setPersonGame } from "./analyse.js";
+import { talker } from "../bottalk.js";                     // 1.30.0
+import { keepAwake, letSleep } from "../awake.js";
+import { askToKeep } from "../backup.js";
 
 export function mountGame(v, m, side) {
   document.documentElement.setAttribute("data-board", "");             // the board takes the screen; the bottom bar comes back on the next screen
   v.innerHTML = `<section class="gm">
     <header class="gm-top"><a class="ilc-btn gm-back" href="${side.back || "#play"}" aria-label="Leave the game">‹</a>
-      <span id="gm-face"></span><div class="gm-who"><b>${esc(oppLabel(m))}</b><span id="gm-state" class="ilc-card__line"></span></div></header>
+      <span id="gm-face"></span><div class="gm-who"><b>${esc(oppLabel(m))}</b><span id="gm-state" class="ilc-card__line"></span><span id="gm-say" class="gm-say" role="status" hidden></span></div></header>
     <div id="gm-board"></div>
     <div class="gm-moves" id="gm-moves" aria-label="Moves"></div>
     <div class="gm-end" id="gm-end" hidden></div>
     <nav class="gm-bar">
       <button class="ilc-btn" id="gm-flip" aria-label="Turn the board">⇅</button>
       ${side.offerDraw ? `<button class="ilc-btn" id="gm-draw">Offer a draw</button>` : ""}
+      ${m.mode === "computer" && !m.ladder && !m.hc ? `<button class="ilc-btn" id="gm-takeback" disabled>Take back</button>` : ""}
       <button class="ilc-btn" id="gm-resign">Resign</button>
     </nav>
     <nav class="gm-tools" aria-label="Board tools">${toolsHtml()}</nav></section>`;
@@ -33,8 +37,11 @@ export function mountGame(v, m, side) {
   /* 1.22.0 (Iron Ledger v8.54): the fighters — his and the other side's — come in at the top of the screen when a move is a capture, a
      check, a block, a dodge … read from the rules only (js/fighters.js), so it is the same in a game against a person. */
   const fight = { el: v.querySelector("#gm-board"), v3d: false, fight: { me: () => m.me, foe: () => ({ name: side.name, kind: side.person ? undefined : "android" }), person: !!side.person } };
+  const say = side.person ? () => {} : talker(v.querySelector("#gm-say"), m.oppId);
   let fightFen = m.chess.fen(), fightN = m.chess.history().length;
+  const host = v.querySelector("#gm-board");
   function redraw() {
+    if (!host.isConnected) return;                                   // 1.30.0: he left while the other side was thinking; nothing here to draw on
     const lm = lastMove(m); board.set(m.chess, { lastMove: lm, flip }); board.lock(!myTurn(m));
     const fen = m.chess.fen(), n = m.chess.history().length;
     const face = side.person ? "" : portrait(side.name, 44, fen), spot = v.querySelector("#gm-face"); if (spot.dataset.html !== face) { spot.dataset.html = face; spot.innerHTML = face; }   // 1.26.0: his portrait, by the part of the game
@@ -45,6 +52,8 @@ export function mountGame(v, m, side) {
     v.querySelector("#gm-moves").scrollLeft = 1e6;
     const st = v.querySelector("#gm-state");
     st.textContent = m.result ? "Game over" : side.status?.() || (myTurn(m) ? (m.chess.inCheck() ? "Your move — you're in check" : "Your move") : `${side.name} is thinking…`);
+    const tb = v.querySelector("#gm-takeback"); if (tb) { tb.disabled = !canTakeBack(m); tb.hidden = !!m.result; }
+    v.querySelector(".gm-top").toggleAttribute("data-check", myTurn(m) && m.chess.inCheck()); say(m);
     if (m.result) showEnd(); else boardEnd(v.querySelector("#gm-board"), null);
   }
   function showEnd() {
@@ -60,6 +69,8 @@ export function mountGame(v, m, side) {
   }
   warm();                                                            // the pieces' recording, before the first move
   if (side.person) setPersonGame(!m.result);                         // 1.29.0: no analysis board while a game against a person is on
+  keepAwake(() => v.querySelector("#gm-board")?.isConnected && !m.result);          // 1.30.0: the screen stays on while the game is
+  if (v.querySelector("#gm-takeback")) v.querySelector("#gm-takeback").onclick = () => takeBack(m);
   v.querySelector("#gm-flip").onclick = () => { flip = !flip; redraw(); };
   v.querySelector("#gm-resign").onclick = (e) => {
     const b = e.currentTarget; if (b.dataset.sure) { side.resign(); finish(m, m.me === "w" ? "0-1" : "1-0", "you resigned"); return; }
@@ -72,7 +83,8 @@ export function mountGame(v, m, side) {
       checkBeat(m.chess.fen(), m.chess.inCheck() && !m.result, () => v.querySelector("#gm-board")?.isConnected);
     }
     if (kind === "end" && side.person) setPersonGame(false);               // 1.29.0: the analysis board opens again (fair play)
-    if (kind === "end") { heartStop(); sound(info.mine === "win" ? "win" : info.mine === "loss" ? "loss" : info.mine === "draw" ? "draw" : "end"); }   // 1.29.0: a draw its own
+    if (kind === "back") heartStop();
+    if (kind === "end") { letSleep(); askToKeep(); heartStop(); sound(info.mine === "win" ? "win" : info.mine === "loss" ? "loss" : info.mine === "draw" ? "draw" : "end"); }   // 1.29.0: a draw its own
     redraw();
   });
   redraw();

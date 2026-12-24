@@ -4,15 +4,17 @@
      2. END_PLATE_MS later (Lichess waits 500 ms), a plate over the middle of the board, from your side — Victory / Defeat / Draw, the
         reason, and the buttons under the board that already do the work (Rematch or Play again, Done); ▾ folds it to a chip that opens
         it again. It never closes by itself.
-   The flat board places the discs on the squares' own boxes; on the 3D board the plate alone is shown. */
+   The flat board places the discs on the squares' own boxes; 1.30.0: on the 3D board they stand over the kings (pointOf), and a win of yours
+   throws brass leaves over the board for about a second (Iron Ledger v9.08): never on a draw or a loss, none with Moving pieces off. */
 import { settings } from "./store.js";
 
 const END_PLATE_MS = 500;                       // the plate's wait after the last move (Lichess Mobile's 500 ms)
 const END_BADGE_CORNER = 0.3;                   // the disc's centre in from the square's top-right corner, in squares
+const END_BADGE_LIFT = 1.15;                    // 3D: the disc above the square's middle, in squares (over a king's head)
 const END_REASON = { checkmate: "by checkmate", "you resigned": "by resignation", resigned: "by resignation", resignation: "by resignation",
   stalemate: "by stalemate", repetition: "by repetition", "threefold repetition": "by repetition", "insufficient material": "insufficient material",
   "50-move rule": "by the 50-move rule", "fifty-move rule": "by the 50-move rule", time: "on time", timeout: "on time", agreed: "by agreement",
-  "draw agreed": "by agreement" };
+  "draw agreed": "by agreement", "not enough pieces to mate": "insufficient material", "the same position three times": "by repetition", "the fifty-move rule": "by the 50-move rule" };
 const END_CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="currentColor"/><rect x="5" y="19" width="14" height="2" rx="1" fill="currentColor"/></svg>';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const state = { key: "", open: true, timer: 0, at: 0, kings: null, host: null };
@@ -35,8 +37,12 @@ function place(host) {                          // the discs over the kings, whe
   const l = host && host.querySelector(":scope > .gend"); if (!l || !state.kings) return;
   const hr = host.getBoundingClientRect();
   for (const b of l.querySelectorAll(".gend-king")) {
-    const cell = host.querySelector(`.bd-sq[data-sq="${state.kings[b.dataset.side]}"]`), cr = cell && cell.getBoundingClientRect();
-    if (!cr || !cr.width || host.querySelector("canvas")) { b.hidden = true; continue; }   // the 3D board: the plate alone
+    const sq = state.kings[b.dataset.side], cell = host.querySelector(`.bd-sq[data-sq="${sq}"]`), cr = cell && cell.getBoundingClientRect();
+    if (host.hasAttribute("data-3d") && host.__point3d) {                     // 1.30.0: over the king's head on the 3D board
+      const [x, y] = host.__point3d(sq), size = hr.width / 8; b.hidden = !Number.isFinite(x); b.style.setProperty("--gend-sq", `${Math.round(size)}px`);
+      b.style.transform = `translate(${Math.round(x - hr.left)}px, ${Math.round(y - hr.top - size * END_BADGE_LIFT)}px)`; continue;
+    }
+    if (!cr || !cr.width) { b.hidden = true; continue; }
     const size = cr.width; b.hidden = false; b.style.setProperty("--gend-sq", `${Math.round(size)}px`);
     b.style.transform = `translate(${Math.round(cr.right - size * END_BADGE_CORNER - hr.left)}px, ${Math.round(cr.top + size * END_BADGE_CORNER - hr.top)}px)`;
   }
@@ -67,9 +73,24 @@ export function boardEnd(host, over, meWhite, fen, opts = {}) {
     if (act === "fold" || act === "open") { state.open = act === "open"; show(l); return; }
     const target = act === "again" ? opts.again && opts.again() : opts.done && opts.done(); if (target) target.click();
   };
-  place(host);
+  place(host); if (v.tone === "win") confetti(l);
   state.timer = setTimeout(() => { if (l.isConnected) show(l); }, END_PLATE_MS);
   requestAnimationFrame(() => { if (host.isConnected) host.scrollIntoView({ block: "nearest", behavior: settings.motion === "calm" ? "auto" : "smooth" }); });
+}
+const LEAVES = { ms: 1300, count: 44, gravity: 1.5, rise: [0.75, 1.25], spread: 0.55, size: [0.014, 0.026], fadeFrom: 0.7, turns: 5, colours: ["#E2B64A", "#CBA64F", "#F0DDA8", "#8C5A2B"] };
+function confetti(l) {
+  if (settings.motion === "calm" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const C = LEAVES, w = l.clientWidth, h = l.clientHeight, between = ([a, b]) => a + Math.random() * (b - a); if (!w || !h) return;
+  const cv = document.createElement("canvas"); cv.className = "gend-confetti"; cv.width = w; cv.height = h; cv.setAttribute("aria-hidden", "true"); l.prepend(cv);
+  const g = cv.getContext("2d"), t0 = performance.now();
+  const leaves = Array.from({ length: C.count }, (_, i) => ({ vx: (Math.random() * 2 - 1) * C.spread, vy: -between(C.rise), s: between(C.size) * w, r: Math.random() * Math.PI, w: (Math.random() * 2 - 1) * C.turns, c: C.colours[i % C.colours.length] }));
+  const step = (now) => {
+    const t = Math.max(0, now - t0) / 1000, k = (now - t0) / C.ms; if (k >= 1 || !cv.isConnected) { cv.remove(); return; }
+    g.clearRect(0, 0, w, h); g.globalAlpha = k < C.fadeFrom ? 1 : 1 - (k - C.fadeFrom) / (1 - C.fadeFrom);
+    for (const p of leaves) { g.save(); g.translate((0.5 + p.vx * t) * w, (0.62 + p.vy * t + C.gravity * t * t / 2) * h); g.rotate(p.r + p.w * t); g.scale(1, Math.cos(p.r + 2 * p.w * t)); g.fillStyle = p.c; g.fillRect(-p.s, -p.s / 2, 2 * p.s, p.s); g.restore(); }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 /* the discs follow the board: a turned phone, a split window */
 addEventListener("resize", () => { const h = state.host; if (h && h.isConnected && state.key) requestAnimationFrame(() => place(h)); });

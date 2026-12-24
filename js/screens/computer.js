@@ -24,7 +24,7 @@ function begin(oppId, col) {
 }
 /* what he has done against each opponent, from his saved games: { id: { win, loss, draw } } */
 export function recordOf(all) {
-  const out = {}; for (const g of all) if (g.mode === "computer" && g.oppId && ["win", "loss", "draw"].includes(g.mine)) (out[g.oppId] ||= { win: 0, loss: 0, draw: 0 })[g.mine]++;
+  const out = {}; for (const g of all) if (g.mode === "computer" && g.oppId && !g.takebacks && ["win", "loss", "draw"].includes(g.mine)) (out[g.oppId] ||= { win: 0, loss: 0, draw: 0 })[g.mine]++;
   return out;
 }
 const SAYS = { m3: (o) => `Moves people at ${o.rating} choose`, maia: (o) => `Moves people at ${o.rating} choose`, weak: () => "Stockfish, weakened a lot", sf: () => "Stockfish at this rating", ps: (o) => `Stockfish, ${o.style}` };
