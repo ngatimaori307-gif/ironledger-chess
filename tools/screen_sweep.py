@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 BASE = sys.argv[1]
 GAMES = [{"pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6", "me": "w", "mine": "win", "at": 1700000000000, "mode": "computer", "opp": "Rusty Hinge · 800", "result": "1-0", "why": "checkmate", "moves": 6},
          {"pgn": "1. e4 e5 2. Nf3 Nf6 3. Nxe5", "me": "w", "mine": "loss", "at": 1700000100000, "mode": "computer", "opp": "Rusty Hinge · 800", "result": "0-1", "why": "you resigned", "moves": 5}]
-ROUTES = ["home", "play", "computer", "computer/list", "ladder", "hardcore", "duel", "friend", "me", "profile", "train", "train/mistakes", "train/openings",
+ROUTES = ["home", "play", "computer", "computer/list", "campaign", "vault", "ladder", "hardcore", "duel", "friend", "me", "profile", "train", "train/mistakes", "train/openings",
           "train/puzzles", "train/endgames", "train/endgames:lucena", "train/analyse", "train/blind", "library"]
 async def main():
     async with async_playwright() as p:
