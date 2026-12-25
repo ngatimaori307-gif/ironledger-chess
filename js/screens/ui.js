@@ -1,7 +1,8 @@
 /* Small shared pieces of the screens: a mode card (design system: ModeCard) and text made safe for HTML. */
 export function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+/* icon: the emblem's name (js/emblems.js) */
 export function card(href, icon, name, line, extra = "") {
-  return `<a class="ilc-card" href="${href}"${extra}><span class="ilc-card__icon" aria-hidden="true">${icon}</span><span><span class="ilc-card__name">${esc(name)}</span><span class="ilc-card__line">${esc(line)}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>`;
+  return `<a class="ilc-card" href="${href}"${extra}><span class="ilc-card__icon" aria-hidden="true">${emblem(icon)}</span><span><span class="ilc-card__name">${esc(name)}</span><span class="ilc-card__line">${esc(line)}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>`;
 }
 /* 1.9.0: extra choices beside White / Black / Either — Swap (a rematch: the other colour from last game), In turn (The Ladder). */
 export const SWAP = ["s", "Swap"], IN_TURN = ["t", "In turn"];

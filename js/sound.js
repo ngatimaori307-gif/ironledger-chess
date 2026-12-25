@@ -7,6 +7,7 @@
    Recordings: Moodist (Pixabay licence / CC0) and Kenney's RPG Audio (CC0) — vendor/sounds/CREDITS.md. Each is shipped as Ogg Opus
    and AAC; the phone takes the one it can play. */
 import { settings } from "./store.js";
+import { THEMES, load as themeLoad, play as themePlay, check as themeCheck } from "./soundthemes.js";   // 1.31.0: the board's sound by its material
 
 let audio = null;
 const ctx = () => { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; };
@@ -84,7 +85,7 @@ const END_SOUND = { end: "plate" };
    promotion a ripple; checks and captures as Iron Ledger v7.77; a game's end felt won, lost or drawn. Phones that can't vibrate (an iPhone's
    Safari) simply don't. */
 const BUZZ = { move: 12, castle: [12, 50, 12], promote: [14, 40, 14, 40, 30], capture: 22, check: [35, 45, 35],
-  win: [40, 70, 40, 70, 160], loss: [160, 90, 80], draw: [60, 120, 60] }, MOVE_TICKS = ["move", "castle", "promote"];
+  low: [90, 60, 90], win: [40, 70, 40, 70, 160], loss: [160, 90, 80], draw: [60, 120, 60] }, MOVE_TICKS = ["move", "castle", "promote"];
 export function buzz(kind) {
   try {
     if (settings.vibrate === false || !navigator.vibrate || !BUZZ[kind] || (settings.moveBuzz === false && MOVE_TICKS.includes(kind))) return false;
@@ -153,6 +154,7 @@ export function sound(kind, mv = null) {
   try {
     ctx(); piecesLoad();
     const t = audio.currentTime + .005;
+    if (mv && THEMES[settings.pieceVoices] && (kind === "move" || kind === "capture") && themePlay(settings.pieceVoices, mv, t)) return;   // 1.31.0; until its recordings are here, the pieces' own voices
     if (mv && settings.pieceVoices !== "metal" && (kind === "move" || kind === "capture")) {
       const p = PIECE_MOVE[mv.piece] ? mv.piece : "p", fl = mv.flags || "";
       if (mv.captured) PIECE_TAKE[p](t); else if (fl.includes("k") || fl.includes("q")) { PIECE_MOVE.k(t); PIECE_MOVE.r(t + .25); }
@@ -161,11 +163,14 @@ export function sound(kind, mv = null) {
     }
     if (mv && kind === "move") kind = (mv.flags || "").includes("k") || (mv.flags || "").includes("q") ? "castle" : mv.promotion ? "promote" : kind;
     if (kind === "check" && settings.checkBeat !== false) return;                         // the heartbeat says it (checkBeat below)
+    if (kind === "check" && themeCheck(settings.pieceVoices, t, mv)) return;
     const s = SOUNDS[END_SOUND[kind] || kind]; if (s) for (const [hz, w, r, l, h] of s) strike(hz, t + w, r, l, h);
   } catch { /* no sound on this phone */ }
 }
+/* What soundthemes.js plays with */
+export const kit = { get audio() { return audio; }, wake: () => ctx(), recording: (n) => { ctx(); return recording(n); }, noiseBuf: () => noiseBuf(), hiss: (...a) => hiss(...a), vary: (x) => vary(x), get CLIP_VARY() { return CLIP_VARY; } };
 /* Ask early (a board on screen): the pieces' recording arrives before the first move. */
-export function warm() { try { piecesLoad(); } catch { /* none */ } }
+export function warm() { try { piecesLoad(); if (settings.sound && THEMES[settings.pieceVoices]) themeLoad().catch(() => {}); } catch { /* none */ } }
 
 /* ---- the heartbeat in check (app.js heartLoop: one lub-dub every 760 ms until the position changes, the board leaves, the app
    goes to the background or 5 minutes pass) ---- */

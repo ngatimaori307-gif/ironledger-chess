@@ -10,6 +10,7 @@
 import * as THREE from "../vendor/three/three.module.min.js";
 import { makeProps, viewPainting } from "./roomprops.js";   // v8.60: the things in the room, stylised like the fighters
 
+const BREATHE_STEP = 0.01;                                     // the lamp's light: a change smaller than this isn't drawn (of its 0.74 to 0.78)
 export const ROOM = {
   kinds: ["off", "study", "night"],
   tableY: -0.36,                    // the table's top, at the foot of the board (FRAME.depth 0.35 in board3d.js)
@@ -115,7 +116,7 @@ export function makeRoom(kind, tableMap, alive) {
         a.needsUpdate = true; moved = true;
       }
       if (alive && props && props.tick(now)) moved = true;
-      if (lk.breathe) { pool.material.opacity = lk.pool * (1 - lk.breathe * (0.5 + 0.5 * Math.sin(now / 900) * Math.sin(now / 370))); moved = true; }
+      if (lk.breathe) { const o = lk.pool * (1 - lk.breathe * (0.5 + 0.5 * Math.sin(now / 900) * Math.sin(now / 370))); if (Math.abs(o - pool.material.opacity) >= BREATHE_STEP) { pool.material.opacity = o; moved = true; } }   // 1.31.0 (Iron Ledger v9.15): in steps no eye sees, two or three a second, not a new picture every time
       return moved;
     },
     dispose() { for (const o of own) if (o && o.dispose) o.dispose(); },

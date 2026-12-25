@@ -1,83 +1,73 @@
-/* 1.26.0: Play the Computer on the war map (Iron Ledger v8.82), every opponent open from the start; "Show as a list" is the list it was.
-   Play the Computer: pick an opponent by name and rating, pick a colour, start. Four kinds, one list at a time: Maia-3 and Maia
-   (they play like people at their rating), Stockfish, and Stockfish with a style (js/personality.js). */
-import { OPPONENTS, MAIA_OPPONENTS, MAIA3_OPPONENTS, STYLED_OPPONENTS, ALL_OPPONENTS } from "../config.js";
+/* Play the Computer: pick an opponent, a colour and a clock, and play. Every opponent is open from the start.
+   1.31.0 (Iron Ledger v9.50, his son's app): the war map is the whole screen; under it stands the opponent himself, cut out of his picture before his
+   own land at dusk, with his word for you, the odds from your own rating and your record; a swipe over him, or the arrows, goes to the next one. The
+   second round button shows every opponent at once, land by land (#computer/list opens there). Play opens on the two of you face to face. */
+import { OPPONENTS, MAIA_OPPONENTS, MAIA3_OPPONENTS, STYLED_OPPONENTS, CLOCKS } from "../config.js";
 import { settings, saveSettings, setCurrent, games } from "../store.js";
 import { FACTIONS, factionOf, mountMap } from "../warmap.js";
-import { portrait } from "../portraits.js";
-import { colorPicker, pickColor, esc } from "./ui.js";
-import { go } from "../app.js";
+import { calm, figure, hero, miniature, myRating, recordOf, versus } from "../arena.js";
+import { artOf, myFighter } from "../fightart.js";
+import { pickColor, esc } from "./ui.js";
+import { go, onLeave } from "../app.js";
 
-const KINDS = [
-  ["m3", "Maia-3", "Maia-3 plays the moves people at that rating play, mistakes and all — one network for every rating, the newest. The first game downloads it (10 MB), once."],
-  ["maia", "Maia", "The first Maia: a network for each rating, small and quick."],
-  ["sf", "Stockfish", ""],
-  ["ps", "Styled", "Stockfish with a style: among its best moves it picks the one that suits it — checks and sacrifices, the centre and sound pawns, or a safe king. The rating is approximate."],
-];
-const kindOf = (o) => (o.style ? "ps" : o.m3 ? "m3" : o.maia ? "maia" : "sf");
-
-export function render(v, arg) { (arg === "list" ? list : warMap)(v); }
-function begin(oppId, col) {
-  settings.lastOpp = oppId; settings.lastColor = col; saveSettings();
-  setCurrent({ mode: "computer", me: pickColor(col), oppId, moves: [], startedAt: Date.now(), ladder: false });
-  go("#game/resume");
-}
-/* what he has done against each opponent, from his saved games: { id: { win, loss, draw } } */
-export function recordOf(all) {
-  const out = {}; for (const g of all) if (g.mode === "computer" && g.oppId && !g.takebacks && ["win", "loss", "draw"].includes(g.mine)) (out[g.oppId] ||= { win: 0, loss: 0, draw: 0 })[g.mine]++;
-  return out;
-}
 const SAYS = { m3: (o) => `Moves people at ${o.rating} choose`, maia: (o) => `Moves people at ${o.rating} choose`, weak: () => "Stockfish, weakened a lot", sf: () => "Stockfish at this rating", ps: (o) => `Stockfish, ${o.style}` };
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-function warMap(v) {
+const SWIPE = 44;                                             // px: a finger drawn this far across him: the next opponent
+const SIDES = [["w", "White"], ["r", "Either"], ["b", "Black"]];
+
+export function render(v, arg) {
   const shown = {}; for (const o of [...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...STYLED_OPPONENTS]) { const f = factionOf(o); if (f) (shown[f.id] ||= []).push(o); }
   for (const l of Object.values(shown)) l.sort((a, b) => a.rating - b.rating);
-  const lands = FACTIONS.filter((f) => (shown[f.id] || []).length), rec = recordOf(games()), beaten = (o) => !!(rec[o.id] && rec[o.id].win), face = (o, px) => portrait(o.name, px);
-  let opp = Object.values(shown).flat().find((o) => o.id === settings.lastOpp) || shown.town[0], land = factionOf(opp).id, color = settings.lastColor || "w";
-  v.innerHTML = `<section class="pg wm"><h1 class="ilc-title">Choose your opponent</h1>
-    <div class="wm-lands-bar" role="tablist" aria-label="Regions">${lands.map((f) => `<button type="button" role="tab" data-go="${f.id}" aria-label="${f.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${f.sign}"/></svg></button>`).join("")}</div>
-    <p class="wm-title"></p><div class="wm-table"><div class="wm-view"></div></div><div class="wm-dock" aria-label="Opponents here"></div><div class="wm-card"></div>
-    <a class="wm-list" href="#computer/list">Show as a list</a></section>`;
-  const q = (s) => v.querySelector(s), dock = q(".wm-dock");
-  const pickLand = (id) => { if (id === land) return; land = id; const l = shown[id]; opp = l.find((o) => !beaten(o)) || l[l.length - 1]; draw(); };
-  const pick = (o) => { opp = o; draw(); };
-  const m = mountMap(q(".wm-view"), { shown, esc, beaten, portrait: face, onPick: pick, onFaction: pickLand });
-  function draw() {
-    const f = lands.find((x) => x.id === land), l = shown[land], r = rec[opp.id];
-    for (const b of v.querySelectorAll("[data-go]")) b.setAttribute("aria-selected", String(b.dataset.go === land));
-    q(".wm-title").innerHTML = `<b>${f.name}</b><span>${l.filter(beaten).length} of ${l.length} beaten</span>`;
-    if (dock.dataset.land !== land) { dock.dataset.land = land; dock.innerHTML = l.map((o) => `<button type="button" data-opp="${o.id}"${beaten(o) ? ' class="beaten"' : ""} aria-label="${esc(`${o.name}, ${o.rating}`)}">${face(o, 54)}<span>${o.rating}</span></button>`).join(""); }
-    for (const b of dock.children) { const on = b.dataset.opp === opp.id; b.setAttribute("aria-pressed", String(on)); if (on) dock.scrollTo({ left: b.offsetLeft - (dock.clientWidth - b.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" }); }
-    q(".wm-card").innerHTML = `<div class="wm-who">${face(opp, 62)}<div><b>${esc(opp.name)}</b><span>${opp.rating} · ${esc(SAYS[opp.id.split("-")[0]](opp))}</span><span>${r ? `You: ${r.win} won · ${r.loss} lost · ${r.draw} drawn` : "Not played yet"}</span></div></div>
-      <div class="wm-go"><div class="wm-side" role="group" aria-label="You play">${[["w", "White"], ["r", "Either"], ["b", "Black"]].map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === color}">${t}</button>`).join("")}</div><button type="button" class="ilc-btn ilc-btn--primary wm-play">Play</button></div>`;
-    m.show(land, opp.id);
+  const lands = FACTIONS.filter((f) => (shown[f.id] || []).length), all = lands.flatMap((f) => shown[f.id]), rec = recordOf(games()), you = myRating();
+  const beaten = (o) => !!(rec[o.id] && rec[o.id].win), landOf = (o) => lands.find((f) => f.id === factionOf(o).id), says = (o) => `${o.name}, ${o.rating}`;
+  const fair = you ? all.filter((o) => !beaten(o)).sort((a, b) => Math.abs(a.rating - you) - Math.abs(b.rating - you))[0] : null;
+  let opp = all.find((o) => o.id === settings.lastOpp) || shown.town[0], land = landOf(opp).id, color = settings.lastColor || "w", mode = arg === "list" ? "all" : "land", came = "";
+  v.innerHTML = `<div class="wm" data-mode="${mode}"><h1 class="sr-only">Choose your opponent</h1><div class="wm-view"></div><div class="wm-all"${mode === "all" ? "" : " hidden"}></div>
+    <div class="wm-top"><button type="button" class="wm-tool" data-whole aria-label="The whole map">${emblem("map")}</button><button type="button" class="wm-tool" data-all aria-label="Every opponent">${emblem("people")}</button>
+      <div class="wm-title"><button type="button" data-step="-1" aria-label="The land before">‹</button><p class="wm-name" aria-live="polite"></p><button type="button" data-step="1" aria-label="The next land">›</button></div></div>
+    <section class="wm-card" aria-label="Your opponent"></section></div>`;
+  const root = v.querySelector(".wm"), q = (s) => root.querySelector(s), roll = q(".wm-all"), bar = document.querySelector(".ilc-tabbar");
+  const fit = () => root.style.setProperty("--wm-b", `${Math.round(bar.getBoundingClientRect().height)}px`); fit(); addEventListener("resize", fit); onLeave(() => removeEventListener("resize", fit));   // the map ends where the tabs begin
+  const stand = (host, o) => miniature(host.querySelector("canvas"), o.name).then((ok) => { if (!ok) { host.innerHTML = emblem("robot"); host.classList.add("drawn"); } host.classList.add("up"); });
+  const m = mountMap(q(".wm-view"), { shown, esc, beaten, label: says, emblem, piece: stand, me: settings.fightPop === "off" ? "" : artOf(myFighter(settings)), still: calm(), onPick: (o) => pick(o), onLand: (id) => goLand(id), onWhole: () => wholeMap() });
+  const title = (name, sub) => { q(".wm-name").innerHTML = `<b>${esc(name)}</b><span>${esc(sub)}</span>`; };
+  const setMode = (to) => { mode = to; root.dataset.mode = to; roll.hidden = to !== "all"; q("[data-whole]").setAttribute("aria-pressed", String(to === "whole")); q("[data-all]").setAttribute("aria-pressed", String(to === "all")); };
+  const pick = (o, way = "") => { if (!o) return; came = way || (o === opp ? "" : "up"); opp = o; land = landOf(o).id; if (mode === "whole") setMode("land"); draw(); };
+  const goLand = (id) => { const list = shown[id]; setMode("land"); if (id !== land || !list.includes(opp)) { opp = list.find((o) => !beaten(o)) || list[list.length - 1]; came = "up"; } land = id; draw(); };
+  const wholeMap = () => { setMode("whole"); title("The whole map", `${all.filter(beaten).length} of ${all.length} beaten`); m.whole(); };
+  const step = (by) => pick(all[(all.indexOf(opp) + by + all.length) % all.length], by > 0 ? "right" : "left");
+  const toHim = (smooth) => roll.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "center", behavior: smooth && !calm() ? "smooth" : "auto" });
+  function roster() {                                         // every opponent at once, land by land; made the first time it is opened
+    if (!roll.dataset.made) { roll.dataset.made = "1";
+      roll.innerHTML = lands.map((f) => { const list = shown[f.id]; return `<section style="--tone:${f.tone}"><h2>${emblem(f.emblem)}<span>${esc(f.name)}</span><small>${list.filter(beaten).length} / ${list.length}</small></h2><div class="wm-grid">${list.map((o) => `<button type="button" class="wm-tile${beaten(o) ? " beaten" : ""}" data-opp="${o.id}" aria-label="${esc(says(o))}${beaten(o) ? ", beaten" : ""}">${figure(o.id, o.name)}<i>${o.rating}</i>${o === fair ? "<em>Your match</em>" : ""}</button>`).join("")}</div></section>`; }).join(""); }
+    for (const b of roll.querySelectorAll("[data-opp]")) b.setAttribute("aria-pressed", String(b.dataset.opp === opp.id));
   }
-  q(".wm").onclick = (e) => {
-    const land2 = e.target.closest("[data-go]"), o = e.target.closest("[data-opp]"), side = e.target.closest("[data-side]");
-    if (land2) pickLand(land2.dataset.go);
-    else if (o) pick(shown[land].find((x) => x.id === o.dataset.opp));
-    else if (side) { color = side.dataset.side; for (const b of v.querySelectorAll("[data-side]")) b.setAttribute("aria-pressed", String(b === side)); }
-    else if (e.target.closest(".wm-play")) begin(opp.id, color);
+  function card() {
+    q(".wm-card").innerHTML = `${hero({ id: opp.id, name: opp.name, rating: opp.rating, sub: SAYS[opp.id.split("-")[0]](opp), you, rec: rec[opp.id] || {}, cls: came })}
+      <button type="button" class="wm-turn" data-turn="-1" aria-label="The opponent before">‹</button><button type="button" class="wm-turn" data-turn="1" aria-label="The next opponent">›</button>
+      <div class="wm-go"><div class="wm-side" role="group" aria-label="You play">${SIDES.map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === color}">${t}</button>`).join("")}</div>
+      <div class="wm-sel"><select class="wm-clock" aria-label="Clock">${CLOCKS.map(([k, n]) => `<option value="${k}"${k === (settings.clock || "") ? " selected" : ""}>${n}</option>`).join("")}</select></div>
+      <button type="button" class="wm-play" aria-label="Play ${esc(opp.name)}">${emblem("swords")}<b>Play</b></button></div>`;
+    q(".wm-clock").onchange = (e) => { settings.clock = e.target.value; saveSettings(); };
+    came = "";
+  }
+  function draw() { const f = lands.find((x) => x.id === land), list = shown[land]; title(f.name, `${list.filter(beaten).length} of ${list.length} beaten`); card(); if (mode === "all") roster(); else m.show(land, opp.id); }
+  function begin() {
+    const me = pickColor(color); settings.lastOpp = opp.id; settings.lastColor = color; saveSettings();
+    setCurrent({ mode: "computer", me, oppId: opp.id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
+    versus({ id: opp.id, name: opp.name, rating: opp.rating, you, white: me === "w" }); go("#game/resume");                       // the board is made ready behind the two of them
+  }
+  root.onclick = (e) => {
+    const on = (s) => e.target.closest(s); let b;
+    if (on("[data-whole]")) { if (mode === "whole") goLand(land); else wholeMap(); }
+    else if (on("[data-all]")) { if (mode === "all") goLand(land); else { setMode("all"); draw(); toHim(); } }
+    else if ((b = on("[data-step]"))) { const by = Number(b.dataset.step); if (mode !== "all") { m.step(by); return; } const i = lands.findIndex((f) => f.id === land), next = lands[(i + by + lands.length) % lands.length]; opp = shown[next.id][0]; land = next.id; draw(); toHim(true); }
+    else if ((b = on("[data-turn]"))) step(Number(b.dataset.turn));
+    else if ((b = on("[data-opp]"))) pick(all.find((x) => x.id === b.dataset.opp));
+    else if ((b = on("[data-side]"))) { color = b.dataset.side; settings.lastColor = color; saveSettings(); for (const x of root.querySelectorAll("[data-side]")) x.setAttribute("aria-pressed", String(x === b)); }
+    else if (on(".wm-play")) begin();
   };
-  draw();
-}
-
-function list(v) {
-  const chosen = settings.lastOpp && ALL_OPPONENTS.some((o) => o.id === settings.lastOpp) ? settings.lastOpp : MAIA3_OPPONENTS[0].id;
-  /* v1.6.1: each opponent has its own Play button (as The Ladder's rungs). v1.6.0 only selected the row on a tap; its one Start
-     button sat below the list and the bottom bar, and the list scrolled inside the page, so on an iPhone a tap seemed to do nothing. */
-  const row = (o) => `<div class="opp${o.id === chosen ? " opp--last" : ""}" data-kind="${kindOf(o)}">
-      <span class="opp-name">${esc(o.name)}</span><span class="opp-rating">${o.rating}</span>
-      <button class="ilc-btn ilc-btn--primary opp-play" data-id="${o.id}" aria-label="Play ${esc(o.name)}">Play</button></div>`;
-  const group = kindOf(ALL_OPPONENTS.find((o) => o.id === chosen));
-  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Play the Computer</h1><p class="sub">Pick your colour, then tap Play beside an opponent. The rating is roughly how strong it plays. <a href="#computer">Back to the map</a></p>
-    <h2 class="overline">You play</h2>${colorPicker("col", settings.lastColor || "w")}
-    <div class="seg opp-tabs" role="radiogroup" aria-label="Kind of opponent">${KINDS.map(([k, l]) =>
-      `<label class="seg-opt"><input type="radio" name="grp" value="${k}"${k === group ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
-    <p class="sub opp-note"></p>
-    <div class="opp-list" aria-label="Opponents" data-grp="${group}">${[...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...STYLED_OPPONENTS].map(row).join("")}</div></section>`;
-  const rows = v.querySelector(".opp-list"), note = v.querySelector(".opp-note");
-  const show = (g) => { rows.dataset.grp = g; note.textContent = KINDS.find(([k]) => k === g)[2]; note.hidden = !note.textContent; };
-  show(group); v.querySelectorAll("input[name=grp]").forEach((r) => { r.onchange = () => show(r.value); });
-  rows.onclick = (e) => { const b = e.target.closest("[data-id]") || e.target.closest(".opp")?.querySelector("[data-id]"); if (b) begin(b.dataset.id, v.querySelector("input[name=col]:checked").value); };
+  let from = null; const cardBox = q(".wm-card");                                       // a finger across him: the next one
+  cardBox.addEventListener("pointerdown", (e) => { from = e.target.closest(".ar-hero") ? [e.clientX, e.clientY] : null; });
+  cardBox.addEventListener("pointerup", (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1); });
+  setMode(mode); draw(); if (mode === "all") toHim();
 }

@@ -4,7 +4,7 @@
    the topic names, the friends' connection or the problem log. */
 import { APP, GAMES_KEPT } from "./config.js";
 export const KEYS = ["ilc-settings", "ilc-ladder", "ilc-games", "ilc-current", "ilc-hc-reviews", "ilc-puzzles", "ilc-openings", "ilc-endgames",
-  "ilc-lichess-puzzles", "ilc-overtime", "ilc-eyes", "ilc-eyes-glasses", "ilc-illusions"];
+  "ilc-lichess-puzzles", "ilc-campaign", "ilc-diary", "ilc-overtime", "ilc-eyes", "ilc-eyes-glasses", "ilc-illusions"];
 export const KIND = "iron-ledger-chess-copy", MAX_BYTES = 20 * 1024 * 1024;
 const parse = (t) => { try { return JSON.parse(t); } catch { return undefined; } };
 const gameKey = (g) => `${g.at}|${g.pgn || ""}`;

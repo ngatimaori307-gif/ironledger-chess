@@ -10,6 +10,7 @@ import { sound } from "../sound.js";
 import { esc } from "./ui.js";
 import { toolsHtml, wireTools } from "./gameview.js";
 import { onLeave } from "../app.js";
+import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
 const load = () => { try { return { rating: PUZZLES.start, played: 0, solved: 0, seen: [], ...JSON.parse(localStorage.getItem(PUZZLES.key) || "{}") }; } catch { return { rating: PUZZLES.start, played: 0, solved: 0, seen: [] }; } };
 const save = (s) => { try { localStorage.setItem(PUZZLES.key, JSON.stringify(s)); } catch { /* full */ } };
@@ -60,7 +61,7 @@ export function renderPuzzles(v) {
     line.innerHTML = `${c.turn() === "w" ? "White" : "Black"} to play. Rated ${esc(p.rating)}${p.themes.length ? ` · ${esc(p.themes.filter((t) => !PUZZLES.hideThemes.includes(t)).slice(0, 3).join(", "))}` : ""}.`;
   }
   function finish(ok, text) {
-    const before = st.rating; st.rating = rated(st, p.rating, ok); st.played++; if (ok) st.solved++;
+    const before = st.rating; st.rating = rated(st, p.rating, ok); st.played++; if (ok) { st.solved++; note("puzzle"); }
     st.seen = [...st.seen.slice(-PUZZLES.keepSeen + 1), p.id]; st.diff = diff.value; save(st); count();
     const d = st.rating - before; line.innerHTML = `${text} <span class="sub">Rating ${st.rating} (${d >= 0 ? "+" : ""}${d}).</span>`;
     sound(ok ? "win" : "loss"); busy = true; board.lock(true); showB.hidden = true; next.hidden = false; next.textContent = "Next";

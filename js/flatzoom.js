@@ -13,7 +13,7 @@ export function attach(board) {
   const pts = new Map(); let z = 1, tx = 0, ty = 0, start = null;
   const apply = () => {
     const on = z > 1;
-    el.style.transformOrigin = "0 0"; el.style.transform = on ? `translate(${tx}px, ${ty}px) scale(${z})` : "";
+    el.style.transformOrigin = on ? "0 0" : ""; el.style.transform = on ? `translate(${tx}px, ${ty}px) scale(${z})` : "";
     if (row && row.classList) row.classList.toggle("fz-on", on);
     el.classList.toggle("fz-zoomed", on);
   };

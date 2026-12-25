@@ -4,6 +4,8 @@ import { GAMES_KEPT } from "../config.js";
 import { settings, saveSettings, games } from "../store.js";
 import { profile } from "../rating.js";
 import { esc } from "./ui.js";
+import { figure } from "../arena.js";
+import { hasPortrait } from "../portraits.js";
 import { evaluate, STYLES } from "../style.js";
 import { loadReport } from "../review.js";
 import { confirmedKeys, ntfyState } from "../sendgames.js";
@@ -16,13 +18,15 @@ export function render(v) {
     : `<div class="ilc-plate__fig">${p.rating}</div><div class="ilc-card__line">${p.low}–${p.high} (95 %) · from ${p.n} game${p.n === 1 ? "" : "s"}${p.provisional ? " · provisional: a few more games settle it" : ""}</div>`;
   const kinds = ORDER.filter((k) => p.record[k]).map((k) => { const c = p.record[k];
     return `<li><span class="g-opp">${esc(c.label)}</span><span class="pf-wdl">${c.win} won · ${c.draw} drawn · ${c.loss} lost</span><span class="pf-score">${c.score ?? "–"} %</span></li>`; }).join("");
-  const row = (g) => `<li><a class="pf-game" href="#replay/${g.at}"><span class="res res--${g.mine}">${{ win: "✓ Won", loss: "✗ Lost", draw: "½ Draw" }[g.mine]}</span>
+  const face = (g) => { const name = String(g.opp).split(" · ")[0]; return g.mode === "computer" && hasPortrait(name) ? figure(g.oppId || "", name, { cls: "pf-face" }) : ""; };   // 1.31.0: who it was
+  const row = (g) => `<li><a class="pf-game" href="#replay/${g.at}">${face(g)}<span class="res res--${g.mine}">${{ win: "✓ Won", loss: "✗ Lost", draw: "½ Draw" }[g.mine]}</span>
       <span class="g-opp">${esc(g.opp)}</span><span class="ilc-card__line">${esc(g.why)} · ${Math.ceil(g.moves / 2)} move${Math.ceil(g.moves / 2) === 1 ? "" : "s"} · ${new Date(g.at).toLocaleDateString()}</span></a></li>`;
   v.innerHTML = `<section class="pg"><h1 class="ilc-title">Profile</h1>
     <div class="field"><label for="pf-name">Your name</label><input id="pf-name" maxlength="24" value="${esc(settings.name)}" placeholder="e.g. Dad"></div>
     <div class="ilc-plate"><div><div class="ilc-plate__over">Your rating against the computer</div>${rating}</div></div>
     ${p.perf != null ? `<p class="sub">Your last ${p.perfN} game${p.perfN === 1 ? "" : "s"} against the computer: played like ${p.perf}.</p>` : ""}
     <p class="sub">Worked out the way Iron Ledger works out ratings (Glicko-2): each result moves it by how strong the opponent is, and the range narrows as games come in. Games with friends have no rating to measure against, so they count in your record only.</p>
+    <div class="vt-medals pinned" id="pf-pins"></div>
     <h2 class="overline">Your playstyle</h2>
     <div class="seg ps-side" role="radiogroup" aria-label="Which games">${[["", "Both"], ["white", "As White"], ["black", "As Black"]].map(([k, l]) =>
       `<label class="seg-opt"><input type="radio" name="ps-side" value="${k}"${k === (settings.styleSide || "") ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
@@ -39,6 +43,7 @@ export function render(v) {
   const drawStyle = () => { v.querySelector("#ps").innerHTML = styleCard(evaluate(all, loadReport, settings.styleSide || null)); };
   v.querySelectorAll("input[name=ps-side]").forEach((r) => { r.onchange = () => { settings.styleSide = r.value; saveSettings(); drawStyle(); }; });
   drawStyle();
+  if ((settings.vaultPins || []).length) import("./vault.js").then((m) => m.pinned(v.querySelector("#pf-pins"))).catch(() => {});      // 1.31.0: what he pinned in the Vault
   const nm = v.querySelector("#pf-name");
   nm.onchange = () => { settings.name = nm.value.trim(); saveSettings(); };
 }

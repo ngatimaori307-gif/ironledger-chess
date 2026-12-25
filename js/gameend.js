@@ -4,6 +4,8 @@
      2. END_PLATE_MS later (Lichess waits 500 ms), a plate over the middle of the board, from your side — Victory / Defeat / Draw, the
         reason, and the buttons under the board that already do the work (Rematch or Play again, Done); ▾ folds it to a chip that opens
         it again. It never closes by itself.
+   1.31.0 (Iron Ledger v9.50): the opponent looks over the plate, bowed and grey when he has lost (opts.foe: his figure's HTML), and a round button
+   goes back to the map (opts.map); a rival of the Campaign's chapter: a button back to its book (opts.story).
    The flat board places the discs on the squares' own boxes; 1.30.0: on the 3D board they stand over the kings (pointOf), and a win of yours
    throws brass leaves over the board for about a second (Iron Ledger v9.08): never on a draw or a loss, none with Moving pieces off. */
 import { settings } from "./store.js";
@@ -13,7 +15,7 @@ const END_BADGE_CORNER = 0.3;                   // the disc's centre in from the
 const END_BADGE_LIFT = 1.15;                    // 3D: the disc above the square's middle, in squares (over a king's head)
 const END_REASON = { checkmate: "by checkmate", "you resigned": "by resignation", resigned: "by resignation", resignation: "by resignation",
   stalemate: "by stalemate", repetition: "by repetition", "threefold repetition": "by repetition", "insufficient material": "insufficient material",
-  "50-move rule": "by the 50-move rule", "fifty-move rule": "by the 50-move rule", time: "on time", timeout: "on time", agreed: "by agreement",
+  "50-move rule": "by the 50-move rule", "fifty-move rule": "by the 50-move rule", time: "on time", timeout: "on time", "you ran out of time": "on time", agreed: "by agreement",
   "draw agreed": "by agreement", "not enough pieces to mate": "insufficient material", "the same position three times": "by repetition", "the fifty-move rule": "by the 50-move rule" };
 const END_CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="currentColor"/><rect x="5" y="19" width="14" height="2" rx="1" fill="currentColor"/></svg>';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -31,7 +33,7 @@ export function endVerdict(result, why, meWhite) {   // your side's word, and ea
   const lose = { cls: "lose", html: mate ? "#" : "0", label: mate ? "checkmated" : "lost" };
   const win = { cls: "win", html: END_CROWN, label: "won" }, half = { cls: "draw", html: "½", label: "draw" };
   return { title: drawn ? "Draw" : won ? "Victory" : "Defeat", tone: drawn ? "draw" : won ? "win" : "lose",
-    reason: END_REASON[w] || w, marks: drawn ? { w: half, b: half } : whiteWon ? { w: win, b: lose } : { w: lose, b: win } };
+    reason: END_REASON[w] || (/ ran out of time$/.test(w) ? "on time" : w), marks: drawn ? { w: half, b: half } : whiteWon ? { w: win, b: lose } : { w: lose, b: win } };
 }
 function place(host) {                          // the discs over the kings, where the flat board shows them now
   const l = host && host.querySelector(":scope > .gend"); if (!l || !state.kings) return;
@@ -63,8 +65,8 @@ export function boardEnd(host, over, meWhite, fen, opts = {}) {
   const again = opts.again && opts.again(), done = opts.done && opts.done();
   l.dataset.tone = v.tone;
   l.innerHTML = ["w", "b"].map((s) => `<span class="gend-king gend-${v.marks[s].cls}" data-side="${s}" role="img" aria-label="${s === "w" ? "White" : "Black"} ${v.marks[s].label}">${v.marks[s].html}</span>`).join("")
-    + `<div class="gend-plate" role="dialog" aria-label="${esc(v.title)}" hidden><p class="gend-title">${esc(v.title)}</p><p class="gend-why">${esc(over.result)}${v.reason ? ` · ${esc(v.reason)}` : ""}</p>`
-    + `<div class="gend-acts">${again ? `<button type="button" class="ilc-btn ilc-btn--primary" data-gend="again">${esc(again.textContent.trim())}</button>` : ""}${done ? `<button type="button" class="ilc-btn" data-gend="done">${esc(done.textContent.trim())}</button>` : ""}`
+    + `<div class="gend-plate" role="dialog" aria-label="${esc(v.title)}" hidden>${opts.foe ? `<span class="gend-foe">${opts.foe}</span>` : ""}<p class="gend-title">${esc(v.title)}</p><p class="gend-why">${esc(over.result)}${v.reason ? ` · ${esc(v.reason)}` : ""}</p>`
+    + `<div class="gend-acts">${opts.story ? `<a class="ilc-btn${opts.story === "The Campaign" ? "" : " ilc-btn--primary"}" href="#campaign">${esc(opts.story)}</a>` : ""}${again ? `<button type="button" class="ilc-btn${opts.story && opts.story !== "The Campaign" ? "" : " ilc-btn--primary"}" data-gend="again">${esc(again.textContent.trim())}</button>` : ""}${done && !opts.story ? `<button type="button" class="ilc-btn" data-gend="done">${esc(done.textContent.trim())}</button>` : ""}${opts.map && !opts.story ? `<a class="gend-map" href="${opts.map}" aria-label="The map">${emblem("map")}</a>` : ""}`
     + `</div><button type="button" class="ilc-btn gend-fold" data-gend="fold" title="See the board" aria-label="Fold this away to see the board">▾</button></div>`
     + `<button type="button" class="gend-chip" data-gend="open" hidden>${esc(v.title)} · ${esc(over.result)} <span aria-hidden="true">▴</span></button>`;
   l.onclick = (e) => {

@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
      (QUOTE_WORD_MS apart, the whole line in at most QUOTE_WORDS_MAX_MS), then who said it. */
   const QUOTE_READ_MS = 380, QUOTE_SHOW_MIN_MS = 9000, QUOTE_WORD_MS = 55, QUOTE_WORDS_MAX_MS = 1600;
   const QUOTE_MIN_SIDE_PX = 150, QUOTE_MAX_W_PX = 340, QUOTE_MIN_BELOW_PX = 92, QUOTE_MAX_BELOW_PX = 200, QUOTE_GAP_PX = 12, QUOTE_SAMPLES = 4, QUOTE_STEP_PX = 24, QUOTE_TRIES = 12;
-  const BUSY = "button, a, select, input, textarea, label, nav, header, footer, .bd, [role], [class*='plate'], [class*='bar'], [class*='ilc-'], canvas, svg";
+  const BUSY = "button, a, select, input, textarea, label, nav, header, footer, .bd, [role], [class*='plate'], [class*='bar'], [class*='ilc-'], .gm-moves, .gm-mine, .gm-end, canvas, svg";   // 1.31.0: the moves' strip too, empty as it is before the first move
   let list = [], at = 0, next = QUOTE_FIRST_MS, shownAt = 0, box = null, asked = false, stayMs = QUOTE_SHOW_MS;
   const wanted = () => settings.boardQuotes !== "off" && document.documentElement.hasAttribute("data-board") && !document.hidden;
   function free(r) {                                                // every sample point lands on empty page, not on anything he uses
@@ -71,5 +71,6 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
   }
   addEventListener("hashchange", hide);
   addEventListener("resize", hide);
+  addEventListener("ilc-game-saved", hide);                       // 1.31.0: the game is over: its end needs the room (it covered the rematch's colours)
   setInterval(tick, QUOTE_TICK_MS);
   window.ILQuotes = { show, hide, room, free, state: () => ({ shown: !!box, next, count: list.length }) };   // for the tests

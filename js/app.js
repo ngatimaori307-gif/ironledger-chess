@@ -8,8 +8,8 @@ import "./sound.js";                                           // v1.8: taps aro
 
 log.install();
 
-const SCREENS = { home: "home", play: "play", computer: "computer", ladder: "ladder", hardcore: "hardcore", duel: "duel", friend: "friend", game: "game", me: "me", profile: "profile", replay: "replay", train: "train", library: "library" };   // 1.24.0: the Library
-const TAB_OF = { home: "home", play: "play", computer: "play", ladder: "play", hardcore: "play", duel: "play", game: "play", friend: "friend", me: "me", profile: "me", replay: "me", train: "train", library: "home" };
+const SCREENS = { home: "home", play: "play", computer: "computer", campaign: "campaign", ladder: "ladder", hardcore: "hardcore", duel: "duel", friend: "friend", game: "game", me: "me", profile: "profile", replay: "replay", train: "train", library: "library", vault: "vault" };   // 1.24.0: the Library; 1.31.0: the Vault
+const TAB_OF = { home: "home", play: "play", computer: "play", campaign: "play", ladder: "play", hardcore: "play", duel: "play", game: "play", friend: "friend", me: "me", profile: "me", replay: "me", train: "train", library: "home", vault: "me" };
 const BOARD_SCREENS = ["game", "replay", "library"];   // 1.24.0: the Library takes the screen (no tab bar)
 let token = 0, leave = null;
 
@@ -18,6 +18,7 @@ export function go(hash) { if (location.hash === hash) route(); else location.ha
 export function applyTheme() {
   const t = THEMES.some((x) => x.id === settings.theme) ? settings.theme : THEMES[0].id;
   document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.motion = settings.motion === "calm" ? "calm" : "full";   // 1.31.0: what moves by its styles alone holds still too (css/arena.css)
 }
 export function toast(text) {
   const el = document.getElementById("toast"); el.textContent = text; el.classList.add("on");

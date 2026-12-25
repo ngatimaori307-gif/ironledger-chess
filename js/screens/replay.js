@@ -15,18 +15,19 @@ import * as rv from "../review.js";
 import { START_KEY } from "./duel.js";
 import { setCurrent } from "../store.js";
 import { illusion } from "../illusion.js";
+import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
 const MARK = { blunder: "??", mistake: "?", inaccuracy: "?!", miss: "✗", great: "!" };
 const WORD = { blunder: "a blunder", mistake: "a mistake", inaccuracy: "an inaccuracy", miss: "a miss", great: "the only good move", best: "the best move", good: "good" };
 const score = (cp) => (Math.abs(cp) >= 9000 ? (cp > 0 ? "mate for White" : "mate for Black") : `${cp >= 0 ? "+" : ""}${(cp / 100).toFixed(2)}`);
 
 export function render(v, arg) {
-  const g = games().find((x) => String(x.at) === arg);
+  const [when, ply, from] = String(arg || "").split(":"), g = games().find((x) => String(x.at) === when);      // 1.31.0: #replay/<game>:<half move>:vault, from a medal
   if (!g) { v.innerHTML = `<section class="pg"><h1 class="ilc-title">Game not found</h1><p class="sub">It may be older than the games this phone keeps.</p><a class="ilc-btn" href="#profile">Back to your profile</a></section>`; return; }
   const full = new Chess();
   try { full.loadPgn(g.pgn); } catch (e) { record("replay", e.message); }
   const moves = full.history({ verbose: true }), sans = moves.map((x) => x.san), col = g.me === "w" ? "white" : "black";
-  const back = g.hc ? `#hardcore/${g.hc}` : "#profile";
+  const back = from === "vault" ? "#vault" : g.hc ? `#hardcore/${g.hc}` : "#profile";
   document.documentElement.setAttribute("data-board", "");
   v.innerHTML = `<section class="gm">
     <header class="gm-top"><a class="ilc-btn gm-back" href="${back}" aria-label="Back">‹</a>
@@ -46,7 +47,7 @@ export function render(v, arg) {
     <div class="rv" id="rv"></div>
     <nav class="gm-bar"><button class="ilc-btn" id="rp-copy">Copy PGN</button>${navigator.share ? `<button class="ilc-btn" id="rp-share">Share</button>` : ""}<button class="ilc-btn" id="rp-duel">Engine Duel from here</button></nav>
     <p class="sub rp-note" id="rp-note" role="status"></p></section>`;
-  let at = sans.length, flip = g.me === "b", rep = rv.loadReport(g.at), trying = null, gone = false;
+  let at = ply ? Math.min(Number(ply), sans.length) : sans.length, flip = g.me === "b", rep = rv.loadReport(g.at), trying = null, gone = false;
   onLeave(() => { gone = true; });
   const board = createBoard(v.querySelector("#gm-board"), { canMove: () => !!trying, onMove: (mv) => tried(mv), ask: true });
   board.lock(true); wireTools(v, board);   // 1.10.0: ✎ Draw and ◫ Tension while looking back over a game
@@ -87,7 +88,7 @@ export function render(v, arg) {
     try {
       const r = await rv.analyseGame(g.pgn, level, (d, n) => { if (!gone) { const p = v.querySelector("#rv-prog"); if (p) p.textContent = `Stockfish is looking at the game: position ${d} of ${n}`; } });
       if (gone) return;
-      rep = r; if (!rv.saveReport(g.at, r)) record("review", "the phone's storage is full — the review wasn't kept");
+      rep = r; note("review"); if (!rv.saveReport(g.at, r)) record("review", "the phone's storage is full — the review wasn't kept");
       summary(); show(at);
     } catch (e) { record("review", e.message); if (!gone) el.innerHTML = `<p class="sub">The review stopped: ${esc(e.message)}. Try again.</p>`; }
   }

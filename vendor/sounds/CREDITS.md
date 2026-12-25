@@ -23,3 +23,9 @@ pieces.ogg holds short clips, one after another, that the board plays when a paw
 captures (the queen's and the king's voices are made in the page). From Kenney's RPG Audio (kenney.nl, CC0 1.0):
 drawKnife1–2, knifeSlice, knifeSlice2, metalPot1/3, footstep00/03/05, chop, doorClose_1/4 (v6.61: the creak and cloth clips taken out).
 From Moodist: animals/horse-gallop (the knight's hooves, four clip-clops). Each clip brought to one peak level.
+
+## The board's materials (1.31.0, Iron Ledger v9.18)
+materials.ogg / .m4a holds 45 short recordings, one after another, for the board's sound in wood, marble, glass, steel and felt (js/soundthemes.js).
+From Kenney's Impact Sounds (kenney.nl, CC0 1.0): impactWood light, medium and heavy; impactPlate light and medium and impactMining (marble);
+impactGlass light and medium; impactMetal light, medium and heavy (steel); impactSoft medium and heavy (felt); impactGeneric light. Pounamu and
+Water are made in the page.
