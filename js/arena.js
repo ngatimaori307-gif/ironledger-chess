@@ -3,7 +3,9 @@
    as a paper piece on the map; every opponent has a word for you; odds() is the plain Elo sum from your own rating (Profile); versus() is the two of
    you face to face before the first move. Styles: css/arena.css. */
 import { factionOf, FACTIONS } from "./warmap.js";
-import { pictureOf, cutOf } from "./portraits.js";
+import { pictureOf, cutOf, hasPortrait } from "./portraits.js";
+import { isGreat } from "./greats-who.js";
+import { medal } from "./medal.js";
 import { profile } from "./rating.js";
 import { artOf, myFighter } from "./fightart.js";
 import { esc } from "./screens/ui.js";
@@ -43,7 +45,8 @@ const url = (path) => `url(&quot;${esc(new URL(path, document.baseURI).href)}&qu
 
 /* An opponent cut out of his picture; one with no picture stands as an emblem. */
 export function figure(id, name, { fen = "", cls = "" } = {}) {
-  const pic = pictureOf(name, fen); if (!pic) return `<span class="figure drawn ${cls}">${emblem(NO_FACE[String(id).split("-")[0]] || "robot")}</span>`;
+  const pic = pictureOf(name, fen); if (!pic && isGreat(id)) return `<span class="figure drawn ${cls}">${medal(String(id).split("-")[1], plain(name), 120)}</span>`;      // 1.33.0
+  if (!pic) return `<span class="figure drawn ${cls}">${emblem(NO_FACE[String(id).split("-")[0]] || "robot")}</span>`;
   return `<span class="figure ${cls}" role="img" aria-label="${esc(name)}" style="--pic:${url(pic)};--cut:${url(cutOf(pic))}"></span>`;
 }
 export const scene = (id, rating) => { const f = landOf(id, rating); return `--tone:${f.tone};--scene:${url(`img/lands/${f.id}.jpg`)}`; };
@@ -84,7 +87,9 @@ export function scale(them, you) {
   return `<span class="ar-scale" role="img" aria-label="${you ? `You ${you}, ` : ""}${them} on a scale from ${LOWEST} to ${HIGHEST}"><i class="ar-them" style="left:${at(them)}%"></i>${you ? `<i class="ar-you" style="left:${at(you)}%"></i>` : ""}</span>`;
 }
 /* The land an opponent lives in, by his id and rating; the Iron March for one with no land of his own. */
-export const landOf = (id, rating) => factionOf({ id: String(id), rating }) || FACTIONS.find((f) => f.id === "iron");
+const HALL = { id: "hall", name: "The Hall of Legends", tone: "#E8C46A" };
+export const hasFace = (id, name) => isGreat(id) || hasPortrait(name);      // 1.33.0: a picture of his son's, or a great player's medal
+export const landOf = (id, rating) => isGreat(id) ? HALL : factionOf({ id: String(id), rating }) || FACTIONS.find((f) => f.id === "iron");
 /* The opponent before his own land at dusk: his figure, his name and word for you, the odds and the record. With href he is a link. */
 export function hero({ id, name, rating, sub = "", you = null, rec = null, cls = "framed", href = "", label = "", after = "" }) {
   const p = odds(rating, you), tag = href ? "a" : "div", say = lineOf(name);

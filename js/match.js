@@ -3,6 +3,8 @@
 import { Chess } from "../vendor/chess.js";
 import * as engine from "./engine.js";
 import { ALL_OPPONENTS } from "./config.js";
+import * as greats from "./greats.js";
+import { greatBy } from "./greats-who.js";
 import * as maia from "./maia.js";
 import * as maia3 from "./maia3.js";
 import * as guard from "./guard.js";
@@ -18,10 +20,10 @@ export function newMatch({ mode, me, oppId = null, code = null, ladder = false, 
   return { mode, me, oppId, code, ladder, hc, moves: ok, startedAt, result, oppName, takebacks, tc, clock: clock || freshClock(tc), chess, listeners: [] };   // 1.31.0: a clock against the computer (js/gameclock.js)
 }
 export function uciObj(u) { return { from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }; }
-export function opponent(m) { return ALL_OPPONENTS.find((o) => o.id === m.oppId) || null; }
+export function opponent(m) { return ALL_OPPONENTS.find((o) => o.id === m.oppId) || greatBy(m.oppId); }      // 1.33.0: or a great player
 export function oppLabel(m) {
   if (m.mode === "friend") return m.oppName || "Your friend";
-  const o = opponent(m); return o ? `${o.name} · ${o.rating}` : "The computer";
+  const o = opponent(m); return o ? `${o.name}${o.great ? " (simulation)" : ""} · ${o.rating}` : "The computer";
 }
 export function lastMove(m) { const h = m.chess.history({ verbose: true }); return h.length ? h[h.length - 1] : null; }
 export function myTurn(m) { return !m.result && m.chess.turn() === m.me; }
@@ -73,6 +75,7 @@ export function finish(m, result, why) {
 /* 1.13.0: the opponent's move (UCI) for a position — its own engine: a style, the guard, Maia-3, Maia or Stockfish. Shared with
    Blindfold, whose games aren't saved. */
 export async function opponentMove(o, moves, fen) {
+  if (o && o.great) return greats.move(o, moves, fen);
   return o && o.style ? (await engine.styledMove(fen, o.style, o.rating)).uci
     : o && o.guard ? (await guard.guardMove(moves, o.rating)).uci : o && o.m3 ? await maia3.move(moves, o.rating)
     : o && o.maia ? await maia.move(moves, o.rating) : await engine.move(fen, o);

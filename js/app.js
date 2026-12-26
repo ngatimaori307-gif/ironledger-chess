@@ -8,8 +8,8 @@ import "./sound.js";                                           // v1.8: taps aro
 
 log.install();
 
-const SCREENS = { home: "home", play: "play", computer: "computer", campaign: "campaign", ladder: "ladder", hardcore: "hardcore", duel: "duel", friend: "friend", game: "game", me: "me", profile: "profile", replay: "replay", train: "train", library: "library", vault: "vault" };   // 1.24.0: the Library; 1.31.0: the Vault
-const TAB_OF = { home: "home", play: "play", computer: "play", campaign: "play", ladder: "play", hardcore: "play", duel: "play", game: "play", friend: "friend", me: "me", profile: "me", replay: "me", train: "train", library: "home", vault: "me" };
+const SCREENS = { home: "home", play: "play", computer: "computer", legends: "legends", campaign: "campaign", ladder: "ladder", hardcore: "hardcore", duel: "duel", friend: "friend", game: "game", me: "me", profile: "profile", replay: "replay", train: "train", library: "library", vault: "vault" };   // 1.24.0: the Library; 1.31.0: the Vault
+const TAB_OF = { home: "home", play: "play", computer: "play", legends: "play", campaign: "play", ladder: "play", hardcore: "play", duel: "play", game: "play", friend: "friend", me: "me", profile: "me", replay: "me", train: "train", library: "home", vault: "me" };
 const BOARD_SCREENS = ["game", "replay", "library"];   // 1.24.0: the Library takes the screen (no tab bar)
 let token = 0, leave = null;
 

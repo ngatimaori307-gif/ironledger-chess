@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.32.0", build: "2026-12-26" };
+export const APP = { name: "Iron Ledger Chess", version: "1.33.0", build: "2026-12-27" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -9,6 +9,7 @@ export const ENGINE = {
   moveTimeMs: 600,                 // thinking time per move against the player
   weakLines: 6,                    // below the engine's own strength floor, it picks among its top lines …
   weakDepth: 10,
+  linePlies: 6,                    // 1.33.0: how much of a best line is kept with its first move (greats.LINE_PLIES)
   eloFloor: 1320,                  // … because Stockfish limits itself only from 1320 (UCI_Elo)
   eloCeiling: 3190,
   retries: 2, retryAfterMs: 1500,  // an engine that doesn't answer is asked again this many times

@@ -51,7 +51,7 @@ export function moment(last, over, me) {
 export function talker(el, oppId) {
   let said = -99, seen = "", timer = 0;
   return (m) => {
-    if (settings.botTalk === false || !el.isConnected) return null;
+    if (String(oppId).startsWith("lg-") || settings.botTalk === false || !el.isConnected) return null;
     const h = m.chess.history({ verbose: true }), n = h.length, key = `${n}|${m.result || ""}`; if (key === seen) return null; seen = key;
     if (n < said) said = -99;                              // a move taken back
     const what = moment(h[n - 1] || null, m.result, m.me); if (!what || (what !== "start" && !m.result && n - said < GAP)) return null;
