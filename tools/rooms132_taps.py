@@ -1,0 +1,62 @@
+"""1.32.0 — run: python3 -m http.server 8771 (in the site folder), then python3 tools/rooms132_taps.py http://127.0.0.1:8771 (needs Playwright). Tapped as he taps, at an iPhone's sizes: the wall of
+shields and the workbench (every thing there, its picture loaded, inside the edges, opening its screen; a finger on one says what it is for; a swipe goes next door), the head of every page, the war map's
+two buttons with their words, every opponent's rating in every land with nobody's head over it, and a game going: carried on from the map, and never thrown away without asking."""
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+BASE = sys.argv[1]; fails = []
+SIZES = [("iPhone SE 1", 320, 568), ("iPhone SE 3", 375, 667), ("iPhone 14", 390, 844), ("iPhone 15 Pro Max", 430, 932), ("on its side", 844, 390), ("iPad", 820, 1180)]
+GAMES = [{"pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6", "me": "w", "mine": "win", "at": 1700000000000, "mode": "computer", "opp": "Tin Soldier · 1320", "oppId": "sf-1320", "result": "1-0", "why": "checkmate", "moves": 6}]
+HEADS = ["campaign", "ladder", "hardcore", "duel", "friend", "me", "profile", "vault", "train/openings", "train/endgames", "train/blind"]
+def say(ok, what, more=""):
+    print(("PASS  " if ok else "FAIL  ") + what + (f" — {more}" if more else ""), flush=True)
+    if not ok: fails.append(what)
+ROOM = """() => { const r = (e) => e.getBoundingClientRect(), t = [...document.querySelectorAll('.room .thing')], W = innerWidth; return { n: t.length, blank: t.filter((a) => [...a.querySelectorAll('img')].some((i) => !i.complete || !i.naturalWidth)).length,
+  out: t.filter((a) => r(a).left < -1 || r(a).right > W + 1).length, cut: t.filter((a) => { const b = a.querySelector('.thing-name'); return b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1; }).map((a) => a.querySelector('.thing-name').textContent), wide: document.documentElement.scrollWidth - screen.width, low: Math.round(Math.max(...t.map((a) => r(a).bottom)) - document.querySelector('.room').getBoundingClientRect().bottom), hrefs: t.map((a) => a.getAttribute('href')) }; }"""
+RATED = """async () => { const out = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), lands = new Set(), name = () => document.querySelector('.wm-name b').textContent; for (let k = 0; k < 6; k++) { const view = document.querySelector('.wm-view').getBoundingClientRect(); lands.add(name());
+    for (const id of [...document.querySelectorAll('.wm-flag')].map((f) => f.dataset.id)) { const f = document.querySelector(`.wm-flag[data-id="${id}"]`), i = f.querySelector('i').getBoundingClientRect(), x = i.left + i.width / 2, y = i.top + i.height / 2, e = document.elementFromPoint(x, y); if (!(x > view.left && x < view.right && y > view.top && y < view.bottom) || !e) { out.push([name(), f.getAttribute('aria-label'), 'out of sight']); continue; }
+      e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y })); await wait(20); const on = document.querySelector('.wm-flag.on'); if (!on || on.dataset.id !== id) out.push([name(), id, on && on.dataset.id]); }
+    document.querySelector('[data-step="1"]').click(); await wait(1500); } return { lands: lands.size, out }; }"""
+async def finger(ctx, pg, a, b, steps=6):
+    cdp = await ctx.new_cdp_session(pg); at = lambda k: [{"x": a[0] + (b[0] - a[0]) * k, "y": a[1] + (b[1] - a[1]) * k}]
+    await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": at(0)})
+    for i in range(1, steps + 1): await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": at(i / steps)}); await pg.wait_for_timeout(16)
+    await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await cdp.detach()
+async def main():
+    async with async_playwright() as p:
+        br = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        for name, w, h in SIZES:
+            ctx = await br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True); await ctx.route("https://lichess.org/**", lambda r: r.abort())
+            await ctx.add_init_script("if (!localStorage.getItem('ilc-games')) localStorage.setItem('ilc-games', " + json.dumps(json.dumps(GAMES)) + ");"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            for room, n in (("play", 6), ("train", 6)):
+                await pg.goto(BASE + "/#" + room); await pg.wait_for_timeout(1600); d = await pg.evaluate(ROOM); say(d["n"] == n and not d["blank"] and not d["out"] and not d["cut"] and d["wide"] <= 0 and d["low"] <= 0, f"{name}: {room}: every way there, its picture loaded, its name whole, inside the edges", json.dumps({k: d[k] for k in ("n", "blank", "out", "cut", "wide", "low")}))
+                if name in ("iPhone 14", "on its side"):
+                    went = []
+                    for x in d["hrefs"]:
+                        await pg.goto(BASE + "/#" + room); await pg.wait_for_selector(".room"); await pg.wait_for_timeout(500); t = pg.locator(f'.thing[href="{x}"]'); await t.scroll_into_view_if_needed(); await t.tap(); await pg.wait_for_timeout(700); went.append((await pg.evaluate("location.hash")).startswith(x))
+                    say(all(went), f"{name}: {room}: each tapped opens its own screen", str(went))
+            if name == "iPhone 14":
+                await pg.goto(BASE + "/#play"); await pg.wait_for_timeout(1200); await finger(ctx, pg, (330, 500), (100, 510)); await pg.wait_for_timeout(900); a = await pg.evaluate("location.hash"); await finger(ctx, pg, (100, 500), (330, 510)); await pg.wait_for_timeout(900); b = await pg.evaluate("location.hash"); say(a == "#train" and b == "#play", "a swipe across goes from Play to Train, and back", f"{a} {b}")
+                f = "[...document.querySelectorAll('.fire i')].map((e) => e.style.transform).join()"; x = await pg.evaluate(f); await pg.wait_for_timeout(400); y = await pg.evaluate(f); await pg.evaluate("localStorage.setItem('ilc-settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ilc-settings') || '{}'), { motion: 'calm' })))"); await pg.reload(); await pg.wait_for_timeout(1200); c = await pg.evaluate(f); await pg.wait_for_timeout(400); e = await pg.evaluate(f); anim = await pg.evaluate("document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest('.room') && a.playState === 'running').length")
+                say(x != y and c == e and anim == 0, "the torches burn; with Moving pieces off nothing moves", str(anim)); await pg.evaluate("localStorage.setItem('ilc-settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ilc-settings')), { motion: 'full' })))"); await pg.reload()
+            bad = []
+            for r in HEADS:
+                await pg.goto(BASE + "/#" + r); await pg.wait_for_timeout(1100); m = await pg.evaluate("(() => { const h = document.querySelector('.pg > h1.mast'), i = h && h.querySelector('.mast-thing img'); if (!h) return null; const b = h.getBoundingClientRect(), k = document.createRange(); k.selectNodeContents([...h.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())); const t = k.getBoundingClientRect(), p = i.getBoundingClientRect(); return [i.complete && i.naturalWidth > 0, t.right <= b.right + 1, t.left >= p.right - 6, document.documentElement.scrollWidth, h.textContent.trim()]; })()")
+                if not m or not all(m[:3]) or m[3] > w + 1: bad.append((r, m))             # against the phone's own width: a page too wide makes innerWidth grow with it
+            say(not bad, f"{name}: the head of {len(HEADS)} pages: its thing loaded, the title clear of it, nothing wider than the phone", str(bad)[:300])
+            small = []
+            for r in ("computer", "duel", "friend", "me", "profile", "train/blind"):
+                await pg.goto(BASE + "/#" + r); await pg.wait_for_timeout(900); small += await pg.evaluate("(r) => [...document.querySelectorAll('main :is(select, textarea, input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=file]))')].filter((e) => e.offsetParent).map((e) => [r, e.id || e.className, parseFloat(getComputedStyle(e).fontSize), Math.round(e.getBoundingClientRect().height)]).filter((x) => x[2] < 16 || x[3] < 36)", r)
+            say(not small, f"{name}: every field and drop-down is a finger high, in letters an iPhone doesn't zoom in on (16 px)", str(small)[:300])
+            await pg.goto(BASE + "/#computer"); await pg.wait_for_selector(".wm-flag"); await pg.wait_for_timeout(1500); words = await pg.evaluate("[...document.querySelectorAll('.wm-tool')].map((b) => { const r = b.querySelector('b').getBoundingClientRect(); return [b.querySelector('b').textContent, r.left >= 0 && r.width > 20 && r.height > 8]; })"); await pg.locator("[data-whole]").tap(); await pg.wait_for_timeout(1000); whole = await pg.evaluate("[document.querySelector('.wm').dataset.mode, document.querySelector('.wm-name b').textContent, [...document.querySelectorAll('.wm-pin')].filter((p) => getComputedStyle(p.parentElement).visibility !== 'hidden').length]")
+            await pg.locator('.wm-pin[data-land="town"] b').tap(); await pg.wait_for_timeout(1000); back = await pg.evaluate("[document.querySelector('.wm').dataset.mode, document.querySelector('.wm-name b').textContent]"); await pg.locator("[data-all]").tap(); await pg.wait_for_timeout(700); every = await pg.evaluate("[document.querySelector('.wm').dataset.mode, document.querySelectorAll('.wm-tile').length]"); await pg.locator("[data-whole]").tap(); await pg.wait_for_timeout(700); w2 = await pg.evaluate("document.querySelector('.wm').dataset.mode"); await pg.locator("[data-whole]").tap(); await pg.wait_for_timeout(1000)
+            say(words == [["Full map", True], ["Everyone", True]] and whole == ["whole", "The whole map", 6] and back == ["land", "The Townsfolk"] and every == ["all", 61] and w2 == "whole", f"{name}: Full map and Everyone, in words; the whole map, a land from it, everyone at once", f"{words} {whole} {back} {every} {w2}")
+            r = await pg.evaluate(RATED); say(r["lands"] == 6 and not r["out"], f"{name}: every rating in all six lands, tapped, is its own man", json.dumps(r["out"])[:300])
+            await pg.evaluate("localStorage.setItem('ilc-current', JSON.stringify({ mode: 'computer', me: 'w', oppId: 'maia-1100', moves: ['e2e4', 'e7e5', 'g1f3', 'b8c6'], startedAt: 1 }))"); asked = []; said = {"yes": False}
+            async def answer(d): asked.append(d.message); await (d.accept() if said["yes"] else d.dismiss())
+            pg.on("dialog", lambda d: asyncio.ensure_future(answer(d))); await pg.goto(BASE + "/#play"); await pg.wait_for_timeout(700); shield = await pg.evaluate("document.querySelector('.thing.first .thing-now').textContent"); await pg.goto(BASE + "/#computer"); await pg.wait_for_selector(".wm-carry"); await pg.wait_for_timeout(1200); c = await pg.locator(".wm-carry").bounding_box(); line = await pg.inner_text(".wm-carry"); await pg.locator(".wm-play").tap(); await pg.wait_for_timeout(700); stay = await pg.evaluate("[location.hash, JSON.parse(localStorage.getItem('ilc-current')).moves.length]")
+            await pg.locator(".wm-carry").tap(); await pg.wait_for_timeout(1500); carried = await pg.evaluate("[location.hash, document.querySelector('.gm-who b') && document.querySelector('.gm-who b').textContent, document.querySelectorAll('.gm-san').length]"); await pg.goto(BASE + "/#computer"); await pg.wait_for_selector(".wm-play"); await pg.wait_for_timeout(900); said["yes"] = True; await pg.locator(".wm-play").tap(); await pg.wait_for_timeout(1500); new = await pg.evaluate("[location.hash, JSON.parse(localStorage.getItem('ilc-current')).moves.length < 4]")
+            say("move 2" in shield and "move 2" in line and c["x"] >= 0 and c["x"] + c["width"] <= w + 1 and len(asked) == 2 and "move 2" in asked[0] and stay == ["#computer", 4] and carried[0] == "#game/resume" and carried[2] >= 4 and new == ["#game/resume", True], f"{name}: a game going: carried on from the map; Play asks before it is left", f"{asked[:1]} {stay} {carried} {new}")
+            say(not errs, f"{name}: no page errors", "; ".join(errs[:2])); await ctx.close()
+        await br.close()
+    print("ALL RIGHT" if not fails else f"{len(fails)} FAILED"); sys.exit(1 if fails else 0)
+asyncio.run(main())

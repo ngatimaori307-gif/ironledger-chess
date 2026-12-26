@@ -1,5 +1,5 @@
 /* What the app keeps on the phone: settings, the ladder, finished games and the game in progress (localStorage). */
-import { STORE, DEFAULTS, GAMES_KEPT } from "./config.js";
+import { STORE, DEFAULTS, GAMES_KEPT, ALL_OPPONENTS } from "./config.js";
 
 function read(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
 function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
@@ -16,6 +16,10 @@ export function addGame(g) { const all = [g, ...games()].slice(0, GAMES_KEPT); w
 
 export function current() { return read(STORE.current, null); }
 export function setCurrent(g) { if (g) write(STORE.current, g); else localStorage.removeItem(STORE.current); }
+/* 1.32.0: the game he has going against the computer (null: none); and the question before another takes its place. Until now a new game
+   from Play the Computer, The Ladder, Hardcore or a replay's What if threw it away without a word (only the Campaign asked). */
+export function going() { const c = current(); return c && c.mode === "computer" && c.moves && c.moves.length ? { name: (ALL_OPPONENTS.find((o) => o.id === c.oppId) || {}).name || "the computer", move: Math.ceil(c.moves.length / 2) } : null; }
+export function mayStart(ask = (words) => confirm(words)) { const g = going(); return !g || !!ask(`Leave your game with ${g.name} at move ${g.move}? It can't be carried on after that.`); }
 
 export function friendGames() { return read(STORE.friend, {}); }
 export function saveFriendGame(code, g) { const all = friendGames(); all[code] = g; write(STORE.friend, all); }

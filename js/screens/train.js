@@ -22,6 +22,7 @@ import { renderOpenings, openingsCount } from "./openings.js";
 import { renderPuzzles } from "./puzzles.js";
 import { renderAnalyse } from "./analyse.js";
 import { renderEndgames } from "./endgames.js";
+import { mountRoom } from "../rooms.js";                       // 1.32.0
 import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
 const KEY = "ilc-puzzles";
@@ -53,21 +54,16 @@ export function render(v, arg) {
   if (arg === "analyse") return renderAnalyse(v);                          // 1.29.0: Iron Ledger's Explore, as an analysis board
   if (arg && arg.startsWith("endgames")) return renderEndgames(v, arg.split(":")[1]);   // 1.29.0: Iron Ledger's classic ten
   const all = mistakes(), prog = progress(), due = all.filter((p) => prog[p.id] && isDue(prog[p.id].srs)).length, fresh = all.filter((p) => !prog[p.id]).length;
-  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Train</h1><p class="sub">Practise on your own games, and without seeing the board</p>
-    <nav class="cards">
-      <a class="ilc-card" href="#train/mistakes"><span class="ilc-card__icon" aria-hidden="true">${emblem("alert")}</span><span><span class="ilc-card__name">My mistakes</span>
-        <span class="ilc-card__line">${all.length ? `${due} due again · ${fresh} new · ${all.length} in all` : "Review a game (Me → a game → Review) and its mistakes come here"}</span>${overtimeSummary() ? `<span class="ilc-card__line ot-sum">⏳ ${esc(overtimeSummary())}</span>` : ""}</span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-      <a class="ilc-card" href="#train/puzzles"><span class="ilc-card__icon" aria-hidden="true">${emblem("puzzle")}</span><span><span class="ilc-card__name">Puzzles</span>
-        <span class="ilc-card__line">Lichess's puzzles, one after another, with your own puzzle rating (needs the internet)</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-      <a class="ilc-card" href="#train/openings"><span class="ilc-card__icon" aria-hidden="true">${emblem("tree")}</span><span><span class="ilc-card__name">My openings</span>
-        <span class="ilc-card__line">${(() => { const o = openingsCount(); return o.all ? `${o.due} due again · ${o.fresh} new · ${o.all} positions of yours` : "Your own moves in the openings you play, learned from your games"; })()}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-      <a class="ilc-card" href="#train/endgames"><span class="ilc-card__icon" aria-hidden="true">${emblem("king")}</span><span><span class="ilc-card__name">Endgames</span>
-        <span class="ilc-card__line">The classic ten — mates, king and pawn, Lucena, Philidor — against Stockfish's best defence</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-      <a class="ilc-card" href="#train/analyse"><span class="ilc-card__icon" aria-hidden="true">${emblem("search")}</span><span><span class="ilc-card__name">Analysis board</span>
-        <span class="ilc-card__line">Play moves for both sides and see what Stockfish thinks</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-      <a class="ilc-card" href="#train/blind"><span class="ilc-card__icon" aria-hidden="true">${emblem("eye")}</span><span><span class="ilc-card__name">Blindfold</span>
-        <span class="ilc-card__line">A game with the pieces hidden — type or say your moves</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>
-    </nav></section>`;
+  /* 1.32.0: a workbench (js/rooms.js), a thing for each; what stands there now under it */
+  const o = openingsCount(), sat = overtimeSummary();
+  mountRoom(v, { kind: "train", title: "Train", sub: "Practise on your own games, and without seeing the board", beside: "#play", items: [
+    { href: "#train/mistakes", pic: "anvil", name: "My mistakes", line: sat ? `One puzzle for every mistake in a reviewed game. ${sat}` : all.length ? "One puzzle for every mistake in a reviewed game" : "Review a game (Me → a game → Review) and its mistakes come here", now: all.length ? `${due} due again · ${fresh} new` : "None yet", live: due > 0 },
+    { href: "#train/puzzles", pic: "cards", name: "Puzzles", line: "Lichess's puzzles, one after another, with your own puzzle rating (needs the internet)" },
+    { href: "#train/openings", pic: "ledger", name: "My openings", line: "Your own moves in the openings you play, learned from your games", now: o.all ? `${o.due} due again · ${o.fresh} new` : "", live: o.due > 0 },
+    { href: "#train/endgames", pic: "endgame", name: "Endgames", line: "The classic ten: mates, king and pawn, Lucena, Philidor, against Stockfish's best defence" },
+    { href: "#train/analyse", pic: "telescope", name: "Analysis board", line: "Play moves for both sides and see what Stockfish thinks" },
+    { href: "#train/blind", pic: "helm", name: "Blindfold", line: "A game with the pieces hidden: type or say your moves" },
+  ] });
 }
 
 function renderMistakes(v) {

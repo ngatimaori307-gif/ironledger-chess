@@ -28,8 +28,17 @@ function emblem(name) { return EMB_PICS.has(name) ? `<span class="emb" aria-hidd
 /* … and as an element */
 function embMake(name) { const t = document.createElement("template"); t.innerHTML = emblem(name); return t.content.firstChild; }
 function embWord(text) { const t = text.replace(/\s+/g, " ").trim(), r = t && EMB_WORDS.find(([re]) => re.test(t)); return r ? r[1] : ""; }
+/* 1.32.0: a page's head (Iron Ledger v9.55, css/rooms.css): the ground of the room it was opened from, and the picture it was opened with (img/rooms) */
+const HEAD_OF = { campaign: ["play", "shield-map"], ladder: ["play", "shield-ladder"], hardcore: ["play", "shield-shield"], duel: ["play", "robot"], friend: ["play", "shield-handshake"], me: ["me", "cup"], profile: ["me", "cup"], vault: ["me", "chest"],
+  "train/mistakes": ["train", "anvil"], "train/openings": ["train", "ledger"], "train/puzzles": ["train", "cards"], "train/endgames": ["train", "endgame"], "train/analyse": ["train", "telescope"], "train/blind": ["train", "helm"] };
+function headOf(title, screen, part) {
+  const is = HEAD_OF[`${screen}/${part}`] || HEAD_OF[screen] || HEAD_OF[document.documentElement.dataset.screen]; if (!is || !title.parentElement.classList.contains("pg")) return;
+  const [ground, name] = is, shield = name.startsWith("shield"), box = document.createElement("span"); box.className = "mast-thing"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = `<img${shield ? ' class="is-shield"' : ""} src="img/rooms/${name}.webp" width="${shield ? 240 : 300}" height="${shield ? 281 : 300}" alt="" decoding="async">`; title.classList.add("mast"); title.dataset.mast = ground; title.append(box);
+}
 function embApply() {
   const [screen, part = ""] = location.hash.slice(1).split("/"), title = document.querySelector("main h1.ilc-title:not(.title-xl):not([data-emb])");
+  if (title) headOf(title, screen, part.split(":")[0]);
   if (title) { const name = EMB_SCREEN[`${screen}/${part.split(":")[0]}`] || EMB_SCREEN[screen] || EMB_SCREEN[document.documentElement.dataset.screen] || ""; title.dataset.emb = name || "-"; if (name) title.prepend(embMake(name)); }
   for (const h of document.querySelectorAll("main :is(h2.overline, h3.ps-h, h3.ill-h):not([data-emb])")) { const name = embWord(h.textContent); h.dataset.emb = name || "-"; if (name) h.prepend(embMake(name)); }
   for (const el of document.querySelectorAll("main :is(.seg-opt > span, .ilc-btn):not([data-emb])")) {

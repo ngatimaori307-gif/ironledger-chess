@@ -3,7 +3,7 @@
    own land at dusk, with his word for you, the odds from your own rating and your record; a swipe over him, or the arrows, goes to the next one. The
    second round button shows every opponent at once, land by land (#computer/list opens there). Play opens on the two of you face to face. */
 import { OPPONENTS, MAIA_OPPONENTS, MAIA3_OPPONENTS, STYLED_OPPONENTS, CLOCKS } from "../config.js";
-import { settings, saveSettings, setCurrent, games } from "../store.js";
+import { settings, saveSettings, setCurrent, games, going, mayStart } from "../store.js";
 import { FACTIONS, factionOf, mountMap } from "../warmap.js";
 import { calm, figure, hero, miniature, myRating, recordOf, versus } from "../arena.js";
 import { artOf, myFighter } from "../fightart.js";
@@ -22,7 +22,7 @@ export function render(v, arg) {
   const fair = you ? all.filter((o) => !beaten(o)).sort((a, b) => Math.abs(a.rating - you) - Math.abs(b.rating - you))[0] : null;
   let opp = all.find((o) => o.id === settings.lastOpp) || shown.town[0], land = landOf(opp).id, color = settings.lastColor || "w", mode = arg === "list" ? "all" : "land", came = "";
   v.innerHTML = `<div class="wm" data-mode="${mode}"><h1 class="sr-only">Choose your opponent</h1><div class="wm-view"></div><div class="wm-all"${mode === "all" ? "" : " hidden"}></div>
-    <div class="wm-top"><button type="button" class="wm-tool" data-whole aria-label="The whole map">${emblem("map")}</button><button type="button" class="wm-tool" data-all aria-label="Every opponent">${emblem("people")}</button>
+    <div class="wm-top"><button type="button" class="wm-tool" data-whole aria-label="The whole map">${emblem("map")}<b>Full map</b></button><button type="button" class="wm-tool" data-all aria-label="Every opponent">${emblem("people")}<b>Everyone</b></button>
       <div class="wm-title"><button type="button" data-step="-1" aria-label="The land before">‹</button><p class="wm-name" aria-live="polite"></p><button type="button" data-step="1" aria-label="The next land">›</button></div></div>
     <section class="wm-card" aria-label="Your opponent"></section></div>`;
   const root = v.querySelector(".wm"), q = (s) => root.querySelector(s), roll = q(".wm-all"), bar = document.querySelector(".ilc-tabbar");
@@ -42,7 +42,7 @@ export function render(v, arg) {
     for (const b of roll.querySelectorAll("[data-opp]")) b.setAttribute("aria-pressed", String(b.dataset.opp === opp.id));
   }
   function card() {
-    q(".wm-card").innerHTML = `${hero({ id: opp.id, name: opp.name, rating: opp.rating, sub: SAYS[opp.id.split("-")[0]](opp), you, rec: rec[opp.id] || {}, cls: came })}
+    const g = going(); q(".wm-card").innerHTML = `${g ? `<a class="wm-carry" href="#game/resume">${emblem("playpause")}<span>Carry on with <b>${esc(g.name)}</b>, move ${g.move}</span></a>` : ""}${hero({ id: opp.id, name: opp.name, rating: opp.rating, sub: SAYS[opp.id.split("-")[0]](opp), you, rec: rec[opp.id] || {}, cls: came })}
       <button type="button" class="wm-turn" data-turn="-1" aria-label="The opponent before">‹</button><button type="button" class="wm-turn" data-turn="1" aria-label="The next opponent">›</button>
       <div class="wm-go"><div class="wm-side" role="group" aria-label="You play">${SIDES.map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === color}">${t}</button>`).join("")}</div>
       <div class="wm-sel"><select class="wm-clock" aria-label="Clock">${CLOCKS.map(([k, n]) => `<option value="${k}"${k === (settings.clock || "") ? " selected" : ""}>${n}</option>`).join("")}</select></div>
@@ -52,7 +52,7 @@ export function render(v, arg) {
   }
   function draw() { const f = lands.find((x) => x.id === land), list = shown[land]; title(f.name, `${list.filter(beaten).length} of ${list.length} beaten`); card(); if (mode === "all") roster(); else m.show(land, opp.id); }
   function begin() {
-    const me = pickColor(color); settings.lastOpp = opp.id; settings.lastColor = color; saveSettings();
+    if (!mayStart()) return; const me = pickColor(color); settings.lastOpp = opp.id; settings.lastColor = color; saveSettings();
     setCurrent({ mode: "computer", me, oppId: opp.id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
     versus({ id: opp.id, name: opp.name, rating: opp.rating, you, white: me === "w" }); go("#game/resume");                       // the board is made ready behind the two of them
   }

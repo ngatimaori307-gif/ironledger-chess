@@ -24,12 +24,12 @@
 
 /* the opponents on it: paper pieces on a foot, the rating on a plate */
 .wm-flags, .wm-names { pointer-events: none; position: absolute; inset: 0; transform-style: preserve-3d; }
-.wm-flag { --p: var(--piece, 66px); pointer-events: auto; position: absolute; width: var(--p); height: calc(var(--p) + 13px); margin: calc(-1 * var(--p) - 13px) 0 0 calc(var(--p) / -2); min-height: 0; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transform: var(--wm-up); -webkit-tap-highlight-color: transparent; }
+.wm-flag { --p: var(--piece, 66px); pointer-events: auto; position: absolute; width: var(--p); height: calc(var(--p) + 13px); margin: calc(-1 * var(--p) - 13px) 0 0 calc(var(--p) / -2); min-height: 0; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transform: var(--wm-up); transform-style: preserve-3d; -webkit-tap-highlight-color: transparent; }
 .wm-flag::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: 3px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #C79A48, #6E4A1C 62%, #2B180B); }   /* the foot it stands on */
 .wm-piece { position: absolute; left: 0; bottom: 9px; width: var(--p); height: var(--p); opacity: 0; transform: translateY(-34px) scale(.7); transform-origin: 50% 100%; }
 .wm-piece.up { opacity: 1; transform: none; transition: transform .42s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 55ms + .3s), opacity .2s linear calc(var(--i) * 55ms + .3s); }
 .wm-piece canvas { display: block; width: 100%; height: 100%; } .wm-piece.drawn { display: grid; place-items: center; } .wm-piece.drawn svg { filter: none; }
-.wm-flag > i { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font: 700 11px/15px var(--font-sans); font-variant-numeric: lining-nums; white-space: nowrap; padding: 0 6px; border-radius: 4px; background: #2A180B; color: #FFE9BD; box-shadow: 0 0 0 1px #8A6A34; }
+.wm-flag > i { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) translateZ(26px); font: 700 11px/15px var(--font-sans); font-variant-numeric: lining-nums; white-space: nowrap; padding: 0 6px; border-radius: 4px; background: #2A180B; color: #FFE9BD; box-shadow: 0 0 0 1px #8A6A34; }
 .wm-flag.boss { --p: calc(var(--piece, 66px) * 1.18); } .wm-flag.boss > i { background: #6B1712; }
 .wm-flag.beaten .wm-piece { opacity: .82; } .wm-flag.beaten > i { background: #E8C46A; color: #2A180B; box-shadow: 0 0 0 1px #6E4A1C; }
 .wm-flag.beaten::after { content: "✓"; position: absolute; right: 6%; bottom: 14px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: #2F6B3C; color: #fff; font: 700 12px/18px sans-serif; text-align: center; box-shadow: 0 0 0 2px #FBF1D8; }
@@ -67,7 +67,8 @@
 
 /* over it: the two buttons, the land's name between its arrows */
 .wm-top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; pointer-events: none; }
-.wm-tool { pointer-events: auto; position: absolute; left: 8px; top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; } .wm-tool + .wm-tool { top: calc(62px + env(safe-area-inset-top)); }
+.wm-tool { pointer-events: auto; position: absolute; left: 13px; top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; } .wm-tool + .wm-tool { top: calc(76px + env(safe-area-inset-top)); }
+.wm-tool > b { position: absolute; left: 50%; top: 39px; transform: translateX(-50%); padding: 1px 6px 2px; border-radius: 6px; background: #1B0D06; box-shadow: 0 0 0 1px #C9A24D; color: #FBE6A4; font: 700 11px/1.2 var(--font-sans); white-space: nowrap; } .wm-tool[aria-pressed="true"] > b { background: #A8342B; color: #fff; } .wm[data-mode="whole"] .wm-tool[data-all] > b { display: none; }   /* what each round button is for (his word 26 Dec 18:22: he looked for the full map and did not find it) */
 .wm-tool .emb { display: block; width: 46px; height: 46px; margin: 0; } .wm-tool[aria-pressed="true"] { box-shadow: 0 0 0 3px #F0CF7A; }
 .wm-title { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; pointer-events: auto; background: linear-gradient(180deg, #5E1712, #35090A); border-radius: 6px; box-shadow: 0 0 0 1.5px #C9A24D, 0 3px 0 rgba(0, 0, 0, .45); }
 .wm-title p { min-width: 150px; margin: 0; padding: 4px 2px 5px; text-align: center; line-height: 1.15; } .wm-title b { display: block; font: 700 15px/1.2 var(--ar-serif); letter-spacing: .02em; color: #FBE6A4; white-space: nowrap; } .wm-title span { font-size: 12px; color: #EBC9A0; font-variant-numeric: lining-nums; }
@@ -76,6 +77,8 @@
 
 /* the opponent: before his own land, larger than the card he stands on (.ar-hero: here, over the board in Play the Computer, on the Ladder, in the Campaign) */
 .wm-card .ar-hero { margin: 0 -10px; padding-right: 34px; touch-action: pan-y; }
+.wm-carry { position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%); display: flex; align-items: center; gap: 7px; min-height: 44px; max-width: calc(100% - 20px); box-sizing: border-box; padding: 3px 14px 3px 6px; border-radius: 22px; background: linear-gradient(180deg, #7A1F18, #4C100D); box-shadow: 0 0 0 1.5px #C9A24D, 0 3px 0 rgba(0, 0, 0, .5); color: #FFE9BD; font: 500 14px/1.2 var(--font-sans); text-decoration: none; white-space: nowrap; } .wm-carry .emb { flex: none; width: 34px; height: 34px; margin: 0; } .wm-carry span:not(.emb) { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 700px), (orientation: landscape) and (max-height: 500px) { .wm-carry { position: static; transform: none; align-self: center; margin: 10px 0 auto; } }   /* 1.32.0: the game he has going, a tap away */
 .wm-card { position: relative; z-index: 5; flex: 0 0 auto; padding: 0 10px 10px; background: linear-gradient(180deg, #2B1A10, #170D07); box-shadow: 0 -1.5px 0 #C9A24D; }
 .ar-hero { position: relative; box-sizing: border-box; min-height: 138px; padding: 9px 14px 8px 158px; color: var(--ar-ink); background: linear-gradient(90deg, rgba(20, 11, 6, 0) 26%, rgba(20, 11, 6, .78) 52%, rgba(20, 11, 6, .9)), var(--scene) 0 46% / 100% auto no-repeat, #1B100A; }
 .ar-hero .figure { position: absolute; left: 4px; bottom: 0; width: 164px; }
@@ -95,7 +98,7 @@
 .wm-go { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 7px 12px; margin-top: 9px; }
 .wm-side { display: flex; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--ar-line); background: #120A05; }
 .wm-side button { flex: 1; min-height: 40px; padding: 0 2px; font-size: 14px; border: 0; border-radius: 0; background: none; color: var(--ar-soft); } .wm-side [aria-pressed="true"] { background: linear-gradient(180deg, #7A1F18, #4C100D); color: #FFE9BD; box-shadow: inset 0 0 0 1px #C9A24D; border-radius: 9px; }
-.wm-sel { display: flex; gap: 7px; min-width: 0; } .wm-sel select { flex: 1 1 0; min-width: 0; min-height: 40px; font-size: 14px; background-color: #120A05; color: var(--ar-ink); border: 1px solid var(--ar-line); border-radius: 9px; }
+.wm-sel { display: flex; gap: 7px; min-width: 0; } .wm-sel select { flex: 1 1 0; min-width: 0; min-height: 40px; font-size: 16px; background-color: #120A05; color: var(--ar-ink); border: 1px solid var(--ar-line); border-radius: 9px; }
 .wm-play { grid-column: 2; grid-row: 1 / span 2; position: relative; display: grid; place-items: center; min-height: 0; padding: 0; border: 0; background: none; color: #FBE6A4; -webkit-tap-highlight-color: transparent; }
 .wm-play .emb { width: 80px; height: 80px; margin: 0; } .wm-play b { position: absolute; bottom: -3px; padding: 1px 11px 2px; border-radius: 5px; background: linear-gradient(180deg, #F3D68A, #B98232); color: #2A1406; font: 700 14px/1.25 var(--ar-serif); box-shadow: 0 0 0 1.5px #2A180B; }
 .wm-play::before { content: ""; position: absolute; width: 80px; height: 80px; border-radius: 50%; box-shadow: 0 0 0 3px #F0CF7A; animation: wm-call 2.6s ease-out infinite; } .wm-play:active .emb { transform: scale(.94); }

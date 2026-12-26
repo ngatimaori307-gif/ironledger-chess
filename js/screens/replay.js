@@ -13,7 +13,7 @@ import { go, onLeave } from "../app.js";
 import { REVIEW } from "../config.js";
 import * as rv from "../review.js";
 import { START_KEY } from "./duel.js";
-import { setCurrent } from "../store.js";
+import { setCurrent, mayStart } from "../store.js";
 import { illusion } from "../illusion.js";
 import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
@@ -111,6 +111,7 @@ export function render(v, arg) {
     const whatIf = g.mode === "computer" && g.oppId, ill = m.label === "mistake" || m.label === "blunder";
     el.innerHTML = `${whatIf ? `<button class="ilc-btn" id="rv-whatif">What if — play from here</button>` : ""}${ill ? `<button class="ilc-btn" id="rv-illusion">Illusion — what you hoped for</button>` : ""}`;
     el.querySelector("#rv-whatif")?.addEventListener("click", () => {
+      if (!mayStart()) return;
       setCurrent({ mode: "computer", me: g.me, oppId: g.oppId, moves: moves.slice(0, m.ply - 1).map((x) => x.from + x.to + (x.promotion || "")), startedAt: Date.now() });
       go("#game/resume");
     });

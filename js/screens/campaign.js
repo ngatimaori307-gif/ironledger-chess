@@ -2,7 +2,7 @@
    the notebook fills up. js/campaign.js keeps the road. A rival is played in Play the Computer like any other opponent, with the colour the chapter asks for. */
 import * as cp from "../campaign.js";
 import * as arena from "../arena.js";
-import { current, setCurrent, settings } from "../store.js";
+import { mayStart, setCurrent, settings } from "../store.js";
 import { go, toast } from "../app.js";
 import { esc } from "./ui.js";
 const say = (t) => `<p>${esc(t.replace(/"([^"]+)"/g, "“$1”").replace(/'/g, "’"))}</p>`;
@@ -33,7 +33,7 @@ export function render(v) {
       else if (on("cp-next")) { d = cp.next(); draw(); scrollTo({ top: 0, behavior: arena.calm() ? "auto" : "smooth" }); }
       else if (on("cp-leave")) { if (!confirm("Begin again from the first chapter? Your games stay.")) return; d = cp.leave(); draw(); }
       else if (on("cp-play")) {
-        const c = current(); if (c && c.moves && c.moves.length && !confirm("Leave the game you have going?")) return; const n = d.now, o = n.rival;
+        if (!mayStart()) return; const n = d.now, o = n.rival;
         setCurrent({ mode: "computer", me: n.color, oppId: o.id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
         arena.versus({ id: o.id, name: o.name, rating: o.rating, you, white: n.color === "w" }); go("#game/resume");
       }

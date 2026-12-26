@@ -76,6 +76,13 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   each with a rival out of the opponents here (chosen once, by his rating, each at least as strong as the last), an old mentor's task he may do first (puzzles, his
   openings, an endgame, a review) and a page for the green notebook. A chapter's game won turns the page; nothing else waits for it. The rivals are the ones Iron
   Ledger's campaign.py picks (`tools/campaign_check.mjs`); what he trained and when is a short list on his phone (`js/diary.js`), in a copy he saves himself and nowhere else
+- From Iron Ledger too (1.32.0): Play and Train are places of their own (v9.55, `js/rooms.js`, `css/rooms.css`, `img/rooms/`: made for Iron Ledger): a wall of shields
+  between two torches, a workbench; a finger on a thing says what it is for, and under it stands what is there now. Every page wears the thing it was opened with
+- The war map (1.32.0): its two round buttons say what they are (Full map, Everyone); the opponents stand in each other's gaps, so every rating can be read; the game
+  he has going is carried on from there. A new game from the map, The Ladder, Hardcore or a replay's What if asks before it takes the place of one going (until now
+  it was thrown away without a word). A tap on a rating chose the man standing in front of it for 30 of the 61 opponents: now each rating is its own man's
+- Every drop-down (Me, Engine Duel, Blindfold, the clock under the map) is a finger high, in the look's colours and in letters an iPhone doesn't zoom in on (1.32.0);
+  no page is wider than a small phone. Checks: `tools/rooms_check.mjs`, `tools/rooms132_taps.py`
 - 1.31.0, fixed: after a look at the Ladder, Play in Hardcore or in the list of opponents started a Ladder game (the Ladder's tap handler stayed on the page);
   the quote card no longer covers the moves or the choice of a rematch's colour; that choice stays inside its card on a phone; the 3D room's lamp is drawn two or three times a second, not at
   every step (his phone's battery). Checks: `tools/arena_check.mjs`, `tools/arena131_taps.py`
