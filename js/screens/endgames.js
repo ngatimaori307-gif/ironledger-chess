@@ -10,7 +10,11 @@ import { EXERCISES, judge } from "../endgames.js";
 import { sound } from "../sound.js";
 import { esc } from "./ui.js";
 import { onLeave } from "../app.js";
+import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
+/* 1.31.0: each exercise wears the piece it is about (Iron Ledger v9.51): the strongest one on the board after the kings */
+const PIECE_EMBLEM = [["q", "queen"], ["r", "rook"], ["b", "bishop"], ["n", "knight"], ["p", "pawn"]];
+export const endgameEmblem = (x) => (PIECE_EMBLEM.find(([k]) => x.fen.split(" ")[0].toLowerCase().includes(k)) || ["k", "king"])[1];
 const progress = () => { try { return JSON.parse(localStorage.getItem(ENDGAMES.key)) || {}; } catch { return {}; } };
 const saveProgress = (p) => { try { localStorage.setItem(ENDGAMES.key, JSON.stringify(p)); } catch { /* full */ } };
 
@@ -20,7 +24,7 @@ export function renderEndgames(v, id) {
     const prog = progress();
     v.innerHTML = `<section class="pg"><h1 class="ilc-title">Endgames</h1><p class="sub">The classic ten, against Stockfish's best defence.</p>
       <nav class="cards">${EXERCISES.map((x) => { const p = prog[x.id] || {};
-        return `<a class="ilc-card" href="#train/endgames:${x.id}"><span class="ilc-card__icon" aria-hidden="true">${p.solved ? "✓" : "♔"}</span><span><span class="ilc-card__name">${esc(x.title)}</span>
+        return `<a class="ilc-card" href="#train/endgames:${x.id}"><span class="ilc-card__icon${p.solved ? " done" : ""}" aria-hidden="true">${emblem(endgameEmblem(x))}</span><span><span class="ilc-card__name">${esc(x.title)}</span>
           <span class="ilc-card__line">You play ${x.colour} · ${x.goal === "win" ? "win it" : "hold the draw"}${p.solved ? ` · solved (best ${p.best} moves)` : p.tries ? ` · ${p.tries} tr${p.tries === 1 ? "y" : "ies"}` : ""}</span></span><span class="ilc-card__go" aria-hidden="true">›</span></a>`; }).join("")}</nav>
       <a class="ilc-btn" href="#train">Back</a></section>`;
     return;
@@ -41,7 +45,7 @@ export function renderEndgames(v, id) {
     over = true; busy = true; board.lock(true);
     const prog = progress(), p = prog[e.id] || { tries: 0, solved: false, best: null }; p.tries++;
     if (j.solved) { p.solved = true; p.best = p.best ? Math.min(p.best, j.mine) : j.mine; }
-    prog[e.id] = p; saveProgress(prog); sound(j.solved ? "win" : "loss");
+    prog[e.id] = p; saveProgress(prog); if (j.solved) note("endgame"); sound(j.solved ? "win" : "loss");
     line.innerHTML = j.solved ? `<b>Solved</b> — ${esc(j.why)}, in ${j.mine} moves.` : `<b>Not this time</b> — ${esc(j.why)}. ${esc(e.hint)}`;
   }
   async function reply() {

@@ -9,12 +9,13 @@ import * as guard from "./guard.js";
 import { addGame, setCurrent, beat } from "./store.js";
 import { kindOf } from "./rating.js";
 import { record } from "./log.js";
+import { freshClock, clkComment } from "./gameclock.js";
 
-export function newMatch({ mode, me, oppId = null, code = null, ladder = false, hc = null, moves = [], startedAt = Date.now(), result = null, oppName = "", takebacks = 0 }) {
+export function newMatch({ mode, me, oppId = null, code = null, ladder = false, hc = null, moves = [], startedAt = Date.now(), result = null, oppName = "", takebacks = 0, tc = "", clock = null }) {
   const chess = new Chess();
   const ok = [];
-  for (const u of moves) { try { chess.move(uciObj(u)); ok.push(u); } catch { record("game", `a saved move didn't fit the rules: ${u}`); break; } }
-  return { mode, me, oppId, code, ladder, hc, moves: ok, startedAt, result, oppName, takebacks, chess, listeners: [] };
+  for (const u of moves) { try { chess.move(uciObj(u)); ok.push(u); if (clock?.log?.[ok.length - 1] != null) chess.setComment(clkComment(clock.log[ok.length - 1])); } catch { record("game", `a saved move didn't fit the rules: ${u}`); break; } }
+  return { mode, me, oppId, code, ladder, hc, moves: ok, startedAt, result, oppName, takebacks, tc, clock: clock || freshClock(tc), chess, listeners: [] };   // 1.31.0: a clock against the computer (js/gameclock.js)
 }
 export function uciObj(u) { return { from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }; }
 export function opponent(m) { return ALL_OPPONENTS.find((o) => o.id === m.oppId) || null; }
@@ -34,6 +35,7 @@ export function play(m, mv) {
   let done; try { done = m.chess.move(mv); } catch { return null; }
   if (!done) return null;
   m.moves.push(done.from + done.to + (done.promotion || ""));
+  if (m.clock) { m.clock[done.color] += m.clock.inc * 1000; m.clock.log[m.moves.length - 1] = Math.round(m.clock[done.color]); m.chess.setComment(clkComment(m.clock[done.color])); }   // 1.31.0: the increment, and this move's clock in the game's own text
   const r = outcome(m.chess); if (r) finish(m, r.result, r.why);
   persist(m); m.listeners.forEach((fn) => fn("move", done)); return done;
 }
@@ -42,7 +44,7 @@ export function play(m, mv) {
 export function canTakeBack(m) { return m.mode === "computer" && !m.ladder && !m.hc && myTurn(m) && m.moves.length >= 2; }
 export function takeBack(m) {
   if (!canTakeBack(m)) return false;
-  m.chess.undo(); m.chess.undo(); m.moves.splice(-2); m.takebacks = (m.takebacks || 0) + 1;
+  m.chess.undo(); m.chess.undo(); m.moves.splice(-2); m.takebacks = (m.takebacks || 0) + 1; if (m.clock) m.clock.log.length = m.moves.length;
   persist(m); m.listeners.forEach((fn) => fn("back")); return true;
 }
 export function outcome(c) {
@@ -59,7 +61,7 @@ export function finish(m, result, why) {
   const mine = result === "1/2-1/2" ? "draw" : (result === "1-0") === (m.me === "w") ? "win" : "loss";
   m.mine = mine;
   if (m.ladder && mine === "win") beat(m.oppId);
-  const pgnHead = { White: m.me === "w" ? "You" : oppLabel(m), Black: m.me === "b" ? "You" : oppLabel(m), Result: result, Date: new Date(m.startedAt).toISOString().slice(0, 10).replace(/-/g, ".") };
+  const pgnHead = { White: m.me === "w" ? "You" : oppLabel(m), Black: m.me === "b" ? "You" : oppLabel(m), Result: result, Date: new Date(m.startedAt).toISOString().slice(0, 10).replace(/-/g, "."), ...(m.clock ? { TimeControl: m.tc } : {}) };
   for (const [k, v] of Object.entries(pgnHead)) m.chess.setHeader(k, v);
   const o = opponent(m);                                    // v1.4: the kind and rating kept for the Profile (friends: none)
   addGame({ at: Date.now(), mode: m.mode, opp: oppLabel(m), me: m.me, result, why, mine, moves: m.moves.length, pgn: m.chess.pgn(),
@@ -80,6 +82,7 @@ export async function computerReply(m) {
   const o = opponent(m), fen = m.chess.fen();
   try {
     const u = await opponentMove(o, m.moves, fen);
+    if (m.hold) await m.hold(u);                                   // 1.31.0: against a clock the computer may take its time, as a person does (js/screens/game.js)
     if (m.chess.fen() !== fen || m.result) return null;            // he took back or resigned meanwhile
     return play(m, uciObj(u));
   } catch (e) { record("engine", e.message); m.listeners.forEach((fn) => fn("error", e)); return null; }

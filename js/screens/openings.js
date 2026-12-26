@@ -9,6 +9,7 @@ import { REPERTOIRE, TRAIN } from "../config.js";
 import { repertoire, lineText } from "../openings.js";
 import { esc } from "./ui.js";
 import { toolsHtml, wireTools } from "./gameview.js";
+import { note } from "../diary.js";                            // 1.31.0: the Campaign's mentor counts it
 
 const progress = () => { try { return JSON.parse(localStorage.getItem(REPERTOIRE.key)) || {}; } catch { return {}; } };
 const saveProgress = (p) => { try { localStorage.setItem(REPERTOIRE.key, JSON.stringify(p)); } catch { /* full: this try isn't kept */ } };
@@ -52,7 +53,7 @@ export function renderOpenings(v) {
   function done(ok, text) {
     const prog = progress(), e = prog[card.id] || { tries: 0, right: 0 }, secs = (Date.now() - started) / 1000;
     e.tries++; if (ok) e.right++; e.srs = fsrsReview(e.srs, grade(ok, secs)); prog[card.id] = e; saveProgress(prog);
-    if (ok) right++;
+    if (ok) { right++; note("line"); }
     const days = Math.max(1, Math.round((e.srs.due - Date.now() / 1000) / 86400));
     line.innerHTML = `${text} <span class="sub">Back in ${days} day${days === 1 ? "" : "s"}.</span>`;
     busy = true; board.lock(true); showB.hidden = true; next.hidden = false;

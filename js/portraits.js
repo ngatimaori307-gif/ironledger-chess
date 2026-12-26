@@ -25,6 +25,11 @@ export function portrait(name, size, fen = "") {
   const n = OTHERS[k] || PICTURES, list = Array.from({ length: n }, (_, i) => `${DIR}${k}-${i + 1}.jpg`);
   return `<img class="portrait" src="${portraitPick(list, fen)}" width="${size}" height="${size}" alt="${esc(name)}" decoding="async">`;
 }
+/** 1.31.0: that picture's address ("" when he has none), and his outline cut from it (tools/portrait_cut.py of Iron Ledger), for js/arena.js. */
+export function pictureOf(name, fen = "") {
+  const k = slug(name); return NAMES.has(k) ? portraitPick(Array.from({ length: OTHERS[k] || PICTURES }, (_, i) => `${DIR}${k}-${i + 1}.jpg`), fen) : "";
+}
+export const cutOf = (pic) => pic.replace(DIR, `${DIR}cut/`).replace(/\.jpg$/, ".png");
 /* every picture has its opponent and every opponent his picture (tools/portrait_check.mjs) */
 export const hasPortrait = (name) => NAMES.has(slug(name)), portraitNames = NAMES;
 if (typeof document !== "undefined") document.addEventListener("error", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("portrait")) t.remove(); }, true);

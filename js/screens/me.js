@@ -1,14 +1,16 @@
 /* Me: the way to his Profile (rating, record, games), the look, sound, problem reports and what the app is built from. */
-import { APP, THEMES, CAPTURE_FX } from "../config.js";
+import { APP, THEMES, CAPTURE_FX, PACES } from "../config.js";
+import { CHOICES as COMMENTATOR, sample } from "../commentator.js";
 import { settings, saveSettings, games, ladder } from "../store.js";
-import { applyTheme } from "../app.js";
+import { applyTheme, toast } from "../app.js";
 import { BOARDS, PIECE_SETS, pieceSrc, boardThumb, applyBoard, pieceSet } from "../looks.js";
-import { esc } from "./ui.js";
+import { card, esc } from "./ui.js";
 import { OPPONENTS } from "../config.js";
 import { profile } from "../rating.js";
 import { saveCopy, readCopy, bringBack, MAX_BYTES } from "../backup.js";
 const RELOAD_MS = 1800;                                  // long enough to read what came back
 import { SCENE_NAMES, SCENE_VOLUMES, fireside } from "../sound.js";
+import { THEMES as MATERIALS, taste } from "../soundthemes.js";      // 1.31.0: the board's sound by its material
 const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Bearded brawler"], ["ronin", "Headband"], ["shadow", "Masked"], ["mirror", "Dark gi"], ["android", "Android"]];   // 1.22.0: Iron Ledger's names
 
 /* 1.30.0: a copy of his games saved to a file, and brought back (js/backup.js). What a file holds is said before anything is changed. */
@@ -35,6 +37,7 @@ export function render(v) {
     <a class="me-profile" href="#profile"><div class="ilc-plate"><div><div class="ilc-plate__over">${esc(settings.name || "Your profile")} ›</div><div class="ilc-plate__rank">${w} won · ${d} drawn · ${l} lost</div>
       <div class="ilc-card__line">${p.rating == null ? "Rating, record and every game to replay" : `Rating ${p.rating}${p.provisional ? " (provisional)" : ""} · record and every game to replay`}</div></div>
       <div><div class="ilc-plate__over">The Ladder</div><div class="ilc-plate__fig">${rung}<small>/${OPPONENTS.length}</small></div></div></div></a>
+    <nav class="cards">${card("#vault", "trophy", "The Vault", "Rare things from your own games, and what your pieces have been through")}</nav>
     <h2 class="overline">Look</h2>
     <div class="themes" role="radiogroup" aria-label="Look">${THEMES.map((t) => `<label class="theme" data-theme="${t.id}"><input type="radio" name="th" value="${t.id}"${t.id === settings.theme ? " checked" : ""}>
       <span class="sw"><i style="background:var(--sq-light)"></i><i style="background:var(--sq-dark)"></i></span><span>${esc(t.name)}</span></label>`).join("")}</div>
@@ -47,7 +50,8 @@ export function render(v) {
     <p class="ilc-card__line" id="set-by"></p>
     <h2 class="overline">Settings</h2>
     <label class="switch"><span>Sounds</span><input type="checkbox" id="snd"${settings.sound ? " checked" : ""}></label>
-    <div class="field"><label for="pv">Piece sounds</label><select id="pv">${[["characters", "Each piece its own"], ["metal", "Struck metal"]].map(([k, l]) => `<option value="${k}"${k === settings.pieceVoices ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label for="pv">Piece sounds</label><select id="pv">${[["characters", "Each piece its own"], ["metal", "Struck metal"], ...Object.entries(MATERIALS).map(([k, T]) => [k, T.name])].map(([k, l]) => `<option value="${k}"${k === settings.pieceVoices ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <button type="button" class="ilc-btn" id="pv-hear">Hear it</button></div>
     <label class="switch"><span>Heartbeat in check</span><input type="checkbox" id="hb"${settings.checkBeat !== false ? " checked" : ""}></label>
     <label class="switch"><span>Vibrate on checks, captures and results</span><input type="checkbox" id="vib"${settings.vibrate !== false ? " checked" : ""}></label>
     <label class="switch"><span>A light tick on each move</span><input type="checkbox" id="tick"${settings.moveBuzz !== false ? " checked" : ""}></label>
@@ -63,6 +67,9 @@ export function render(v) {
     <div class="field"><label for="fme">Your fighter</label><select id="fme">${FIGHTER_PICKS.map(([k, l]) => `<option value="${k}"${k === (settings.fighterMe || "auto") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <label class="switch"><span>Promote to a queen without asking</span><input type="checkbox" id="aq"${settings.autoQueen ? " checked" : ""}></label>
     <label class="switch"><span>Opponents talk</span><input type="checkbox" id="talk"${settings.botTalk !== false ? " checked" : ""}></label>
+    <div class="field"><label for="comm">A commentator, against the computer</label><select id="comm">${COMMENTATOR.map(([k, l]) => `<option value="${k}"${k === (settings.commentator || "off") ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <button type="button" class="ilc-btn" id="comm-hear">Hear it</button></div>
+    <div class="field"><label for="clk">Against a clock, the computer</label><select id="clk">${PACES.map(([k, l]) => `<option value="${k}"${k === (settings.clockPace || "now") ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <label class="switch"><span>Keep the screen on during a game</span><input type="checkbox" id="awake"${settings.keepAwake !== false ? " checked" : ""}></label>
     <label class="switch"><span>Moving pieces</span><input type="checkbox" id="mot"${settings.motion !== "calm" ? " checked" : ""}></label>
     <div class="field"><label for="cfx">When a piece is taken</label><select id="cfx">${CAPTURE_FX.map(([k, l]) => `<option value="${k}"${k === settings.captureFx ? " selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -81,15 +88,17 @@ export function render(v) {
   v.querySelector(".sets").onchange = (e) => { settings.pieces = e.target.value; saveSettings(); by(); };
   v.querySelector("#snd").onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
   const set = (id, key, conv = (x) => x) => { v.querySelector(id).onchange = (e) => { settings[key] = conv(e.target.type === "checkbox" ? e.target.checked : e.target.value); saveSettings(); if (key.startsWith("ambience")) fireside(); }; };
-  set("#pv", "pieceVoices"); set("#hb", "checkBeat"); set("#vib", "vibrate"); set("#tick", "moveBuzz");   // 1.29.0: the board felt (Iron Ledger v9.04)
+  set("#pv", "pieceVoices"); v.querySelector("#pv").addEventListener("change", () => taste()); v.querySelector("#pv-hear").onclick = async () => { if (!(await taste())) toast("Sounds are off: switch them on first"); };
+  set("#hb", "checkBeat"); set("#vib", "vibrate"); set("#tick", "moveBuzz");   // 1.29.0: the board felt (Iron Ledger v9.04)
   set("#ui", "uiSound"); set("#amb", "ambience"); set("#amv", "ambienceVol", Number);
   v.querySelector("#bview").onchange = (e) => { settings.boardView = e.target.value; saveSettings(); };   // 1.11.0: the next board opened
   set("#aq", "autoQueen"); set("#talk", "botTalk"); set("#awake", "keepAwake");   // 1.30.0
+  set("#comm", "commentator"); set("#clk", "clockPace"); v.querySelector("#comm-hear").onclick = () => (typeof speechSynthesis === "undefined" ? toast("This phone's browser has no voice") : sample());   // 1.31.0
   wireCopy(v);
   set("#bq", "boardQuotes");
   set("#fp", "fightPop"); set("#fme", "fighterMe");   // 1.22.0: the fighters (Iron Ledger v8.54)   // 1.20.0: quotes beside the board
   set("#room", "room3d"); set("#rlife", "room3dLife");   // 1.16.0: the 3D board's room (Iron Ledger v8.26), for the next board opened
   v.querySelector("#edge").onchange = (e) => { settings.boardEdge = e.target.checked ? "raised" : "flat"; saveSettings(); applyBoard(); };
-  v.querySelector("#mot").onchange = (e) => { settings.motion = e.target.checked ? "full" : "calm"; saveSettings(); };
+  v.querySelector("#mot").onchange = (e) => { settings.motion = e.target.checked ? "full" : "calm"; saveSettings(); applyTheme(); };
   v.querySelector("#cfx").onchange = (e) => { settings.captureFx = e.target.value; saveSettings(); };
 }

@@ -16,20 +16,21 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/arena.css">
 </head>
 <body>
 <main id="view"><section class="pg"><p class="sub">Setting up the board…</p></section></main>
 <nav class="ilc-tabbar" aria-label="Main">
-  <a class="ilc-tab" data-tab="home" href="#home"><span class="ilc-tab__icon" aria-hidden="true">⌂</span>Home</a>
-  <a class="ilc-tab" data-tab="play" href="#play"><span class="ilc-tab__icon" aria-hidden="true">⚔</span>Play</a>
-  <a class="ilc-tab" data-tab="train" href="#train"><span class="ilc-tab__icon" aria-hidden="true">◎</span>Train</a>
-  <a class="ilc-tab" data-tab="friend" href="#friend"><span class="ilc-tab__icon" aria-hidden="true">♞</span>Friend</a>
-  <a class="ilc-tab" data-tab="me" href="#me"><span class="ilc-tab__icon" aria-hidden="true">♔</span>Me</a>
+  <a class="ilc-tab" data-tab="home" href="#home"><span class="ilc-tab__icon"><span class="emb" aria-hidden="true"><img class="emb-img" src="img/emblems/home.webp" width="160" height="160" alt="" decoding="async"></span></span>Home</a>
+  <a class="ilc-tab" data-tab="play" href="#play"><span class="ilc-tab__icon"><span class="emb" aria-hidden="true"><img class="emb-img" src="img/emblems/swords.webp" width="160" height="160" alt="" decoding="async"></span></span>Play</a>
+  <a class="ilc-tab" data-tab="train" href="#train"><span class="ilc-tab__icon"><span class="emb" aria-hidden="true"><img class="emb-img" src="img/emblems/target.webp" width="160" height="160" alt="" decoding="async"></span></span>Train</a>
+  <a class="ilc-tab" data-tab="friend" href="#friend"><span class="ilc-tab__icon"><span class="emb" aria-hidden="true"><img class="emb-img" src="img/emblems/handshake.webp" width="160" height="160" alt="" decoding="async"></span></span>Friend</a>
+  <a class="ilc-tab" data-tab="me" href="#me"><span class="ilc-tab__icon"><span class="emb" aria-hidden="true"><img class="emb-img" src="img/emblems/user.webp" width="160" height="160" alt="" decoding="async"></span></span>Me</a>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/pieces-wood.js"></script>
 <script src="vendor/peerjs.min.js"></script>
-<script src="js/emblems.js"></script><!-- 1.19.0: medallions for the cards' and tabs' signs (Iron Ledger v8.65) -->
+<script src="js/emblems.js"></script><!-- 1.31.0: one medallion for every card, tab, title, heading and setting (Iron Ledger v9.49, v9.51) -->
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

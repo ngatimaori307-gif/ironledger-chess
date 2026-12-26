@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.30.0", build: "2026-12-24" };
+export const APP = { name: "Iron Ledger Chess", version: "1.31.0", build: "2026-12-26" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -96,6 +96,14 @@ export const DUEL = { maxPlies: 300, pauseMs: 700 };   // match.py MATCH_MAX_PLI
 export const ALL_OPPONENTS = [...MAIA3_OPPONENTS, ...MAIA_OPPONENTS, ...OPPONENTS, ...GUARD_OPPONENTS, ...STYLED_OPPONENTS];
 export const LADDER = { winsToClimb: 1 };          // a win against a rung opens the next one
 
+/* 1.31.0: clocks against the computer (js/gameclock.js), Iron Ledger v9.21's own numbers: [seconds + seconds a move, name] */
+export const CLOCKS = [["", "No clock"], ["180+2", "3 min + 2 s"], ["300+3", "5 min + 3 s"], ["600+0", "10 min"], ["600+5", "10 min + 5 s"], ["900+10", "15 min + 10 s"], ["1200+0", "20 min"], ["1800+0", "30 min"], ["1800+20", "30 min + 20 s"]];
+export const CLOCK = { fromPly: 2,                       // the clocks start once each side has moved
+  tickMs: 100, gapMs: 2500, keepMs: 5000,                // a gap longer than gapMs is the phone asleep, not thinking; kept on the phone this often
+  lowMs: 20000, tenthsMs: 10000,                         // red from here; the tenths shown from here
+  pace: { moves: 45, inc: .6, opening: [12, .2], took: .4, spread: 1.1, least: 300, share: .08, incCap: .5, spare: 400 } };
+export const PACES = [["now", "Moves at once"], ["human", "Takes its time"]];
+
 /* Play a Friend: the two phones meet once through PeerJS's public broker, then talk directly (WebRTC). */
 export const FRIEND = {
   idPrefix: "ironledger-chess-",
@@ -139,7 +147,7 @@ export const THEMES = [
   { id: "pounamu", name: "Pounamu" }, { id: "toroa", name: "Iwi Toroa" },
   { id: "totara", name: "Whakairo Tōtara" }, { id: "ahika", name: "Te Ahi Kā" },
 ];
-export const DEFAULTS = { fightPop: "on", fighterMe: "auto", boardQuotes: "on", pieceVoices: "characters", checkBeat: true, uiSound: "soft", ambience: "off", ambienceVol: 0.6, board: "look", pieces: "wood", theme: "pounamu", sound: true, vibrate: true, moveBuzz: true, name: "", showCoords: true, motion: "full", captureFx: "topple", boardEdge: "raised", layerTension: false, boardView: "flat", autoQueen: false, botTalk: true, keepAwake: true };   // 1.11.0: 3D is his to choose (an iPhone tab's memory)   // 1.10.0: the raised board, Tension off
+export const DEFAULTS = { clock: "", clockPace: "now", commentator: "off", fightPop: "on", fighterMe: "auto", boardQuotes: "on", pieceVoices: "characters", checkBeat: true, uiSound: "soft", ambience: "off", ambienceVol: 0.6, board: "look", pieces: "wood", theme: "pounamu", sound: true, vibrate: true, moveBuzz: true, name: "", showCoords: true, motion: "full", captureFx: "topple", boardEdge: "raised", layerTension: false, boardView: "flat", autoQueen: false, botTalk: true, keepAwake: true };   // 1.11.0: 3D is his to choose (an iPhone tab's memory)   // 1.10.0: the raised board, Tension off
 export const ANIM_MS = 160;
 /* The board's motion, Iron Ledger's own numbers (app.js: KNIGHT_ARC_STEPS, LAND_AT, LAND_SQUASH, LAND_STRETCH; app/board2d.js) */
 export const MOTION = { moveMs: 160, ease: "cubic-bezier(.65,0,.35,1)", knightSteps: 8, landAt: 0.82, landSquash: 0.12, landStretch: 0.07,

@@ -2,6 +2,8 @@
    rung open; a rung is beaten at half the points or more from at least two games; his record on each rung from his own games. */
 import { HARDCORE, HARDCORE_LADDERS, MAIA3_OPPONENTS, OPPONENTS, GUARD_OPPONENTS } from "../config.js";
 import { games, settings, saveSettings, setCurrent } from "../store.js";
+import { figure, hero, myRating, recordOf, scene, versus } from "../arena.js";      // 1.31.0: the opponents themselves, a tower of them
+import { artOf, myFighter } from "../fightart.js";
 import { colorPicker, pickColor, esc } from "./ui.js";
 import { go } from "../app.js";
 import { reviews } from "../review.js";
@@ -27,28 +29,31 @@ export function render(v, arg) {
     <div class="seg" role="radiogroup" aria-label="Ladder">${HARDCORE_LADDERS.map(([k, l]) =>
       `<label class="seg-opt"><input type="radio" name="hl" value="${k}"${k === which ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
     <p class="sub" id="hc-about"></p><p class="sub" id="hc-todo"></p>
+    <div id="hc-next"></div>
     <h2 class="overline">You play</h2>${colorPicker("col", settings.lastColor || "w")}
-    <ol class="rungs" id="hc-rungs"></ol></section>`;
+    <ol class="tower" id="hc-rungs" reversed></ol></section>`;
+  const me = settings.fightPop === "off" ? "" : `<img class="tw-me" src="${artOf(myFighter(settings))}" alt="">`;
   const show = (k) => {
     settings.lastHardcore = k; saveSettings(); history.replaceState(null, "", `#hardcore/${k}`);
     v.querySelector("#hc-about").textContent = ABOUT[k];
     const done = reviews(), todo = games().filter((g) => g.hc === k && g.mine && !done[g.at]?.reviewed);   // as Iron Ledger: finished, not reviewed
     v.querySelector("#hc-todo").innerHTML = todo.length ? `<a href="#replay/${todo[0].at}">${todo.length} game${todo.length === 1 ? "" : "s"} to review between rungs ›</a>` : "";
     const rs = rungs(k), you = rs.find((r) => !r.beaten);
+    v.querySelector("#hc-next").innerHTML = you ? hero({ id: you.id, name: you.name, rating: you.rating, sub: "your next rung", you: myRating(), rec: recordOf(games(), k)[you.id] || {}, after: `<div class="row"><button type="button" class="ilc-btn ilc-btn--primary" data-id="${you.id}">Play</button></div>` }) : `<p class="ilc-plate"><b>Every rung of this ladder is beaten.</b></p>`;
     v.querySelector("#hc-rungs").innerHTML = rs.map((r) => {
-      const state = r.beaten ? "done" : r === you ? "next" : "open";
-      return `<li class="rung rung--${state}"><span class="rung-mark" aria-hidden="true">${r.beaten ? "✓" : r === you ? "▶" : "·"}</span>
-        <span class="rung-name">${esc(r.name)}<small class="hc-rec">${r.played ? `${r.won} won · ${r.drawn} drawn · ${r.lost} lost` : "not played yet"}</small></span>
-        <span class="rung-rating">${r.rating}</span><button class="ilc-btn${state === "next" ? " ilc-btn--primary" : ""}" data-id="${r.id}">Play</button></li>`;
+      const rec = r.played ? `${r.won} won · ${r.drawn} drawn · ${r.lost} lost` : "not played yet";
+      return `<li class="${r.beaten ? "beaten" : r === you ? "you" : ""}" style="${scene(r.id, r.rating)}"><button type="button" data-id="${r.id}" aria-label="${esc(`${r.name}, ${r.rating}, ${rec}: play`)}">${figure(r.id, r.name)}
+        <span class="tw-words"><b>${esc(r.name)}</b><small>${r === you ? "you are here · " : ""}${rec}</small></span>${r === you ? me : ""}<strong>${r.rating}</strong></button></li>`;
     }).reverse().join("");
-    v.querySelector(".rung--next")?.scrollIntoView({ block: "center" });
   };
   show(which);
   v.querySelectorAll("input[name=hl]").forEach((r) => { r.onchange = () => show(r.value); });
-  v.querySelector("#hc-rungs").onclick = (e) => {
+  v.querySelector(".pg").onclick = (e) => {
     const b = e.target.closest("[data-id]"); if (!b) return;
     const col = v.querySelector("input[name=col]:checked").value; settings.lastColor = col; saveSettings();
-    setCurrent({ mode: "computer", me: pickColor(col), oppId: b.dataset.id, moves: [], startedAt: Date.now(), ladder: false, hc: settings.lastHardcore });
+    const side = pickColor(col), o = RUNGS[settings.lastHardcore].find((x) => x.id === b.dataset.id);
+    setCurrent({ mode: "computer", me: side, oppId: o.id, moves: [], startedAt: Date.now(), ladder: false, hc: settings.lastHardcore });
+    versus({ id: o.id, name: o.name, rating: o.rating, white: side === "w" });
     go("#game/resume");
   };
 }

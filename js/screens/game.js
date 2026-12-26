@@ -6,7 +6,8 @@ import { drawOffer } from "../guard.js";
 import { mountGame } from "./gameview.js";
 import { go, toast } from "../app.js";
 import * as engine from "../engine.js";
-import { ENGINE, MAIA3 } from "../config.js";
+import { CLOCK, ENGINE, MAIA3 } from "../config.js";
+import { pace } from "../gameclock.js";
 import * as maia3 from "../maia3.js";
 
 export function render(v) {
@@ -26,10 +27,14 @@ export function render(v) {
       if (m.result) return; toast(r.why); if (r.accepted) finish(m, "1/2-1/2", "draw agreed");
     } } : {}),
     againPick: () => settings.rematchColor || "s", againExtra: [SWAP],      // 1.9.0: the rematch's colour is his to pick (Swap, as before, unless he changes it)
-    again: (pick = "s") => { settings.rematchColor = pick; saveSettings(); setCurrent({ ...saved, me: rematchColor(pick, m.me), moves: [], startedAt: Date.now() }); render(v); },
+    again: (pick = "s") => { settings.rematchColor = pick; saveSettings(); setCurrent({ ...saved, me: rematchColor(pick, m.me), moves: [], startedAt: Date.now(), clock: null, takebacks: 0 }); render(v); },
   });
   v._game = m;                                        // 1.9.0: the game this screen shows now; an older game's late answer leaves it alone
   const live = () => v._game === m;
+  if (m.clock && settings.clockPace === "human") {                       // 1.31.0: as long as a person would take, on its own clock (Iron Ledger v9.21)
+    let asked = performance.now(); m.listeners.push((kind) => { if (kind === "move" || kind === "back") asked = performance.now(); });
+    m.hold = (u) => { if (m.moves.length < CLOCK.fromPly) return null; const s = m.chess.turn(), to = m.chess.get(u.slice(2, 4)), ms = pace({ base: m.clock.base, inc: m.clock.inc, left: m.clock[s], ply: m.moves.length, took: !!to }) - (performance.now() - asked); return ms > 0 ? new Promise((ok) => setTimeout(ok, ms)) : null; };
+  }
   if (o.m3 || o.guard) { maia3.warm(); maia3.onReady(() => { if (live()) ui.redraw(); }); }     // the download starts while he thinks about his first move
   async function reply() { if (thinking) return; thinking = true; try { await computerReply(m); } finally { thinking = false; if (live()) ui.redraw(); } }
   persist(m);

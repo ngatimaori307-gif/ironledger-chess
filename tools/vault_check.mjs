@@ -1,0 +1,12 @@
+/* 1.31.0: js/vault.js reads a game exactly as Iron Ledger's vault.py does — the milestones and the half move of each, what each of his sixteen pieces took, how far it went,
+   how often it was lost, the mates it gave — on the games in tools/reference/vault_rows.json (made by vault.py: famous mates, 40 of the style check's games, 8 with
+   their reviews, 30 played at random to the end). And the whole Vault from a few games, kept and read once. Run: node tools/vault_check.mjs */
+import { readFileSync } from "node:fs";
+const shelf = new Map(); globalThis.localStorage = { getItem: (k) => shelf.get(k) ?? null, setItem: (k, v) => shelf.set(k, String(v)), removeItem: (k) => shelf.delete(k) };
+const { row, build, MILESTONES, ROLES, KEY } = await import("../js/vault.js"), ref = JSON.parse(readFileSync(new URL("./reference/vault_rows.json", import.meta.url))); let bad = 0; const seen = new Set(), sorted = (o) => JSON.stringify(Object.entries(o).sort());
+for (const r of ref) { const got = row(r, r.rep), w = r.want; Object.keys(w.found).forEach((k) => seen.add(k)); if (!got || got.won !== w.won || got.std !== w.std || sorted(got.found) !== sorted(w.found) || sorted(got.pieces) !== sorted(w.pieces)) { bad++; if (bad < 4) console.log("DIFFERENT", r.pgn.slice(0, 70), JSON.stringify(got && got.found), JSON.stringify(w.found), sorted(got.pieces) === sorted(w.pieces)); } }
+const say = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); if (!ok) bad++; };
+say(!bad, `${ref.length - bad} of ${ref.length} games as vault.py`); const never = MILESTONES.map(([id]) => id).filter((id) => !seen.has(id)); say(never.length <= 2, `${seen.size} of ${MILESTONES.length} milestones among them${never.length ? " (not: " + never.join(", ") + ")" : ""}`);
+const games = ref.slice(0, 12).map((r, i) => ({ at: 1000 + i, pgn: r.pgn, me: r.me, result: r.result, opp: "Rusty Hinge · 800", mode: "computer" })), v = await build(games, () => null), again = await build(games, () => null);
+say(v.games === 12 && v.pieces.length === ROLES.length && JSON.stringify(v) === JSON.stringify(again) && Object.keys(JSON.parse(shelf.get(KEY)).rows).length === 12, "the whole Vault, each game read once and kept"); const less = await build(games.slice(0, 3), () => null); say(less.games === 3 && Object.keys(JSON.parse(shelf.get(KEY)).rows).length === 3, "a game that is gone leaves it");
+process.exit(bad ? 1 : 0);

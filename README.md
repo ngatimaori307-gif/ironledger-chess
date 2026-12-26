@@ -57,6 +57,28 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
 - From Iron Ledger too (1.29.0): Train → Analysis board, Iron Ledger's Explore: moves for both sides, Stockfish's evaluation with its depth
   and its best three (tap one to play it), Back, Turn, Start again. Fair play, as Iron Ledger: it refuses while a game against a person is on
   (`js/screens/analyse.js`)
+- From Iron Ledger too (1.31.0): the opponents (v9.50). Play the Computer is the war map alone, moved like any map (drag, pinch, flick), with the opponents
+  standing on it as paper pieces cut from his son's portraits, a road that turns gold as they fall and his own fighter walking it; the opponent before
+  his own land at dusk with a word for you, the odds from your rating (Elo's sum) and the last six games; every opponent at once; the two of you face to
+  face before the first move. The Ladder and the Hardcore ladders are towers of them, and they stand over the board, over a game's end, on Home and in
+  Profile (`js/arena.js`, `js/warmap.js`, `css/arena.css`; `img/portraits/cut/` the outlines, `img/lands/` the six dusks, both made by Iron Ledger's tools
+  from his son's pictures)
+- From Iron Ledger too (1.31.0): one set of emblems (v9.49, v9.51): one medallion and one drawing for each sign on it, the same red, gold and size, on every card,
+  tab, title, heading and setting (`js/emblems.js`, `img/emblems/`), in place of seven pictures and drawn medallions that didn't match
+- From Iron Ledger too (1.31.0): clocks against the computer (v9.21, `js/gameclock.js`): from 3 minutes to 30, chosen under the map; out of time loses, unless the
+  other side has nothing left to mate with; each move's clock kept in the game's text. The computer moves at once or takes its time (Me)
+- From Iron Ledger too (1.31.0): the board's sound by its material (v9.18, `js/soundthemes.js`): wood, marble, glass, steel, felt, pounamu, water, with Hear it (Me);
+  a commentator in the phone's own voice, off until chosen (v9.48, `js/commentator.js`): what has just happened on the board, never a hint, never against a person
+- From Iron Ledger too (1.31.0): the Vault (v9.24, `js/vault.js`, Me → The Vault): sixteen rare things found by playing his own games through (a smothered mate, a mate by
+  castling, a win a queen down …), each with the game it came from, three to pin on his Profile; and his sixteen pieces, what each has taken and how often it was lost. Read
+  exactly as Iron Ledger's vault.py reads them: `tools/vault_check.mjs`, 129 games
+- From Iron Ledger too (1.31.0): the Campaign (v9.35, `js/campaign.js`, `js/campaign-text.js`, Play → The Campaign): ten chapters through the chess of the seventies,
+  each with a rival out of the opponents here (chosen once, by his rating, each at least as strong as the last), an old mentor's task he may do first (puzzles, his
+  openings, an endgame, a review) and a page for the green notebook. A chapter's game won turns the page; nothing else waits for it. The rivals are the ones Iron
+  Ledger's campaign.py picks (`tools/campaign_check.mjs`); what he trained and when is a short list on his phone (`js/diary.js`), in a copy he saves himself and nowhere else
+- 1.31.0, fixed: after a look at the Ladder, Play in Hardcore or in the list of opponents started a Ladder game (the Ladder's tap handler stayed on the page);
+  the quote card no longer covers the moves or the choice of a rematch's colour; that choice stays inside its card on a phone; the 3D room's lamp is drawn two or three times a second, not at
+  every step (his phone's battery). Checks: `tools/arena_check.mjs`, `tools/arena131_taps.py`
 - From Iron Ledger too (1.30.0): the promotion picker on the pawn's own square (`js/promote.js`, v9.08), with "Promote to a queen without asking"
   in Me (it still asks when a queen would be stalemate, and always in Train); the opponents' own words during a game (`js/bottalk.js`); brass
   leaves when he wins, and the end's discs on the 3D board too; hold a square and slide to draw an arrow (v9.10). A game with a take-back is
@@ -78,7 +100,7 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
 - From Iron Ledger too (1.22.0): the five fighters (`img/fighters/`, his son's own pictures, rigged by Iron Ledger's tools): they
   come in at the top of the screen in every game when a piece is taken, a check is given, blocked or dodged; and on Home, a pair at a
   time above Play the Computer. Me → Fighters in games / Your fighter (his own is the bearded brawler)
-- From Iron Ledger too (1.21.0): the medallions as his son's own pictures (`img/emblems/`: brain, gear, knight, ladder, shield, swords;
+- (Until 1.31.0) From Iron Ledger too (1.21.0): the medallions as his son's own pictures (`img/emblems/`: brain, gear, knight, ladder, shield, swords;
   made by the developer of Iron Ledger, cut out and colour-matched by its tools/emblem_cutout.py; one gold rim, one palette)
 - Wood veneer photographs (CC0) from Poly Haven — `vendor/textures/`, see `vendor/textures/COPYING.md`
 
