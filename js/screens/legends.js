@@ -22,7 +22,7 @@ const TRAIT = {                                              // a habit of the c
 const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const MOVE1 = { white: "With White", e4: "Against 1.e4", d4: "Against 1.d4" };
 const flat = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const pct = (x) => `${Math.round(100 * x)}%`;
+const pct = (x) => `${Math.round(100 * x)}%`, SHOWN = 0.01;                       // a first move he chose less than once in a hundred isn't listed
 /* His habits where he stands out from the other legends (Iron Ledger's greats_make.py: the choices he had, not a count of moves): [words, his place among them, how far of the bar, towards or away]. */
 export function habitsOf(o, among = Object.keys(GREATS).length) {
   return (o.says || []).filter(([k]) => TRAIT[k]).map(([k, sign, at]) => ({ words: TRAIT[k][sign > 0 ? 0 : 1], place: nth(at), bar: sign * Math.max(LEAST_BAR, 1 - (at - 1) / (among / 4)) }));
@@ -31,7 +31,7 @@ export const nearest = (elos, r) => elos.reduce((a, b) => (Math.abs(b - r) < Mat
 const SIDES = [["w", "White"], ["r", "Either"], ["b", "Black"]];
 export function render(v) {
   const rec = recordOf(games()), you = myRating(), all = ERAS.flatMap(([era, , , ids]) => ids.map((g) => ({ gid: g, era, ...GREATS[g] }))), idOf = (o, elo = o.own) => `lg-${o.gid}-${elo}`, beaten = (o) => !!rec[idOf(o)]?.win, of = (g) => all.find((o) => o.gid === g);
-  let held = settings.legendsAt === "mine" ? "mine" : "own", opp = null, color = settings.lastColor || "w"; const mine = nearest(HELD, you || NO_RATING);
+  const wish = settings.legendsAt; let held = wish === "mine" || HELD.includes(Number(wish)) ? wish : "own", opp = null, color = settings.lastColor || "w"; const mine = nearest(HELD, you || NO_RATING), eloOf = (o) => held === "own" ? o.own : held === "mine" ? mine : Number(held);      // his own strength, mine, or any of the seventeen between 800 and 2400
   v.innerHTML = `<section class="pg"><h1 class="ilc-title">Hall of Legends</h1><p>The great players, each with the openings and habits of the games they really played.</p>
     <div class="gh-tools"><input class="gh-find" type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off"><button type="button" class="ilc-btn gh-any">Surprise me</button></div>
     <nav class="gh-eras" aria-label="The ages">${ERAS.map(([e, n]) => `<button type="button" class="ilc-btn" data-era="${e}">${esc(n.replace(/^The /, ""))}</button>`).join("")}</nav>
@@ -40,21 +40,23 @@ export function render(v) {
     <div class="gh-plinth" role="dialog" aria-modal="true" aria-label="The player" hidden></div></section>`;
   const q = (s) => v.querySelector(s), card = q(".gh-plinth");
   function draw() {
-    const o = opp, elo = held === "mine" ? mine : o.own, p = odds(elo, you), line = Object.entries(MOVE1).filter(([k]) => o.opens[k]).map(([k, t]) => `<li><span>${t}</span><b>${o.opens[k].map(([m, s]) => `${esc(m)} <small>${pct(s)}</small>`).join(" ")}</b></li>`).join(""), her = SHE.has(o.gid), t = (s) => (her ? s.replace(/\bhis\b/g, "her").replace(/\bhe\b/g, "she") : s);
+    const o = opp, elo = eloOf(o), p = odds(elo, you), line = Object.entries(MOVE1).filter(([k]) => o.opens[k]).map(([k, t]) => `<li><span>${t}</span><b>${o.opens[k].filter(([, s]) => s >= SHOWN).map(([m, s]) => `${esc(m)} <small>${pct(s)}</small>`).join(" ")}</b></li>`).join(""), her = SHE.has(o.gid), t = (s) => (her ? s.replace(/\bhis\b/g, "her").replace(/\bhe\b/g, "she") : s);
     card.style.setProperty("--tone", eraTone(o.era));
     card.innerHTML = `<div class="gh-in"><button type="button" class="gh-x" data-x aria-label="Close">✕</button>
       <div class="gh-face">${medal(o.gid, o.name, 132)}<div><h2 data-emb="-">${esc(o.name)}</h2>${o.crown ? `<p class="gh-crown">${esc(o.crown)}</p>` : ""}<p class="gh-games">${o.games.toLocaleString()} games, ${o.from} to ${o.to}</p>${record(rec[idOf(o, elo)])}</div></div>
       ${o.quote ? `<blockquote class="gh-quote">${esc(o.quote[0])}<cite>${esc(o.quote[1])}</cite></blockquote>` : ""}<h3 data-emb="-">${t("What his games show")}</h3><ul class="gh-habits">${habitsOf(o).map((h) => `<li><span>${esc(t(h.words))}</span><i class="${h.bar < 0 ? "less" : ""}" style="--w:${Math.abs(h.bar).toFixed(2)}"></i><b>${h.place}</b></li>`).join("") || `<li><span>${t("In nothing does he stand far from the others.")}</span></li>`}</ul><p class="gh-note">${t(`${o.says.length ? `Place among the ${Object.keys(GREATS).length}, by the moves he chose when he had others as good. ` : ""}Found Stockfish's first choice ${Math.round(100 * o.agrees)} times in 100.`)}</p>
       <h3 data-emb="-">${t("How he opens")}</h3><ul class="gh-opens">${line}</ul>
-      <div class="gh-at" role="group" aria-label="Strength">${[["own", t(`At his own ${o.own}`)], ["mine", `At my level ${mine}`]].map(([k, w]) => `<button type="button" class="ilc-btn" data-at="${k}" aria-pressed="${k === held}">${w}</button>`).join("")}</div>
+      <div class="gh-at" role="group" aria-label="Strength">${[["own", t(`At his own ${o.own}`)], ["mine", `At my level ${mine}`]].map(([k, w]) => `<button type="button" class="ilc-btn" data-at="${k}" aria-pressed="${k === held}">${w}</button>`).join("")}
+        <select class="gh-level" aria-label="Another level"${HELD.includes(Number(held)) ? ` data-on` : ""}><option value="">Another level</option>${HELD.map((x) => `<option value="${x}"${String(x) === held ? " selected" : ""}>At ${x}</option>`).join("")}</select></div>
       <div class="gh-go"><div class="gh-side" role="group" aria-label="You play">${SIDES.map(([k, w]) => `<button type="button" class="ilc-btn" data-side="${k}" aria-pressed="${k === color}">${w}</button>`).join("")}</div>
-        <select class="gh-clock" aria-label="Clock">${CLOCKS.map(([k, n]) => `<option value="${k}"${k === (settings.clock || "") ? " selected" : ""}>${n}</option>`).join("")}</select><button type="button" class="ilc-btn primary gh-play">Play ${esc(o.name.split(" ").pop())}</button></div>${p === null ? "" : `<p class="gh-odds">About ${oddsWords(p)} for you at this strength.</p>`}</div>`;
-    q(".gh-clock").onchange = (e) => { settings.clock = e.target.value; saveSettings(); };
+        <select class="gh-clock" aria-label="Clock">${CLOCKS.map(([k, n]) => `<option value="${k}"${k === (settings.clock || "") ? " selected" : ""}>${n}</option>`).join("")}</select><button type="button" class="ilc-btn ilc-btn--primary gh-play">Play ${esc(o.name.split(" ").pop())}</button></div>${p === null ? "" : `<p class="gh-odds">About ${oddsWords(p)} for you at this strength.</p>`}</div>`;
+    q(".gh-clock").onchange = (e) => { settings.clock = e.target.value; saveSettings(); }; q(".gh-level").onchange = (e) => strength(e.target.value || "own");
   }
+  const strength = (to) => { held = to; settings.legendsAt = to; saveSettings(); const at = card.firstElementChild.scrollTop; draw(); card.firstElementChild.scrollTop = at; };
   const close = () => { card.hidden = true; if (opp) q(`[data-great="${opp.gid}"]`)?.focus({ preventScroll: true }); };
   const open = (g) => { opp = of(g); if (!opp) return; draw(); card.hidden = false; card.firstElementChild.scrollTop = 0; sound("move"); card.querySelector("[data-x]").focus({ preventScroll: true }); };
   function begin() {
-    if (!mayStart()) return; const me = pickColor(color), elo = held === "mine" ? mine : opp.own, id = idOf(opp, elo);
+    if (!mayStart()) return; const me = pickColor(color), elo = eloOf(opp), id = idOf(opp, elo);
     setCurrent({ mode: "computer", me, oppId: id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
     versus({ id, name: opp.name, rating: elo, you, white: me === "w" }); go("#game/resume");
   }
@@ -63,7 +65,7 @@ export function render(v) {
     if ((b = on("[data-great]"))) open(b.dataset.great);
     else if ((b = on("[data-era]"))) q("#gh-" + b.dataset.era).scrollIntoView({ block: "start" });
     else if (on(".gh-any")) { const left = all.filter((o) => !beaten(o)), from = left.length ? left : all; open(from[Math.floor(Math.random() * from.length)].gid); }
-    else if ((b = on("[data-at]"))) { held = b.dataset.at; settings.legendsAt = held; saveSettings(); draw(); }
+    else if ((b = on("[data-at]"))) strength(b.dataset.at);
     else if ((b = on("[data-side]"))) { color = b.dataset.side; settings.lastColor = color; saveSettings(); draw(); }
     else if (on(".gh-play")) begin();
     else if (on("[data-x]") || e.target === card) close();

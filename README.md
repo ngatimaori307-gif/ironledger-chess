@@ -85,7 +85,7 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   no page is wider than a small phone. Checks: `tools/rooms_check.mjs`, `tools/rooms132_taps.py`
 - From Iron Ledger too (1.33.0): the Hall of Legends (v9.58, `js/greats.js`, `js/greats-data.js`, `js/screens/legends.js`, `vendor/greats/`, Play → Hall of Legends): 127 great players in six ages as opponents, each measured on the games he
   really played (257,710 of them; PGN Mentor's collections and The Week in Chess by Mark Crowther): his own openings as often as he chose them, then his own choice among Stockfish's best moves by thirty-six habits. His plinth says where he
-  stands out among them all, how he opened, his titles. At his own strength or at yours. A likeness: a saved game calls him a simulation, and he is given no invented words. `tools/greats_pack.py` packs them from Iron Ledger's own files;
+  stands out among them all, how he opened, his titles. At his own strength, at yours, or at any level from 800 to 2400. A likeness: a saved game calls him a simulation, and he is given no invented words. `tools/greats_pack.py` packs them from Iron Ledger's own files;
   `node tools/greats_check.mjs` weighs moves here and there and finds the same numbers. A player's file (about 25 KB) is fetched when he is first played, and kept.
   The third button over the war map opens it, in the corner across from "Full map". Every rating of the 61 was measured against every button, land by land, at twelve iPhone and iPad shapes: on two of them "Everyone" had stood on one since 1.32.0,
   and the smallest iPhone on its side had a strip of map 120 pixels high: it has the map beside the opponent now, as the others have (`tools/legends133_taps.py`).

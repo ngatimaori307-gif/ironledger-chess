@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-54d7791a6d04";
+const CACHE = "ilc-79e99fddb009";
 const FILES = [
 "./",
 "index.html",
@@ -220,7 +220,7 @@ const SUMS = {
 "css/app.css": "ec12d83f5c5440e1656e0b036d5049a5ee0fc55a745569b2b26bf1b5acbf12e1",
 "css/arena.css": "8a80d6ec827deda71c68f9e7ae1d3478702be7de013d12dac42caea490b75097",
 "css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
-"css/legends.css": "467967c885b7d706a2506d660a45e2694d79145842062f286e1ed3dd242ffe27",
+"css/legends.css": "79f761b7dce05e3c75f953a8949b6c063824ea469c78051c9e2ac78157a708e5",
 "css/rooms.css": "40ead902dfa557cacbacdc6f88e54385091d56df05efd8cfbf52f45363cbc19e",
 "css/tokens.css": "803d7a71d7a5eee922325ee3cbd89740dddcd43bb3110bfc036e984007fb2196",
 "img/icon-192.png": "3c59846b091645735cffbb9dcdde3c36e22c487d051f69bde46b1bf729295a73",
@@ -406,7 +406,7 @@ const SUMS = {
 "js/screens/hardcore.js": "90928d43db838f258f350caae2c89637cc6eb9ed5896b1bec73204143c1fa223",
 "js/screens/home.js": "bc4c60c1f270956b3393619084acad256c018cd2689edf3ff22447b37a408132",
 "js/screens/ladder.js": "7f4be146ba1b3e6c66e55dc8769d81d7f6b721935337c522c2286f0d31bc4b63",
-"js/screens/legends.js": "5d9cad93cb8dd5ef5ede981a5db2ea612a9f6adbfbc3db5a891579ca2ceb8abc",
+"js/screens/legends.js": "dd6680bbaf02a6032181d1a3cd590aee038adfae2d10db5d70bfe71c1278f62d",
 "js/screens/library.js": "bed9b30928199e3b1d45edee3a59f5cd8a343a5022afcee6ac6060ff02cdd071",
 "js/screens/me.js": "363a60c325081db80d8e636d74c32f402cdade06d2d773a2c62ab734528f43de",
 "js/screens/openings.js": "a3df870130ae9db50177715162c88628517033f5411bcb08c3da350db8b217a8",
