@@ -45,14 +45,24 @@ export function places(f, n) {
   const pts = outline(f), [, y0, , y1] = boxOf(pts), rows = Math.max(1, Math.ceil(n / ROAD.perRow)), out = [];
   const wide = []; for (let y = y0 + ROAD.inset; y <= y1 - ROAD.inset / 2; y += ROAD.step) { const s = spanAt(pts, y); if (s && s[1] - s[0] >= 2 * ROAD.inset + ROAD.room) wide.push(y); }   // where the land is wide enough for a row
   const top = wide[0], low = wide[wide.length - 1];
-  let left = n;
+  let left = n, below = null;
   for (let r = 0; r < rows; r++) {
     const inRow = Math.ceil(left / (rows - r)), y = rows === 1 ? (top + low) / 2 : low - (low - top) * r / (rows - 1);
-    const [a, b] = spanAt(pts, y), x0 = a + ROAD.inset, x1 = b - ROAD.inset;
-    for (let i = 0; i < inRow; i++) { const k = inRow === 1 ? .5 : i / (inRow - 1); out.push([x0 + (x1 - x0) * (r % 2 ? 1 - k : k), y]); }
+    const [a, b] = spanAt(pts, y), xs = rowOf(inRow, a + ROAD.inset, b - ROAD.inset, below); below = xs;
+    for (let i = 0; i < inRow; i++) out.push([xs[r % 2 ? inRow - 1 - i : i], y]);
     left -= inRow;
   }
   return out;
+}
+/* 1.32.0: a row stands in the gaps of the row before it (nearer to him), so nobody's head hides another's rating: of the ways to space n pieces between x0 and x1,
+   the one that leaves the most room to those below, and to each other. */
+const ROW = { tight: .62, tries: 10, wide: .4 };             // how close pieces may move up (of the widest spacing), how finely it is tried, what their own spacing counts for
+function rowOf(n, x0, x1, below) {
+  const most = n > 1 ? (x1 - x0) / (n - 1) : 0; let best = null;
+  for (let a = ROW.tries; a >= 0; a--) { const gap = most * (ROW.tight + (1 - ROW.tight) * a / ROW.tries), slack = x1 - x0 - gap * (n - 1);
+    for (let b = 0; b <= ROW.tries; b++) { const xs = Array.from({ length: n }, (_, i) => x0 + slack * (n === 1 && !below ? .5 : b / ROW.tries) + gap * i);
+      const score = (below ? Math.min(...xs.map((x) => Math.min(...below.map((o) => Math.abs(x - o))))) : 0) + ROW.wide * gap; if (!best || score > best[0] + 1e-6) best = [score, xs]; } }
+  return best[1];
 }
 export function factionOf(o) { const kind = o.id.split("-")[0]; return FACTIONS.find((f) => f.kinds.includes(kind) && (f.max === undefined || o.rating <= f.max) && (f.min === undefined || o.rating >= f.min)) || null; }
 
@@ -140,8 +150,18 @@ export function mountMap(box, { shown, esc, beaten, label, emblem, piece, me, st
   };
   box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   box.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); if (!wide && cam.z < home.z * CAM.out) { onWhole(); return; } keep(); lay(120); }, { passive: false });
+  /* 1.32.0: whom a finger means. Each man's box is a square, larger than he is, and those in front lie over the ratings and heads behind them: a tap on a rating chose the man
+     before it. A rating is its own man's; else, of the men under the finger, the one whose middle is nearest. */
+  const manAt = (x, y, first) => {
+    if (!first) return null; let near = first, least = Infinity;
+    for (const b of flags.querySelectorAll(".wm-flag")) {
+      const l = b.querySelector("i").getBoundingClientRect(), r = b.getBoundingClientRect(); if (x > l.left - 3 && x < l.right + 3 && y > l.top - 2 && y < l.bottom + 4) return b;
+      const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + .45 * r.height)); if (x > r.left && x < r.right && y > r.top && y < r.bottom && d < least) { least = d; near = b; }
+    }
+    return near;
+  };
   box.onclick = (e) => {
-    if (moved) { moved = false; return; } const b = e.target.closest(".wm-flag"), land = e.target.closest("[data-land]");
+    if (moved) { moved = false; return; } const b = manAt(e.clientX, e.clientY, e.target.closest(".wm-flag")), land = e.target.closest("[data-land]");
     if (b) onPick((shown[now] || []).find((o) => o.id === b.dataset.id)); else if (land && (wide || land.dataset.land !== now)) onLand(land.dataset.land);
   };
   const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); return; } if (now) frame(0); }); ro.observe(box);

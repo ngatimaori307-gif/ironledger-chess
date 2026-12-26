@@ -29,7 +29,7 @@ async def main():
 
         # the map, at three sizes
         for w, h in ((390, 844), (375, 667), (844, 390)):
-            ctx, pg, errs = await page(w, h); at = f"[{w}×{h}]"; await pg.goto(BASE + "/#home"); await pg.wait_for_timeout(900); await pg.tap("a.ilc-tab[data-tab='play']"); await pg.wait_for_timeout(500); await pg.tap("a.ilc-card[href='#computer']"); await pg.wait_for_timeout(2600); await shot(pg, f"map{w}")
+            ctx, pg, errs = await page(w, h); at = f"[{w}×{h}]"; await pg.goto(BASE + "/#home"); await pg.wait_for_timeout(900); await pg.tap("a.ilc-tab[data-tab='play']"); await pg.wait_for_timeout(500); await pg.tap(":is(a.ilc-card, a.thing)[href='#computer']"); await pg.wait_for_timeout(2600); await shot(pg, f"map{w}")
             seen, wrong = 0, []
             for _ in range(6):
                 await pg.wait_for_timeout(1300); r = await pg.evaluate("""() => { const v = document.querySelector('.wm-view').getBoundingClientRect(), f = [...document.querySelectorAll('.wm-flag')]; return [f.length, f.filter((b) => { const c = b.querySelector('canvas'), i = b.querySelector('i').getBoundingClientRect(), p = b.getBoundingClientRect();

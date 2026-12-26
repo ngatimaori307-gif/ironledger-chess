@@ -1,7 +1,7 @@
 /* The Hardcore ladders, as Iron Ledger's: Human (Maia-3), Engine (Stockfish), Human + Guard (Maia-3 checked by Stockfish). Every
    rung open; a rung is beaten at half the points or more from at least two games; his record on each rung from his own games. */
 import { HARDCORE, HARDCORE_LADDERS, MAIA3_OPPONENTS, OPPONENTS, GUARD_OPPONENTS } from "../config.js";
-import { games, settings, saveSettings, setCurrent } from "../store.js";
+import { games, settings, saveSettings, setCurrent, mayStart } from "../store.js";
 import { figure, hero, myRating, recordOf, scene, versus } from "../arena.js";      // 1.31.0: the opponents themselves, a tower of them
 import { artOf, myFighter } from "../fightart.js";
 import { colorPicker, pickColor, esc } from "./ui.js";
@@ -49,7 +49,7 @@ export function render(v, arg) {
   show(which);
   v.querySelectorAll("input[name=hl]").forEach((r) => { r.onchange = () => show(r.value); });
   v.querySelector(".pg").onclick = (e) => {
-    const b = e.target.closest("[data-id]"); if (!b) return;
+    const b = e.target.closest("[data-id]"); if (!b || !mayStart()) return;
     const col = v.querySelector("input[name=col]:checked").value; settings.lastColor = col; saveSettings();
     const side = pickColor(col), o = RUNGS[settings.lastHardcore].find((x) => x.id === b.dataset.id);
     setCurrent({ mode: "computer", me: side, oppId: o.id, moves: [], startedAt: Date.now(), ladder: false, hc: settings.lastHardcore });
