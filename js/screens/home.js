@@ -5,6 +5,7 @@ import { card, esc } from "./ui.js";
 import { figure, hasFace } from "../arena.js";
 import { greatBy } from "../greats-who.js";
 import { settings } from "../store.js";
+import { mountInstall } from "../install.js";
 
 export function render(v) {
   const cur = current(), last = games()[0], beaten = ladder().beaten, next = OPPONENTS.find((o) => !beaten.includes(o.id));
@@ -22,7 +23,9 @@ export function render(v) {
     ${last ? `<h2 class="overline">Last game</h2><div class="ilc-plate lastgame">${hasFace(last.oppId, last.opp.split(" · ")[0]) ? figure(last.oppId || "", last.opp.split(" · ")[0], { cls: last.mine === "win" ? "fell" : "" }) : ""}<div><div class="ilc-plate__over">${last.mode === "friend" ? "Against a friend" : "Against the computer"}</div>
       <div class="ilc-plate__rank">${esc(last.opp)}</div></div><div><div class="ilc-plate__fig ${last.mine === "win" ? "ilc-up" : last.mine === "loss" ? "ilc-down" : ""}">${{ win: "Won", loss: "Lost", draw: "Draw" }[last.mine]}</div>
       <div class="ilc-plate__delta">${esc(last.why || "")}</div></div></div>` : ""}
+    <div class="home-install" hidden></div>
   </section>`;
+  mountInstall(v.querySelector(".home-install"));                 // 1.34.0: on the Home Screen, until it is there or put away
   /* 1.22.0 (Iron Ledger v8.53–v8.62): the five fighters above Play the Computer, a pair at a time; nothing when Fighters is Off */
   const duel = v.querySelector(".home-duel");
   if (settings.fightPop !== "off") import("../fightduel.js").then((d) => { if (duel.isConnected) { duel.hidden = false; d.mountDuel(duel, settings); } }).catch(() => {});

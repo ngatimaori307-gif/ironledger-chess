@@ -1,8 +1,8 @@
 # Iron Ledger Chess
 
 A chess game for the phone: play the computer at the level you choose — Stockfish, or Maia-3 and Maia, which play like people — climb The Ladder, or play a friend on another phone
-with an invite link. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and, on an iPhone, tap Share →
-Add to Home Screen to keep it as an app.
+with an invite link. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and keep it
+as an app: Home shows the taps for an iPhone, and one button on Android.
 
 The sets and colours are modern Māori art, designed by the developer of Iron Ledger.
 
@@ -83,6 +83,8 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   it was thrown away without a word). A tap on a rating chose the man standing in front of it for 30 of the 61 opponents: now each rating is its own man's
 - Every drop-down (Me, Engine Duel, Blindfold, the clock under the map) is a finger high, in the look's colours and in letters an iPhone doesn't zoom in on (1.32.0);
   no page is wider than a small phone. Checks: `tools/rooms_check.mjs`, `tools/rooms132_taps.py`
+- New here (1.34.0): Home and Me show how the app gets its place on the Home Screen (`js/install.js`). On an iPhone and an iPad the taps one by one, as Safari has them since iOS 26 (Share is behind the three dots); on Android one button, which asks
+  the browser's own question. "Not now" puts it away on Home, Me keeps it, and opened from the Home Screen it is gone. `tools/install134_taps.py`
 - From Iron Ledger too (1.33.0): the Hall of Legends (v9.58, `js/greats.js`, `js/greats-data.js`, `js/screens/legends.js`, `vendor/greats/`, Play → Hall of Legends): 127 great players in six ages as opponents, each measured on the games he
   really played (257,710 of them; PGN Mentor's collections and The Week in Chess by Mark Crowther): his own openings as often as he chose them, then his own choice among Stockfish's best moves by thirty-six habits. His plinth says where he
   stands out among them all, how he opened, his titles. At his own strength, at yours, or at any level from 800 to 2400. A likeness: a saved game calls him a simulation, and he is given no invented words. `tools/greats_pack.py` packs them from Iron Ledger's own files;

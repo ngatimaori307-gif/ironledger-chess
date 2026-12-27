@@ -1,5 +1,5 @@
 /* Offline copy of Iron Ledger Chess (written by tools/build_sw.py — don't edit by hand). */
-const CACHE = "ilc-79e99fddb009";
+const CACHE = "ilc-c28c2f62d922";
 const FILES = [
 "./",
 "index.html",
@@ -145,6 +145,7 @@ const FILES = [
 "js/greats.js",
 "js/guard.js",
 "js/illusion.js",
+"js/install.js",
 "js/libplan.js",
 "js/libprops.js",
 "js/library3d.js",
@@ -217,7 +218,7 @@ const FILES = [
 const SUMS = {
 "index.html": "0bf1349f5a9157e8d4a22d50b784645b4a9cd18bce23bfecd56a4e91ac0f6785",
 "manifest.webmanifest": "687272b93e8f4e6b8ca475848969c74014171a695654bcc6ada12485cd10c947",
-"css/app.css": "ec12d83f5c5440e1656e0b036d5049a5ee0fc55a745569b2b26bf1b5acbf12e1",
+"css/app.css": "dd498f746765e047f68f93036916e4a1fcce8abb3cc984e962e93fbd30eadc50",
 "css/arena.css": "8a80d6ec827deda71c68f9e7ae1d3478702be7de013d12dac42caea490b75097",
 "css/components.css": "0f7d23aba3ed38b7585ac91e8021ac85841a0e3b6d186fafbbf8c242aa7e30df",
 "css/legends.css": "79f761b7dce05e3c75f953a8949b6c063824ea469c78051c9e2ac78157a708e5",
@@ -325,7 +326,7 @@ const SUMS = {
 "img/rooms/telescope.webp": "c25ae3abb67363caa5da28b4554508d3bf0cae04486034abd1f9a62ea9f5a2c4",
 "img/rooms/torch.webp": "edf35b173db79a332a3a967b221b324712607c61056eaf5a8b58320a3a51c1a8",
 "img/rooms/wall.webp": "95a56af41746b824a0fb6c428a4e716fdc64dfc1ec889019d87f3fd94a351881",
-"js/app.js": "4b78bb1510115d175239d6ce522739341dccea5f7f8239d57212fc8d82c158b9",
+"js/app.js": "390f360a60ea15f98975f2acbe8e8dfdd5ad41fcd3c859a2ced5a357dd59d528",
 "js/arena.js": "4d3ad47dd4e1b545cf832d296e8deed86feef30543d027f6bc2ac39936dd85e3",
 "js/arrows.js": "c441192d07bb0153f45c9b382f026e3f18fd2fbdacf2128fbd0f791c8f09f3cc",
 "js/awake.js": "3a890adc932def996352713efd24d4be0e5b653198d5e03248c6c8883a96f9eb",
@@ -337,7 +338,7 @@ const SUMS = {
 "js/campaign.js": "aa9da2fd642dd6c01b89d67bd3da445b162e00cdadf381b99b293b953843168d",
 "js/capturefx.js": "80865c04636c1cb4e474ffed836a53b224048a655632eca4c336a677b82b7f04",
 "js/commentator.js": "66d17ffaecddaacf7eeb3716b04decf48d602098aeeb2a0afc95e74dabfb4f3f",
-"js/config.js": "1106ba1714c6139f196d9476321279f3c511e18af9910ff51547dc8fd3aaef5b",
+"js/config.js": "c7f0e89e642428d1c92482470923853a3027bc6dc2c0f76b4d6df4eb90714cad",
 "js/diary.js": "dd82a8c7552708963a02f8100e2162de3b3b3a6f7c6e57bac4d36558fb094eb9",
 "js/emblems.js": "70d341c981df76bf9e6921df89b018a369a5a660a55ea1925ac60ee0ac70618c",
 "js/endgames.js": "5657e7370c145e276a3eba9187c95d5a1365bae208d9aaa2e5e8d6704b59b298",
@@ -358,6 +359,7 @@ const SUMS = {
 "js/greats.js": "7239752932253e16c9a68c1a80dbf5edb0df9aa217d78d370b342ef7294850ec",
 "js/guard.js": "5ec4aa6e4639e192c0cdc69f1f41100b9a1733be377a1dda6660ae7654e31992",
 "js/illusion.js": "6edcca19241503ec1c4d5e8a436e0d4a6f9104ee94eb80c593180aabf18d8c1e",
+"js/install.js": "63b879c11796f320fc81b20562a11dab036f41c381853a73cdba88bbe66fdecc",
 "js/libplan.js": "8c3dabd28575af02da89d59434f8f0bf8104252d37127686ee450c188f0747c2",
 "js/libprops.js": "bfa5d8ce5cdf21bb2d56b0d988f43c420be9ea9aef735bad6573366a263d4388",
 "js/library3d.js": "16599f1da6e2721060920d68257d33f3fd16336c32cb9956b088be3912f85dbc",
@@ -404,11 +406,11 @@ const SUMS = {
 "js/screens/game.js": "62ce69195bcc935079ad434378555fb4be1a2bb4e765e58c1ac6d959544bc248",
 "js/screens/gameview.js": "928cc5619a28c2cb576c27ce45e79f95a6012a6044a134c50aca8a4709313435",
 "js/screens/hardcore.js": "90928d43db838f258f350caae2c89637cc6eb9ed5896b1bec73204143c1fa223",
-"js/screens/home.js": "bc4c60c1f270956b3393619084acad256c018cd2689edf3ff22447b37a408132",
+"js/screens/home.js": "c55d6e1883294f7d64b81b3fd755fb6bca06192685ccde9de9eca97fac987bd5",
 "js/screens/ladder.js": "7f4be146ba1b3e6c66e55dc8769d81d7f6b721935337c522c2286f0d31bc4b63",
 "js/screens/legends.js": "dd6680bbaf02a6032181d1a3cd590aee038adfae2d10db5d70bfe71c1278f62d",
 "js/screens/library.js": "bed9b30928199e3b1d45edee3a59f5cd8a343a5022afcee6ac6060ff02cdd071",
-"js/screens/me.js": "363a60c325081db80d8e636d74c32f402cdade06d2d773a2c62ab734528f43de",
+"js/screens/me.js": "b741312d7691e41f2305c8dc2394e1563bd65309db29d2e902d3adcb3420ec5e",
 "js/screens/openings.js": "a3df870130ae9db50177715162c88628517033f5411bcb08c3da350db8b217a8",
 "js/screens/play.js": "b74896f4ec20f4a8bcf2a3c882755b9e0c41d58790a39e4f2dea88f08ee7fe03",
 "js/screens/profile.js": "afc5734dfb6ddcff44fb32000b2288a9f68952050f2d2be2cf90c0ed16233f7d",
