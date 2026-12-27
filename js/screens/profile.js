@@ -4,8 +4,7 @@ import { GAMES_KEPT } from "../config.js";
 import { settings, saveSettings, games } from "../store.js";
 import { profile } from "../rating.js";
 import { esc } from "./ui.js";
-import { figure } from "../arena.js";
-import { hasPortrait } from "../portraits.js";
+import { figure, hasFace } from "../arena.js";
 import { evaluate, STYLES } from "../style.js";
 import { loadReport } from "../review.js";
 import { confirmedKeys, ntfyState } from "../sendgames.js";
@@ -18,7 +17,7 @@ export function render(v) {
     : `<div class="ilc-plate__fig">${p.rating}</div><div class="ilc-card__line">${p.low}–${p.high} (95 %) · from ${p.n} game${p.n === 1 ? "" : "s"}${p.provisional ? " · provisional: a few more games settle it" : ""}</div>`;
   const kinds = ORDER.filter((k) => p.record[k]).map((k) => { const c = p.record[k];
     return `<li><span class="g-opp">${esc(c.label)}</span><span class="pf-wdl">${c.win} won · ${c.draw} drawn · ${c.loss} lost</span><span class="pf-score">${c.score ?? "–"} %</span></li>`; }).join("");
-  const face = (g) => { const name = String(g.opp).split(" · ")[0]; return g.mode === "computer" && hasPortrait(name) ? figure(g.oppId || "", name, { cls: "pf-face" }) : ""; };   // 1.31.0: who it was
+  const face = (g) => { const name = String(g.opp).split(" · ")[0]; return g.mode === "computer" && hasFace(g.oppId, name) ? figure(g.oppId || "", name, { cls: "pf-face" }) : ""; };   // 1.31.0: who it was
   const row = (g) => `<li><a class="pf-game" href="#replay/${g.at}">${face(g)}<span class="res res--${g.mine}">${{ win: "✓ Won", loss: "✗ Lost", draw: "½ Draw" }[g.mine]}</span>
       <span class="g-opp">${esc(g.opp)}</span><span class="ilc-card__line">${esc(g.why)} · ${Math.ceil(g.moves / 2)} move${Math.ceil(g.moves / 2) === 1 ? "" : "s"} · ${new Date(g.at).toLocaleDateString()}</span></a></li>`;
   v.innerHTML = `<section class="pg"><h1 class="ilc-title">Profile</h1>

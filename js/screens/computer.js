@@ -22,7 +22,7 @@ export function render(v, arg) {
   const fair = you ? all.filter((o) => !beaten(o)).sort((a, b) => Math.abs(a.rating - you) - Math.abs(b.rating - you))[0] : null;
   let opp = all.find((o) => o.id === settings.lastOpp) || shown.town[0], land = landOf(opp).id, color = settings.lastColor || "w", mode = arg === "list" ? "all" : "land", came = "";
   v.innerHTML = `<div class="wm" data-mode="${mode}"><h1 class="sr-only">Choose your opponent</h1><div class="wm-view"></div><div class="wm-all"${mode === "all" ? "" : " hidden"}></div>
-    <div class="wm-top"><button type="button" class="wm-tool" data-whole aria-label="The whole map">${emblem("map")}<b>Full map</b></button><button type="button" class="wm-tool" data-all aria-label="Every opponent">${emblem("people")}<b>Everyone</b></button>
+    <div class="wm-top"><button type="button" class="wm-tool" data-whole aria-label="The whole map">${emblem("map")}<b>Full map</b></button><button type="button" class="wm-tool" data-all aria-label="Every opponent">${emblem("people")}<b>Everyone</b></button><a class="wm-tool" href="#legends" aria-label="The legends">${emblem("laurel")}<b>Legends</b></a>
       <div class="wm-title"><button type="button" data-step="-1" aria-label="The land before">‹</button><p class="wm-name" aria-live="polite"></p><button type="button" data-step="1" aria-label="The next land">›</button></div></div>
     <section class="wm-card" aria-label="Your opponent"></section></div>`;
   const root = v.querySelector(".wm"), q = (s) => root.querySelector(s), roll = q(".wm-all"), bar = document.querySelector(".ilc-tabbar");

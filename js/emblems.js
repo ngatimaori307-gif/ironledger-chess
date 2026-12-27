@@ -11,7 +11,7 @@ const EMB_PICS = new Set(["alert", "bell", "bishop", "board", "book", "brain", "
   "mirror", "palette", "pawn", "people", "phone", "playpause", "puzzle", "queen", "robot", "rook", "scales", "scroll", "search", "shield", "sliders", "spark",
   "speaker", "speech", "star", "swords", "target", "tree", "trophy", "user", "wand", "wrench", "zap"]);
 /* A title's emblem, by its screen (and the part of it after the slash). Home's title has the app's own picture beside it. */
-const EMB_SCREEN = { play: "swords", campaign: "scroll", ladder: "ladder", hardcore: "shield", duel: "robot", friend: "handshake", me: "user", profile: "medal", replay: "film", vault: "trophy", library: "book", train: "target",
+const EMB_SCREEN = { play: "swords", legends: "laurel", campaign: "scroll", ladder: "ladder", hardcore: "shield", duel: "robot", friend: "handshake", me: "user", profile: "medal", replay: "film", vault: "trophy", library: "book", train: "target",
   "train/mistakes": "alert", "train/openings": "tree", "train/puzzles": "puzzle", "train/endgames": "king", "train/analyse": "search", "train/blind": "eye" };
 /* A heading takes one by what it is about: the first rule that fits (tools/arena_check.mjs runs every fixed heading of the site through them). */
 const EMB_WORDS = [[/^look$/i, "palette"], [/^board$/i, "board"], [/^pieces$/i, "knight"], [/^settings$/i, "sliders"], [/^about$/i, "scroll"], [/your games|kept/i, "database"], [/you play|rematch/i, "swords"], [/last game/i, "swords"], [/notebook/i, "book"],

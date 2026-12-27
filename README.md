@@ -83,6 +83,12 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   it was thrown away without a word). A tap on a rating chose the man standing in front of it for 30 of the 61 opponents: now each rating is its own man's
 - Every drop-down (Me, Engine Duel, Blindfold, the clock under the map) is a finger high, in the look's colours and in letters an iPhone doesn't zoom in on (1.32.0);
   no page is wider than a small phone. Checks: `tools/rooms_check.mjs`, `tools/rooms132_taps.py`
+- From Iron Ledger too (1.33.0): the Hall of Legends (v9.58, `js/greats.js`, `js/greats-data.js`, `js/screens/legends.js`, `vendor/greats/`, Play → Hall of Legends): 127 great players in six ages as opponents, each measured on the games he
+  really played (257,710 of them; PGN Mentor's collections and The Week in Chess by Mark Crowther): his own openings as often as he chose them, then his own choice among Stockfish's best moves by thirty-six habits. His plinth says where he
+  stands out among them all, how he opened, his titles. At his own strength, at yours, or at any level from 800 to 2400. A likeness: a saved game calls him a simulation, and he is given no invented words. `tools/greats_pack.py` packs them from Iron Ledger's own files;
+  `node tools/greats_check.mjs` weighs moves here and there and finds the same numbers. A player's file (about 25 KB) is fetched when he is first played, and kept.
+  The third button over the war map opens it, in the corner across from "Full map". Every rating of the 61 was measured against every button, land by land, at twelve iPhone and iPad shapes: on two of them "Everyone" had stood on one since 1.32.0,
+  and the smallest iPhone on its side had a strip of map 120 pixels high: it has the map beside the opponent now, as the others have (`tools/legends133_taps.py`).
 - 1.31.0, fixed: after a look at the Ladder, Play in Hardcore or in the list of opponents started a Ladder game (the Ladder's tap handler stayed on the page);
   the quote card no longer covers the moves or the choice of a rematch's colour; that choice stays inside its card on a phone; the 3D room's lamp is drawn two or three times a second, not at
   every step (his phone's battery). Checks: `tools/arena_check.mjs`, `tools/arena131_taps.py`

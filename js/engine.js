@@ -33,10 +33,10 @@ let busy = Promise.resolve();
 function exclusive(fn) { const run = busy.then(fn, fn); busy = run.catch(() => {}); return run; }
 
 function parseInfo(line) {
-  const pv = / multipv (\d+) .*?score (cp|mate) (-?\d+).*? pv (\S+)/.exec(line);
+  const pv = / multipv (\d+) .*?score (cp|mate) (-?\d+).*? pv (\S+)(.*)/.exec(line);
   if (!pv) return null;
   const n = Number(pv[3]), cp = pv[2] === "mate" ? (n > 0 ? 100000 - n : -100000 - n) : n;   // python-chess Mate(n).score(mate_score=100000)
-  return { k: Number(pv[1]), cp, move: pv[4] };
+  return { k: Number(pv[1]), cp, move: pv[4], line: [pv[4], ...pv[5].split(" ").filter(Boolean)].slice(0, ENGINE.linePlies) };   // 1.33.0: and how it goes on
 }
 
 export function move(fen, opp) {
@@ -78,7 +78,7 @@ export function analyse(fen, { depth, ms, only = null }) {
   });
 }
 
-/* v1.6: Stockfish's best `multipv` moves at full strength after `nodes` positions (or to a depth within a time) → [{uci, cp for the side to move}], best first
+/* v1.6: Stockfish's best `multipv` moves at full strength after `nodes` positions (or to a depth within a time) → [{uci, cp for the side to move, line: the moves from it on}], best first
    (a mate: ±100000, as personality.py reads it). For the styled opponents and Engine Duel. */
 export function lines(fen, { multipv, nodes = null, depth = null, ms = null }) {
   return exclusive(async () => {
@@ -90,7 +90,7 @@ export function lines(fen, { multipv, nodes = null, depth = null, ms = null }) {
     const depthReached = Math.max(0, ...out.map((l) => Number((/ depth (\d+)/.exec(l) || [])[1] || 0)));
     send("setoption name MultiPV value 1");
     const best = new Map(); for (const l of out) { const i = parseInfo(l); if (i) best.set(i.k, i); }
-    return Object.assign([...best.entries()].sort((a, b) => a[0] - b[0]).map(([, i]) => ({ uci: i.move, cp: i.cp })), { depth: depthReached });
+    return Object.assign([...best.entries()].sort((a, b) => a[0] - b[0]).map(([, i]) => ({ uci: i.move, cp: i.cp, line: i.line })), { depth: depthReached });
   });
 }
 /* the personality's move and why it was chosen, and Stockfish's score for the mover (personality.play) */

@@ -22,8 +22,8 @@ const WHY = { check: "a check", capture: "a capture", king_near: "nearer his kin
   queen_trade: "queens off", king_cover: "king cover", castle: "castling", forcing_replies: "fewer replies for him" };
 
 /* ---- the board as python-chess sees it: squares 0 (a1) … 63 (h8), what each piece attacks ---- */
-const sqi = (s) => (Number(s[1]) - 1) * 8 + (s.charCodeAt(0) - 97);
-function pieces(c) { const m = new Map(); c.board().forEach((row) => row.forEach((p) => { if (p) m.set(sqi(p.square), p); })); return m; }
+export const sqi = (s) => (Number(s[1]) - 1) * 8 + (s.charCodeAt(0) - 97);
+export function pieces(c) { const m = new Map(); c.board().forEach((row) => row.forEach((p) => { if (p) m.set(sqi(p.square), p); })); return m; }
 const KN = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]], KG = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 const ROOK = [[1, 0], [-1, 0], [0, 1], [0, -1]], BISHOP = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 export function attacks(m, sq) {                          // python-chess Board.attacks(sq): the squares the piece on sq attacks

@@ -67,7 +67,7 @@
 
 /* over it: the two buttons, the land's name between its arrows */
 .wm-top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; pointer-events: none; }
-.wm-tool { pointer-events: auto; position: absolute; left: 13px; top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; } .wm-tool + .wm-tool { top: calc(76px + env(safe-area-inset-top)); }
+.wm-tool { pointer-events: auto; position: absolute; left: 13px; top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; } .wm-tool + .wm-tool { top: calc(76px + env(safe-area-inset-top)); } .wm-tool + .wm-tool + .wm-tool { left: auto; right: 13px; top: calc(10px + env(safe-area-inset-top)); }   /* 1.33.0: the third, the legends: the corner across, where nobody stands in any land (measured at twelve shapes) */
 .wm-tool > b { position: absolute; left: 50%; top: 39px; transform: translateX(-50%); padding: 1px 6px 2px; border-radius: 6px; background: #1B0D06; box-shadow: 0 0 0 1px #C9A24D; color: #FBE6A4; font: 700 11px/1.2 var(--font-sans); white-space: nowrap; } .wm-tool[aria-pressed="true"] > b { background: #A8342B; color: #fff; } .wm[data-mode="whole"] .wm-tool[data-all] > b { display: none; }   /* what each round button is for (his word 26 Dec 18:22: he looked for the full map and did not find it) */
 .wm-tool .emb { display: block; width: 46px; height: 46px; margin: 0; } .wm-tool[aria-pressed="true"] { box-shadow: 0 0 0 3px #F0CF7A; }
 .wm-title { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; pointer-events: auto; background: linear-gradient(180deg, #5E1712, #35090A); border-radius: 6px; box-shadow: 0 0 0 1.5px #C9A24D, 0 3px 0 rgba(0, 0, 0, .45); }
@@ -115,20 +115,23 @@
 .wm-tile[aria-pressed="true"] { box-shadow: 0 0 0 3px #F0CF7A; }
 
 /* on its side: the map to the left, the opponent beside it */
-@media (min-width: 600px) and (orientation: landscape) {
+@media (min-width: 540px) and (orientation: landscape) {
   .wm { flex-direction: row; } .wm-card { width: clamp(292px, 40%, 430px); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: -1.5px 0 0 #C9A24D; }
   .wm-top { right: clamp(292px, 40%, 430px); left: env(safe-area-inset-left); }
   .ar-hero { flex: 1 1 0; min-height: 128px; background: linear-gradient(180deg, rgba(20, 11, 6, .1), rgba(20, 11, 6, .82) 78%), var(--scene) 40% 50% / cover no-repeat, #1B100A; }
 }
-@media (min-width: 600px) and (min-height: 560px) and (orientation: landscape) {
+@media (min-width: 540px) and (min-height: 560px) and (orientation: landscape) {
   .ar-hero { padding: 0 44px 10px 18px; display: flex; flex-direction: column; justify-content: flex-end; } .ar-hero .figure { position: static; width: min(100%, 48vh); margin: auto auto 0; } .ar-words { min-height: 0; gap: 5px; } .ar-words > b { font-size: 25px; } .ar-sub, .ar-odds, .ar-recline { font-size: 15px; } .ar-words q { font-size: 16px; }
 }
-@media (min-width: 600px) and (max-height: 559px) and (orientation: landscape) { .ar-hero { display: flex; align-items: flex-end; padding: 44px 30px 8px 146px; } .ar-hero .figure { width: 162px; left: -4px; } .ar-words { min-height: 0; gap: 2px; } .ar-words > b { font-size: 17px; } }   /* 44 px: clear of the Online pill */
-@media (min-width: 600px) and (max-height: 420px) and (orientation: landscape) { .wm-title span { display: none; } .wm-title button { height: 34px; } .wm-title p { min-width: 130px; } .wm-side button, .wm-sel select { min-height: 36px; } }
+@media (min-width: 540px) and (max-height: 559px) and (orientation: landscape) { .ar-hero { display: flex; align-items: flex-end; padding: 44px 30px 8px 146px; } .ar-hero .figure { width: 162px; left: -4px; } .ar-words { min-height: 0; gap: 2px; } .ar-words > b { font-size: 17px; } }   /* 44 px: clear of the Online pill */
+@media (min-width: 540px) and (max-height: 420px) and (orientation: landscape) { .wm-title span { display: none; } .wm-title button { height: 34px; } .wm-title p { min-width: 130px; } .wm-side button, .wm-sel select { min-height: 36px; }
+  .wm-tool + .wm-tool { left: auto; right: 13px; top: 66px; } .wm-tool + .wm-tool + .wm-tool { top: 10px; } .wm[data-mode="all"] .wm-all { padding: 70px 70px 14px 10px; } }   /* 1.33.0: on a low screen "Everyone" stood on a rating of the Iron March: over to the other side, under the legends */
 /* a tablet held upright: the same as a phone, larger */
 @media (min-width: 600px) and (orientation: portrait) {
   .ar-hero { min-height: 210px; padding: 16px 60px 14px 280px; } .ar-hero .figure { width: 256px; left: 22px; } .ar-words { gap: 6px; } .ar-words > b { font-size: 27px; } .ar-sub, .ar-odds, .ar-recline { font-size: 16px; } .ar-words q { font-size: 18px; } .wm-go { width: min(640px, 100%); margin: 12px auto 4px; } .wm-turn { width: 48px; }
 }
+@media (min-width: 540px) and (max-width: 599px) and (orientation: landscape) { .wm-title { top: 8px; } .wm-title p { min-width: 100px; } .wm-title b { font-size: 13px; } .wm-title button { width: 24px; } .wm-tool, .wm-tool .emb { width: 44px; height: 44px; } .wm-tool { left: 9px; top: 5px; } .wm-tool > b { top: 33px; } .wm-tool + .wm-tool { right: 5px; top: 58px; } .wm-tool + .wm-tool + .wm-tool { right: 9px; top: 5px; } .wm .wm-tool[data-all] > b { display: none; } }   /* the smallest iPhone on its side: 276 px of map (it was a strip 120 px high under 600 px) */
+@media (max-width: 350px) { .wm-title p { min-width: 122px; } .wm-title button { width: 31px; } .wm-tool { left: 11px; top: calc(6px + env(safe-area-inset-top)); width: 44px; height: 44px; } .wm-tool .emb { width: 44px; height: 44px; } .wm-tool > b { top: 33px; } .wm-tool + .wm-tool { top: calc(55px + env(safe-area-inset-top)); } .wm-tool + .wm-tool + .wm-tool { right: 11px; top: calc(6px + env(safe-area-inset-top)); } }   /* the smallest iPhone: the name between its two corners, and nobody's rating under a button */
 @media (max-width: 599px) and (max-height: 620px) { .ar-hero { min-height: 112px; padding-left: 132px; } .ar-hero .figure { width: 134px; } .ar-words q { display: none; } .ar-words { min-height: 96px; } }
 
 /* ---------- the two of them face to face ---------- */
@@ -139,7 +142,7 @@
 .vs-me { bottom: 0; clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); background: radial-gradient(circle at 30% 56%, #2E5C74, #0D1C26 70%); animation: vs-left .42s cubic-bezier(.16, .9, .3, 1) both; }
 .vs-me img { position: absolute; left: 5%; bottom: 3%; height: 80%; width: auto; max-width: 62%; object-fit: contain; object-position: 50% 100%; } .vs-me p { right: 18px; bottom: calc(30px + env(safe-area-inset-bottom)); text-align: right; max-width: 54%; }
 .vs-mark { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; display: grid; place-items: center; background: var(--medallion); animation: vs-mark .5s cubic-bezier(.2, 1.5, .4, 1) .3s both; } .vs-mark i { font: 700 34px/1 var(--ar-serif); font-style: normal; color: #FBE6A4; text-shadow: 0 2px 0 #2A0604; }
-@media (min-width: 600px) and (orientation: landscape) {
+@media (min-width: 540px) and (orientation: landscape) {
   .vs-half { height: 100%; } .vs-foe { left: 44%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); } .vs-me { right: 44%; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); } .vs-foe .figure { width: min(44vw, 84vh); bottom: 0; right: 2%; } .vs-foe p { left: auto; right: 24px; top: auto; bottom: 22px; text-align: right; } .vs-me p { right: auto; left: 24px; bottom: 22px; text-align: left; } .vs-me img { left: 14%; height: 88%; }
 }
 @keyframes vs-right { from { transform: translateX(100%); } } @keyframes vs-left { from { transform: translateX(-100%); } } @keyframes vs-mark { from { transform: scale(3.2); opacity: 0; } }

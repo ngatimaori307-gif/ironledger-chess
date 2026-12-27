@@ -6,8 +6,7 @@ import { esc, colorPicker } from "./ui.js";
 import { settings, saveSettings } from "../store.js";
 import { sound, buzz, checkBeat, heartStop, warm } from "../sound.js";
 import { ask as askEyes } from "../eyes.js";
-import { hasPortrait } from "../portraits.js";
-import { figure } from "../arena.js";                        // 1.31.0: the opponent himself, cut out of his picture
+import { figure, hasFace } from "../arena.js";                        // 1.31.0: the opponent himself, cut out of his picture
 import { clockText, clockName, canMate, other, running, tick } from "../gameclock.js";
 import { CLOCK } from "../config.js";
 import { boardEnd } from "../gameend.js";
@@ -23,7 +22,7 @@ export function mountGame(v, m, side) {
   document.documentElement.setAttribute("data-board", "");             // the board takes the screen; the bottom bar comes back on the next screen
   v.innerHTML = `<section class="gm">
     <header class="gm-top"><a class="ilc-btn gm-back" href="${side.back || "#play"}" aria-label="Leave the game">‹</a>
-      <span id="gm-face"></span><div class="gm-who"><b>${esc(side.name || oppLabel(m))}</b><span class="gm-line">${opponent(m) ? `<i class="gm-elo">${opponent(m).rating}</i>` : ""}<span id="gm-state" class="ilc-card__line"></span></span><span id="gm-say" class="gm-say" role="status" hidden></span></div>${m.clock ? `<span class="gm-clock" data-side="${other(m.me)}" role="timer" aria-label="${esc(side.name)}'s clock"></span>` : ""}</header>
+      <span id="gm-face"></span><div class="gm-who"><b>${esc(side.name || oppLabel(m))}</b><span class="gm-line">${opponent(m) ? `<i class="gm-elo">${opponent(m).rating}</i>${opponent(m).great ? `<i class="gm-sim">simulation</i>` : ""}` : ""}<span id="gm-state" class="ilc-card__line"></span></span><span id="gm-say" class="gm-say" role="status" hidden></span></div>${m.clock ? `<span class="gm-clock" data-side="${other(m.me)}" role="timer" aria-label="${esc(side.name)}'s clock"></span>` : ""}</header>
     <div id="gm-board"></div>
     ${m.clock ? `<div class="gm-mine"><b>${esc(settings.name || "You")}</b><span class="ilc-card__line">${esc(clockName(m.tc))}</span><span class="gm-clock" data-side="${m.me}" role="timer" aria-label="Your clock"></span></div>` : ""}
     <div class="gm-moves" id="gm-moves" aria-label="Moves"></div>
@@ -51,7 +50,7 @@ export function mountGame(v, m, side) {
     if (!host.isConnected) return;                                   // 1.30.0: he left while the other side was thinking; nothing here to draw on
     const lm = lastMove(m); board.set(m.chess, { lastMove: lm, flip }); board.lock(!myTurn(m));
     const fen = m.chess.fen(), n = m.chess.history().length;
-    const face = side.person ? "" : hasPortrait(side.name) ? figure(m.oppId, side.name, { fen }) : "", spot = v.querySelector("#gm-face"); if (spot.dataset.html !== face) { spot.dataset.html = face; spot.innerHTML = face; }   // 1.26.0: his portrait, by the part of the game
+    const face = side.person ? "" : hasFace(m.oppId, side.name) ? figure(m.oppId, side.name, { fen }) : "", spot = v.querySelector("#gm-face"); if (spot.dataset.html !== face) { spot.dataset.html = face; spot.innerHTML = face; }   // 1.26.0: his portrait, by the part of the game
     if (lm && n === fightN + 1 && settings.fightPop !== "off") { const before = fightFen, last = lm.from + lm.to + (lm.promotion || ""); import("../fighters.js").then((f) => f.onMove(fight, { before, fen, last }, settings)).catch(() => {}); }
     fightFen = fen; fightN = n;
     const sans = m.chess.history();
@@ -72,7 +71,7 @@ export function mountGame(v, m, side) {
     v.querySelector("#gm-resign").hidden = true; const d = v.querySelector("#gm-draw"); if (d) d.hidden = true;
     boardEnd(v.querySelector("#gm-board"), { result: m.result, why: m.why }, m.me === "w", m.chess.fen(),   // 1.29.0: the end on the board itself
       { again: () => v.querySelector("#gm-again"), done: () => v.querySelector("#gm-end .gm-again > a.ilc-btn"),
-        foe: !side.person && hasPortrait(side.name) ? figure(m.oppId, side.name, { fen: m.chess.fen() }) : "", map: m.mode === "computer" && !m.ladder && !m.hc ? "#computer" : "", story: { won: "Turn the page", his: "The Campaign" }[chapterOf(m)] || "" });   // 1.31.0: who it was, and the way back to the map
+        foe: !side.person && hasFace(m.oppId, side.name) ? figure(m.oppId, side.name, { fen: m.chess.fen() }) : "", map: m.mode === "computer" && !m.ladder && !m.hc ? "#computer" : "", story: { won: "Turn the page", his: "The Campaign" }[chapterOf(m)] || "" });   // 1.31.0: who it was, and the way back to the map
     if (!el.dataset.eyes) { el.dataset.eyes = "1"; const q = document.createElement("div"); q.className = "eyes-ask"; el.append(q); askEyes(q, m.mode || "game"); }   // 1.15.0: once a game
   }
   const voice = side.person ? null : commentator(m, () => host.isConnected && v._game === m); if (voice) v.querySelector(".gm").addEventListener("pointerdown", wake, { once: true });
