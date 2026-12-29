@@ -12,8 +12,6 @@ a { color: var(--gold); }
 .overline { font: 600 12px/16px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); margin: var(--space-2) 0 0; }
 .cards { display: grid; gap: var(--space-3); }
 .ilc-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; grid-template-columns: repeat(5, 1fr); padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }   /* 1.13.0: five tabs (Train) */
-.home-head { display: flex; gap: var(--space-4); align-items: center; }
-.home-logo { width: 64px; height: 64px; border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
 .wide { width: 100%; }
 .row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
 .col { flex-direction: column; align-items: stretch; }
@@ -337,7 +335,6 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 @media (prefers-reduced-motion: reduce) { .board-quote, .board-quote :is(.qw, cite), .board-quote::before { transition: none; transform: none; } }
 .board-quote.calm, .board-quote.calm :is(.qw, cite), .board-quote.calm::before { transition: none; }   /* Me → Moving pieces off */
 /* 1.22.0: the five fighters above Play the Computer on Home (js/fightduel.js, Iron Ledger v8.53–v9.72) */
-.home-duel { display: block; color: inherit; text-decoration: none; }
 .home-duel .duel { display: block; width: 100%; container-type: inline-size; line-height: 0; }
 /* 1.23.0: Overtime's note under a puzzle (js/overtime.js) */
 .ot-note { display: block; margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunk); border: 1px solid var(--line); }
@@ -345,19 +342,11 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 .ot-acts a { text-decoration: none; }
 .ot-sum { margin-top: var(--space-1); }
 /* 1.24.0 — the Library (js/screens/library.js; the room is Iron Ledger's library3d.js): the room over the whole screen, the page a newspaper */
-.lib-room { position: fixed; inset: 0; z-index: 20; background: #0B0705; color: #F3E6C8; }
-.lib-3d { position: absolute; inset: 0; }
-.lib3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .lib-top { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: calc(env(safe-area-inset-top) + var(--space-3)) var(--space-4) var(--space-3);
   background: linear-gradient(#0B0705ee, #0B070500); }
 .lib-name { flex: 1; min-width: 0; font: 600 17px/1.2 var(--font-display); letter-spacing: .04em; color: #E2C46E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lib-close, .lib-go { flex: none; text-decoration: none; }
-.lib-walk { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + var(--space-4)); z-index: 2; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); }
-.lib-hint { flex: 1; text-align: center; font-size: 12px; line-height: 1.35; color: #E8D6B0; text-shadow: 0 1px 2px #000; }
-.lib-take { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 3; }
 .lib-acts { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
 .lib-acts a { text-decoration: none; }
-.lib-room.is-flat { position: static; background: none; color: inherit; }
 .lib-flat { position: relative; z-index: 2; padding: 0 var(--space-4) var(--space-6); display: grid; gap: var(--space-4); }
 .lib-flat .lib-spine { min-height: 56px; }
 /* the page: Iron Ledger's newspaper (v8.34) — a masthead, a dateline, the head, the deck, the text in Source Serif 4 */
@@ -382,8 +371,6 @@ html[data-veneer] .bd-grid > :nth-child(n+57):nth-child(-n+64) { background-posi
 
 .portrait { flex: 0 0 auto; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #0b0908; display: block; }
 #gm-face:empty { display: none; }
-/* 1.27.0 (Iron Ledger v8.84): up close to a shelf, the arrows go along it; with nothing more along it, none */
-.lib-room.near:not(.along) .lib-walk button { visibility: hidden; }
 /* 1.29.0 — from Iron Ledger v8.96: a game's end on the board (js/gameend.js): discs on the kings, a plate over the middle of the board, a chip
    when folded. Solid fills and borders only; text on the plate bone on leather, a brass title (≥ 4.5 : 1). */
 .gend { position: absolute; inset: 0; pointer-events: none; z-index: 30; }

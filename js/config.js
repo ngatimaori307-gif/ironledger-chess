@@ -1,5 +1,5 @@
 /* Iron Ledger Chess (player build) — every number and name the app uses, in one place. */
-export const APP = { name: "Iron Ledger Chess", version: "1.35.0", build: "2026-12-29" };
+export const APP = { name: "Iron Ledger Chess", version: "1.36.0", build: "2026-12-29" };
 
 /* The engine: Stockfish 19 (lite NNUE, one thread), run in a Web Worker so the board never waits for it. */
 export const ENGINE = {
@@ -144,6 +144,8 @@ export const GAMES_KEPT = 500;                       // v1.4: finished games kep
 export const RATING = { scale: 173.7178, start: 1500, startRd: 350, startVol: 0.06, tau: 0.5, volEps: 1e-6, idleDays: 7,
   oppRd: 60, oppRdRough: 120, provisionalRd: 110, z: 1.96, recent: 20, perfIter: 60, perfRange: [0, 4000] };
 export const KINDS = { m3: "Maia-3", guard: "Maia-3 + guard", styled: "Stockfish (styled)", maia: "Maia", sf: "Stockfish", weak: "Stockfish (weakened)", friend: "Friends" };
+/* 1.36.0: Home. accuracyOver: the reviewed games his accuracy is the mean of; openMs: the walk through the Library's door */
+export const HOME = { accuracyOver: 10, openMs: 420 };
 export const THEMES = [
   { id: "pounamu", name: "Pounamu" }, { id: "toroa", name: "Iwi Toroa" },
   { id: "totara", name: "Whakairo Tōtara" }, { id: "ahika", name: "Te Ahi Kā" },

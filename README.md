@@ -98,6 +98,12 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   in Me (it still asks when a queen would be stalemate, and always in Train); the opponents' own words during a game (`js/bottalk.js`); brass
   leaves when he wins, and the end's discs on the 3D board too; hold a square and slide to draw an arrow (v9.10). A game with a take-back is
   kept but not rated.
+- From Iron Ledger too (1.36.0): Home (`js/screens/home.js`, `css/home.css`): the Library's door across the top, a game that waits, his rating and the next man on the
+  Ladder, the day's three figures (openings due, puzzle rating, accuracy over his last ten reviewed games), the fighters over PLAY, Daily Training and My Games, four ways on,
+  his last game, a master's word a day. All of it is read from this phone. And the Library as it stands since v9.71 (`js/library3d.js`, `libplan.js`, `libprops.js`, `libcase.js`,
+  `img/library/`): walnut bookcases, broad leather books with their names across them, a fire and a window; the books are still his own games' (`js/mybook.js`). The pictures
+  were made for Iron Ledger with Blender after its developer's own pictures of the room. The photograph in the door is taken from this site's own room (`tools/door.py`, made-up
+  games). The door's lettering: UnifrakturMaguntia (SIL Open Font License), from Google Fonts. Check: `tools/home136_taps.py`
 - New here (1.30.0): Take back in Play the Computer, the screen kept on during a game (`js/awake.js`), and a copy of his games saved to a file
   and brought back (`js/backup.js`; it never holds the notification topics). Checks: `tools/board130_check.mjs`, `tools/board130_taps.py`.
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front

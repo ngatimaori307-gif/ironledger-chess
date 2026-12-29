@@ -11,7 +11,7 @@ import { confirmedKeys, ntfyState } from "../sendgames.js";
 import { summary as eyesSummary, EYES } from "../eyes.js";
 
 const ORDER = ["m3", "guard", "maia", "styled", "sf", "weak", "friend", "other"];
-export function render(v) {
+export function render(v, arg) {
   const all = games(), p = profile(all);
   const rating = p.rating == null ? `<div class="ilc-plate__rank">No rating yet</div><div class="ilc-card__line">Play the computer: every game against it counts.</div>`
     : `<div class="ilc-plate__fig">${p.rating}</div><div class="ilc-card__line">${p.low}–${p.high} (95 %) · from ${p.n} game${p.n === 1 ? "" : "s"}${p.provisional ? " · provisional: a few more games settle it" : ""}</div>`;
@@ -34,14 +34,14 @@ export function render(v) {
     ${kinds ? `<ul class="games pf-kinds">${kinds}</ul>` : `<p class="sub">No finished games yet.</p>`}
     <h2 class="overline">Eyes and glasses</h2>
     ${eyesCard()}
-    <h2 class="overline">Your games</h2>
+    <h2 class="overline" id="pf-games">Your games</h2>
     ${all.length ? `<p class="sub">Tap a game to replay it or copy it as PGN. This phone keeps your last ${GAMES_KEPT}.</p>
       ${sentLine()}
       <ul class="games">${all.map(row).join("")}</ul>` : ""}
   </section>`;
   const drawStyle = () => { v.querySelector("#ps").innerHTML = styleCard(evaluate(all, loadReport, settings.styleSide || null)); };
   v.querySelectorAll("input[name=ps-side]").forEach((r) => { r.onchange = () => { settings.styleSide = r.value; saveSettings(); drawStyle(); }; });
-  drawStyle();
+  drawStyle(); if (arg === "games") requestAnimationFrame(() => { const h = v.querySelector("#pf-games"); if (h) h.scrollIntoView(); });      // 1.36.0: Home → My Games
   if ((settings.vaultPins || []).length) import("./vault.js").then((m) => m.pinned(v.querySelector("#pf-pins"))).catch(() => {});      // 1.31.0: what he pinned in the Vault
   const nm = v.querySelector("#pf-name");
   nm.onchange = () => { settings.name = nm.value.trim(); saveSettings(); };

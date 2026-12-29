@@ -4,6 +4,8 @@ import fs from "node:fs";
 const rd = (p) => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8"); let bad = 0; const say = (ok, what, more = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}${more ? ` — ${more}` : ""}`); if (!ok) bad++; };
 const kept = {}; globalThis.localStorage = { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } };
 const have = new Set(fs.readdirSync(new URL("../img/rooms", import.meta.url)).map((n) => n.replace(".webp", ""))), emb = rd("js/emblems.js"), css = rd("css/rooms.css"), named = new Set(["shield-blank"]);
+/* 1.36.0: what the Library and Home take from the rooms' pictures */
+for (const m of rd("js/libprops.js").matchAll(/"rooms\/([a-z-]+)\.webp"/g)) named.add(m[1]); for (const n of JSON.parse(/THINGS = (\[[^\]]*\])/.exec(rd("js/libcase.js"))[1])) named.add(n); for (const m of rd("js/screens/home.js").matchAll(/img\/rooms\/([a-z-]+)\.webp/g)) named.add(m[1]);
 for (const t of [rd("js/screens/play.js"), rd("js/screens/train.js")]) for (const m of t.matchAll(/pic: "([\w-]+)"/g)) named.add(m[1]); for (const m of css.matchAll(/img\/rooms\/([\w-]+)\.webp/g)) named.add(m[1]);
 const heads = [...emb.slice(emb.indexOf("const HEAD_OF"), emb.indexOf("function headOf")).matchAll(/"?([\w/]+)"?: \["(\w+)", "([\w-]+)"\]/g)]; for (const h of heads) named.add(h[3]);
 say([...named].every((n) => have.has(n)) && [...have].every((n) => named.has(n)), "every picture named is shipped, and none is left over", `${have.size} pictures; ${[...named].filter((n) => !have.has(n)).concat([...have].filter((n) => !named.has(n))).join(", ")}`);
