@@ -14,7 +14,7 @@
    v8.62 (his word 30 Nov 20:16: "we could have all 5 fighters maybe switching between each other and fighting on the home page instead
    of just the two we have now"): after DUEL_ROUND exchanges the pair steps out and the next pair steps in. duelPairs() gives five pairs,
    his fighter against the computer first; every fighter fights twice in the five, once on each side, never against itself. */
-import { myFighter, warm, FIGHTER_KINDS } from "./fightart.js";
+import { myFighter, FIGHTER_KINDS } from "./fightart.js";
 
 const DUEL_VIEW_W = 320, DUEL_VIEW_H = 150;          // the scene's own units (the SVG scales to the tile's width)
 const DUEL_GROUND_Y = 138;                           // where the fighters' feet stand
@@ -48,9 +48,9 @@ function scene() {
   return `<svg class="dl-scene" viewBox="0 0 ${DUEL_VIEW_W} ${DUEL_VIEW_H}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Two of the fighters, squared up" xmlns="http://www.w3.org/2000/svg">
 </svg>`;
 }
-/* the stage's units → the canvas's CSS px (the SVG is "xMidYMax slice": scaled to cover, centred, its floor kept) */
+/* the stage's units → the canvas's CSS px: as large as both its width and its height allow, in the middle, on its floor */
 function placeDuel(w, h) {
-  const k = Math.max(w / DUEL_VIEW_W, h / DUEL_VIEW_H), ox = (w - DUEL_VIEW_W * k) / 2, oy = h - DUEL_VIEW_H * k;
+  const k = Math.min(w / DUEL_VIEW_W, h / DUEL_VIEW_H), ox = (w - DUEL_VIEW_W * k) / 2, oy = h - DUEL_VIEW_H * k;   // 1.35.0: whole on every window (on a wide one, or a phone on its side, their heads were cut off)
   return { left: ox + DUEL_YOU_X * k, right: ox + DUEL_BOT_X * k, ground: oy + DUEL_GROUND_Y * k, figH: DUEL_FIG_H * k };
 }
 let calm = () => false;                              // 1.22.0: set from the site's settings by mountDuel (Me → Moving pieces)
@@ -84,7 +84,7 @@ export function mountDuel(host, settings) {
     st.fit(); st.tick(0); st.draw();                                  // one still frame first (calm motion keeps just this)
     const run = () => { if (!box.isConnected) { st.stop(); document.removeEventListener("visibilitychange", run); return; } if (live()) { st.fit(); st.start(); } else st.stop(); };
     const swap = async () => {                                         // v8.62: the pair steps out, the next steps in
-      const next = (at + 1) % pairs.length; await warm(pairs[next]);
+      const next = (at + 1) % pairs.length;                             // 1.35.0: cast() reads the next two
       st.exit(); await st.after(TIMING.exit + 40); if (!box.isConnected) return;
       if (await st.cast(...pairs[next])) { at = next; box.dataset.pair = pairs[at].join("-"); }
       st.fit(); st.enter(); await st.after(TIMING.enter);
@@ -93,7 +93,7 @@ export function mountDuel(host, settings) {
       if (!box.isConnected) { st.stop(); return; }
       if (live() && !st.cues.length) {
         if (rounds >= DUEL_ROUND) { rounds = 0; try { await swap(); } catch { /* the same pair goes on */ } }
-        else { const m = pick(); exchange(st, m, m.by === "w"); rounds++; }
+        else { const m = { ...pick() }; await st.ready(m, m.by === "w"); if (!box.isConnected) return; exchange(st, m, m.by === "w"); rounds++; }
       }
       if (box.isConnected) timer = setTimeout(loop, DUEL_GAP_MS[0] + Math.random() * (DUEL_GAP_MS[1] - DUEL_GAP_MS[0]));
     };
@@ -101,7 +101,7 @@ export function mountDuel(host, settings) {
     box._run = run; run(); clearTimeout(timer); timer = setTimeout(loop, DUEL_GAP_MS[0]);
     document.addEventListener("visibilitychange", run);
   };
-  warm(duelPairs(me)[0]).then(go).catch(() => {});
+  go().catch(() => {});
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((ents) => { for (const e of ents) { seen = e.isIntersecting; svg.classList.toggle(DUEL_STILL_CLASS, !seen); if (box._run) box._run(); } });
     io.observe(svg); svg._dlObserver = io;

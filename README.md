@@ -112,9 +112,13 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   newspaper page. Home → The Library. Without WebGL, the same shelves as a list
 - From Iron Ledger too (1.23.0): Overtime in My mistakes (`js/overtime.js` = its fatigue.py, v8.47): once a session, when the last 4
   puzzles come slower and less right than his best 4 of the session, it says so with the counts and offers Stop for now / Keep going
-- From Iron Ledger too (1.22.0): the five fighters (`img/fighters/`, his son's own pictures, rigged by Iron Ledger's tools): they
-  come in at the top of the screen in every game when a piece is taken, a check is given, blocked or dodged; and on Home, a pair at a
-  time above Play the Computer. Me → Fighters in games / Your fighter (his own is the bearded brawler)
+- From Iron Ledger too (1.22.0; new in 1.35.0): the five fighters. They come in at the top of the screen in every game when a piece is taken, a check is
+  given, blocked or dodged; and on Home, a pair at a time above Play the Computer. Me → Fighters in games / Your fighter (his own is the old master).
+  Since 1.35.0 they are his son's own 3D characters (his pictures, made with Leonardo, and the 3D models he had made from them) with real moves
+  (Iron Ledger v9.72): fourteen each, filmed beforehand by Iron Ledger's tools/fighters3d (`img/fighters/`, played by `js/fightmoves.js`), so the
+  phone draws no second 3D scene. A move's pictures are fetched when it is first seen and kept offline (about 1.4 MB a fighter). The motion is Mixamo's
+  (Adobe), carried over to these characters and baked into the pictures; the clips themselves are not in this repository. The pictures are his.
+  Fixed on the way: on a phone turned sideways and on an iPad their heads were cut off on Home. Check: `tools/fighters135_taps.py`
 - (Until 1.31.0) From Iron Ledger too (1.21.0): the medallions as his son's own pictures (`img/emblems/`: brain, gear, knight, ladder, shield, swords;
   made by the developer of Iron Ledger, cut out and colour-matched by its tools/emblem_cutout.py; one gold rim, one palette)
 - Wood veneer photographs (CC0) from Poly Haven — `vendor/textures/`, see `vendor/textures/COPYING.md`

@@ -12,7 +12,7 @@ import { saveCopy, readCopy, bringBack, MAX_BYTES } from "../backup.js";
 const RELOAD_MS = 1800;                                  // long enough to read what came back
 import { SCENE_NAMES, SCENE_VOLUMES, fireside } from "../sound.js";
 import { THEMES as MATERIALS, taste } from "../soundthemes.js";      // 1.31.0: the board's sound by its material
-const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Bearded brawler"], ["ronin", "Headband"], ["shadow", "Masked"], ["mirror", "Dark gi"], ["android", "Android"]];   // 1.22.0: Iron Ledger's names
+const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Old master"], ["ronin", "Headband"], ["shadow", "Hooded assassin"], ["mirror", "Teal ninja"], ["android", "Robot"]];   // 1.35.0: Iron Ledger's names
 
 /* 1.30.0: a copy of his games saved to a file, and brought back (js/backup.js). What a file holds is said before anything is changed. */
 function wireCopy(v) {
