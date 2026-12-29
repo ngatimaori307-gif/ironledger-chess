@@ -1,4 +1,5 @@
 /* Me: the way to his Profile (rating, record, games), the look, sound, problem reports and what the app is built from. */
+import { mountInstall } from "../install.js";
 import { APP, THEMES, CAPTURE_FX, PACES } from "../config.js";
 import { CHOICES as COMMENTATOR, sample } from "../commentator.js";
 import { settings, saveSettings, games, ladder } from "../store.js";
@@ -11,7 +12,7 @@ import { saveCopy, readCopy, bringBack, MAX_BYTES } from "../backup.js";
 const RELOAD_MS = 1800;                                  // long enough to read what came back
 import { SCENE_NAMES, SCENE_VOLUMES, fireside } from "../sound.js";
 import { THEMES as MATERIALS, taste } from "../soundthemes.js";      // 1.31.0: the board's sound by its material
-const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Bearded brawler"], ["ronin", "Headband"], ["shadow", "Masked"], ["mirror", "Dark gi"], ["android", "Android"]];   // 1.22.0: Iron Ledger's names
+const FIGHTER_PICKS = [["auto", "Picked for you"], ["brawler", "Old master"], ["ronin", "Headband"], ["shadow", "Hooded assassin"], ["mirror", "Teal ninja"], ["android", "Robot"]];   // 1.35.0: Iron Ledger's names
 
 /* 1.30.0: a copy of his games saved to a file, and brought back (js/backup.js). What a file holds is said before anything is changed. */
 function wireCopy(v) {
@@ -78,9 +79,11 @@ export function render(v) {
     <div class="me-copy"><button type="button" class="ilc-btn" id="cp-save">Save a copy</button><button type="button" class="ilc-btn" id="cp-open">Bring a copy back</button>
       <input type="file" id="cp-file" accept=".json,application/json" hidden></div>
     <p class="ilc-card__line" id="cp-say" role="status"></p>
+    <div class="me-install" hidden></div>
     <h2 class="overline">About</h2>
     <p class="ilc-card__line">${APP.name} ${APP.version}. The sets are modern Māori art, his own designs. If something goes wrong, a short problem report (what happened, the phone's model and browser, the app's version) goes to the developer so it can be fixed. Chess engine: Stockfish 19 (GPL-3.0, <a href="https://github.com/official-stockfish/Stockfish">source</a>; in the browser by Stockfish.js). Opponents like people: Maia-3 (AGPL-3.0, <a href="https://github.com/CSSLab/maia3">source</a>) and Maia (GPL-3.0, <a href="https://github.com/CSSLab/maia-chess">source</a>), CSSLab, University of Toronto. Sounds: recordings from Moodist (Pixabay licence / CC0) and Kenney's RPG Audio (CC0) — <a href="vendor/sounds/CREDITS.md">list</a>. Boards and the other piece sets: Lichess and its artists, each under its own licence (<a href="vendor/lichess/COPYING.md">list</a>). Rules: chess.js. Connections: PeerJS. This app's own source: <a href="https://github.com/ngatimaori307-gif/ironledger-chess">ironledger-chess</a>.</p>
   </section>`;
+  mountInstall(v.querySelector(".me-install"), "kept");
   v.querySelector(".themes").onchange = (e) => { settings.theme = e.target.value; saveSettings(); applyTheme(); };
   const by = () => { const s = pieceSet(); v.querySelector("#set-by").textContent = `${s.name}: ${s.by ? "by " + s.by + " · " : ""}${s.licence}`; };
   by();

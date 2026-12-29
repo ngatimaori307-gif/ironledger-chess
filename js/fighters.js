@@ -92,7 +92,7 @@ function kinds(board, settings) {
 /* Board.set calls this for each move it animates (a game screen's board only). */
 export function onMove(board, { before, fen, last }, settings) {
   const run = runs.get(board) || { prev: null, fen: null, busy: false, queue: [] }; runs.set(board, run);
-  if (!run.warmed && !still(settings)) { const k = kinds(board, settings); run.warmed = warm([k.meKind, k.foeKind]); }   // both pictures decoded once, at the first move
+  if (!run.warmed && !still(settings)) { const k = kinds(board, settings); run.warmed = readied([k.meKind, k.foeKind]); }   // both fighters read once, at the first move
   if (run.fen !== before) run.prev = null;                    // a new game, a jump or a take-back: no "taking back" across it
   const r = readMove(before, fen, last, run.prev); run.prev = r || { by: before.split(" ")[1], taken: null, to: last && last.slice(2, 4) }; run.fen = fen;
   if (!r || still(settings) || !board.el.isConnected) return r;
@@ -101,12 +101,15 @@ export function onMove(board, { before, fen, last }, settings) {
   return r;
 }
 
+/* 1.35.0 (Iron Ledger v9.72): their moves, or the still pictures where those can't be read */
+const readied = (pair) => import("./fightmoves.js").then((m) => Promise.all(pair.map(m.loadMoves))).then((b) => (b.every(Boolean) ? b : warm(pair))).catch(() => warm(pair));
+
 async function next(board, run, settings) {
   const r = run.queue.shift(); if (!r) { run.busy = false; return; }
   if (!board.el.isConnected || !board.fight) { run.queue.length = 0; run.busy = false; return; }
   run.busy = true;
   const { meKind, foeKind, foeName } = kinds(board, settings), mine = r.by === board.fight.me(), meName = "You";
-  await (run.warmed || warm([meKind, foeKind]));               // decoded already after the first move: no wait in play
+  await (run.warmed || readied([meKind, foeKind]));            // read already after the first move: no wait in play
   const { Stage, exchange, TIMING } = await import("./fightrig.js");
   /* v8.57 (his 18:46: "after the opponent dodged the characters popped up in 3d but a few seconds later the screen flashed for a second"):
      the cause isn't known yet (his full test will say whether the 3D graphics were lost then). What is in the fight's hands: one pop, one
@@ -129,6 +132,7 @@ async function next(board, run, settings) {
     anim(hits, [{ opacity: 1, transform: "scale(1.6)" }, { opacity: 1, transform: "scale(1)" }, { opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1)" }], 900);
   };
   if (!(await stage.cast(meKind, foeKind))) { run.busy = false; return next(board, run, settings); }
+  await stage.ready(r, mine);                                  // 1.35.0: the sheets of the moves this exchange is made of
   const note = (what) => { if (window.ILDev && window.ILDev.trace) window.ILDev.trace("fight", `${r.event} ${what} (canvas ${stage.cv.width}×${stage.cv.height}${board.v3d ? ", 3D board" : ""})`); };
   stage.fit(); stage.speed = run.queue.length ? FAST : 1; stage.start(); note("shown");
   stage.enter(); anim(say, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "scale(1)" }], TIMING.enter * 0.6, 0, "forwards");

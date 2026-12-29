@@ -1,8 +1,8 @@
 # Iron Ledger Chess
 
 A chess game for the phone: play the computer at the level you choose — Stockfish, or Maia-3 and Maia, which play like people — climb The Ladder, or play a friend on another phone
-with an invite link. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and, on an iPhone, tap Share →
-Add to Home Screen to keep it as an app.
+with an invite link. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and keep it
+as an app: Home shows the taps for an iPhone, and one button on Android.
 
 The sets and colours are modern Māori art, designed by the developer of Iron Ledger.
 
@@ -83,6 +83,8 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   it was thrown away without a word). A tap on a rating chose the man standing in front of it for 30 of the 61 opponents: now each rating is its own man's
 - Every drop-down (Me, Engine Duel, Blindfold, the clock under the map) is a finger high, in the look's colours and in letters an iPhone doesn't zoom in on (1.32.0);
   no page is wider than a small phone. Checks: `tools/rooms_check.mjs`, `tools/rooms132_taps.py`
+- New here (1.34.0): Home and Me show how the app gets its place on the Home Screen (`js/install.js`). On an iPhone and an iPad the taps one by one, as Safari has them since iOS 26 (Share is behind the three dots); on Android one button, which asks
+  the browser's own question. "Not now" puts it away on Home, Me keeps it, and opened from the Home Screen it is gone. `tools/install134_taps.py`
 - From Iron Ledger too (1.33.0): the Hall of Legends (v9.58, `js/greats.js`, `js/greats-data.js`, `js/screens/legends.js`, `vendor/greats/`, Play → Hall of Legends): 127 great players in six ages as opponents, each measured on the games he
   really played (257,710 of them; PGN Mentor's collections and The Week in Chess by Mark Crowther): his own openings as often as he chose them, then his own choice among Stockfish's best moves by thirty-six habits. His plinth says where he
   stands out among them all, how he opened, his titles. At his own strength, at yours, or at any level from 800 to 2400. A likeness: a saved game calls him a simulation, and he is given no invented words. `tools/greats_pack.py` packs them from Iron Ledger's own files;
@@ -96,6 +98,12 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   in Me (it still asks when a queen would be stalemate, and always in Train); the opponents' own words during a game (`js/bottalk.js`); brass
   leaves when he wins, and the end's discs on the 3D board too; hold a square and slide to draw an arrow (v9.10). A game with a take-back is
   kept but not rated.
+- From Iron Ledger too (1.36.0): Home (`js/screens/home.js`, `css/home.css`): the Library's door across the top, a game that waits, his rating and the next man on the
+  Ladder, the day's three figures (openings due, puzzle rating, accuracy over his last ten reviewed games), the fighters over PLAY, Daily Training and My Games, four ways on,
+  his last game, a master's word a day. All of it is read from this phone. And the Library as it stands since v9.71 (`js/library3d.js`, `libplan.js`, `libprops.js`, `libcase.js`,
+  `img/library/`): walnut bookcases, broad leather books with their names across them, a fire and a window; the books are still his own games' (`js/mybook.js`). The pictures
+  were made for Iron Ledger with Blender after its developer's own pictures of the room. The photograph in the door is taken from this site's own room (`tools/door.py`, made-up
+  games). The door's lettering: UnifrakturMaguntia (SIL Open Font License), from Google Fonts. Check: `tools/home136_taps.py`
 - New here (1.30.0): Take back in Play the Computer, the screen kept on during a game (`js/awake.js`), and a copy of his games saved to a file
   and brought back (`js/backup.js`; it never holds the notification topics). Checks: `tools/board130_check.mjs`, `tools/board130_taps.py`.
 - 1.28.0: a new version is used on the first opening after it is published: the page also looks for one when it comes back to the front
@@ -110,9 +118,13 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   newspaper page. Home → The Library. Without WebGL, the same shelves as a list
 - From Iron Ledger too (1.23.0): Overtime in My mistakes (`js/overtime.js` = its fatigue.py, v8.47): once a session, when the last 4
   puzzles come slower and less right than his best 4 of the session, it says so with the counts and offers Stop for now / Keep going
-- From Iron Ledger too (1.22.0): the five fighters (`img/fighters/`, his son's own pictures, rigged by Iron Ledger's tools): they
-  come in at the top of the screen in every game when a piece is taken, a check is given, blocked or dodged; and on Home, a pair at a
-  time above Play the Computer. Me → Fighters in games / Your fighter (his own is the bearded brawler)
+- From Iron Ledger too (1.22.0; new in 1.35.0): the five fighters. They come in at the top of the screen in every game when a piece is taken, a check is
+  given, blocked or dodged; and on Home, a pair at a time above Play the Computer. Me → Fighters in games / Your fighter (his own is the old master).
+  Since 1.35.0 they are his son's own 3D characters (his pictures, made with Leonardo, and the 3D models he had made from them) with real moves
+  (Iron Ledger v9.72): fourteen each, filmed beforehand by Iron Ledger's tools/fighters3d (`img/fighters/`, played by `js/fightmoves.js`), so the
+  phone draws no second 3D scene. A move's pictures are fetched when it is first seen and kept offline (about 1.4 MB a fighter). The motion is Mixamo's
+  (Adobe), carried over to these characters and baked into the pictures; the clips themselves are not in this repository. The pictures are his.
+  Fixed on the way: on a phone turned sideways and on an iPad their heads were cut off on Home. Check: `tools/fighters135_taps.py`
 - (Until 1.31.0) From Iron Ledger too (1.21.0): the medallions as his son's own pictures (`img/emblems/`: brain, gear, knight, ladder, shield, swords;
   made by the developer of Iron Ledger, cut out and colour-matched by its tools/emblem_cutout.py; one gold rim, one palette)
 - Wood veneer photographs (CC0) from Poly Haven — `vendor/textures/`, see `vendor/textures/COPYING.md`

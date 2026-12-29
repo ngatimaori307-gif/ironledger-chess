@@ -1,143 +1,101 @@
-/* v8.66 — the library's things (his word 1 Dec 00:16: "with the 3d library on home page can we make it even more realistic and stylised like
-   our avatars"). The room library3d.js builds had cases, a fire, a desk and a window; this adds what makes it a library someone reads in, in
-   the same stylised hand as the 3D room's things (roomprops.js): a round Persian rug under the desk, a wing-back leather armchair turned to
-   the fire, a rolling ladder against a bookcase, gilt lines along every cornice and plinth, a brass sconce between each pair of cases with
-   its candle glow, a globe on a stand by the desk, books stacked on the floor, and sparks rising from the fire. Low-poly shapes with the
-   light painted in (unlit materials, as the rest of the room: no lights, no shadows), so the Adreno 610 pays almost nothing; the sparks and
-   the candle glows move only with the room's life (not calm, not safe), at the room's own frame rate. Drawn for Iron Ledger; nothing copied. */
+/* 1.36.0 — from Iron Ledger v9.71 (his son's app). */
+/* v8.66 — the library's things (his word 1 Dec 00:16: "with the 3d library on home page can we make it even more realistic and stylised like our avatars"): what makes the room library3d.js builds a library someone reads in.
+   v9.71 (his three pictures of the room, 27 Dec 15:46): they were built of boxes with their light painted on; beside the bookcases made after his pictures they are pictures now too, modelled and lit where the app is made (tools/rooms3d/hearthside.py), each
+   on one plain shape that faces him: a hearth with a chimney-piece in the cases' walnut and real flames in it, a tall window behind red curtains with the sky of the hour in its panes, a wing chair turned to the fire, a globe, candles on the wall between two
+   bookcases, a ladder on its brass rail, a leather-topped desk, a round rug. They come after the bookcases, so the room is there at once. Unlit, no lights, no shadows: the Adreno 610 pays almost nothing; the flames, the sparks and the glows move only with the
+   room's life (not calm, not safe), at the room's own frame rate. */
 import * as THREE from "../vendor/three/three.module.min.js";
 import { PLAN, casePlace } from "./libplan.js";
+import { picture } from "./libcase.js";
 
 export const LIBPROPS = {
   maxTriangles: 5000,                                 // the whole set's budget (t_v866 counts it)
-  rug: { r: 1.55, px: 512, ring: ["#5E1A1A", "#7B2A1E", "#1E2C4A", "#C9A24D", "#5E1A1A", "#2A3B5C", "#8E3324", "#E2C46E"], fringe: "#D8C7A0" },
-  chair: { leather: "#5B1F1A", dark: "#3A120F", shine: "#8A3A2E", wood: "#2A1810", seat: 0.46, w: 0.86, d: 0.82, back: 1.15 },
-  ladder: { h: 3.6, w: 0.5, rungs: 9, lean: 0.17, wood: "#6B4426", brass: "#B08A3E" },
+  rug: { r: 1.55, tint: 0xA89C90 },
+  ladder: { h: 4.56, w: 0.56, rungs: 11, lean: 0.155, beside: 0.02, wood: "#6B4426", brass: "#7E5E2B", shine: "#D8B56A" },      // beside: how far its middle stands from the bookcase's end
   gilt: { colour: "#C9A24D", h: 0.022 },
-  sconce: { y: 4.55, plate: "#8E6924", glow: 0xFFC27A, size: 0.9, flicker: [0.55, 0.85] },
-  globe: { r: 0.24, sea: "#2C4B5E", land: "#B79A5E", stand: "#3D2416", brass: "#B08A3E", px: 256 },
-  stacks: [["#5A1E1E", "#1F3D2B", "#3A2416"], ["#1E2A44", "#6B2A18", "#174A33", "#3B1F3A"]],
-  sparks: { count: 7, rise: 0.9, size: 0.06, colour: 0xFFB04A },
-  place: { chair: 0.86, globeAt: -0.55, globe: 0.74 },   // along the wall (a case-step from the middle), and how far in from it: out of the views of the cases
+  hearth: { w: 3.0, h: 4.3, before: 0.42, glow: [2.7, 1.9, 0.62], flames: [[-0.24, 0.20, 0.44, 0.66, 0], [0.22, 0.20, 0.46, 0.72, 5], [0.0, 0.24, 0.56, 0.92, 9]] },      // before: how far before the round wall; a flame: x, its foot, width, height, which picture it starts with
+  flame: { frames: 14, every: 1 },                    // app/rooms/flame.png, the torches' own: its pictures side by side; one more each beat of the room
+  window: { w: 2.9, h: 3.9, up: 0.35, before: 0.36, pane: [1.70, 2.28, 2.06], round: 0.373 },      // up: its foot above the floor; pane: the sky's width, height and middle; round: how much of that height is the round head
+  chair: { w: 1.30, h: 1.416, at: 0.62, in: 0.80 },   // at: along the wall from the hearth, in bookcase steps; in: how far out from the middle of the room (share of the wall)
+  globe: { size: 1.02, foot: 0.047, at: -0.54, in: 0.70 },
+  sconce: { size: 0.62, y: 3.35, glow: 0xFFB566, wide: 1.15, flicker: [0.50, 0.80] },
+  stack: { size: 0.66, foot: 0.047, x: -0.86, z: 0.12 },   // books on the floor beside the chair
+  sparks: { count: 7, rise: 0.9, size: 0.05, colour: 0xFFB04A },
 };
+export const EDGE = 0.3;                                 // a picture's points fainter than this aren't drawn: they would hide what stands behind them
+const THINGS = { hearth: "library/hearth.webp", window: "library/window.webp", chair: "library/chair.webp", sconce: "library/sconce.webp", desk: "library/desk.webp", rug: "library/rug.webp", globe: "rooms/globe.webp", stack: "rooms/stack.webp", flame: "rooms/flame.webp" };
 
-function canvasTex(w, h, paint) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-function rugTex() {                                   // concentric bands, a medallion, a lozenge border; light from the lamp painted on
-  const R = LIBPROPS.rug;
-  return canvasTex(R.px, R.px, (g, w) => {
-    const c = w / 2, bands = R.ring.length;
-    for (let i = 0; i < bands; i++) { g.fillStyle = R.ring[i]; g.beginPath(); g.arc(c, c, c * (1 - i / (bands + 1)), 0, 7); g.fill(); }
-    g.strokeStyle = R.ring[3]; g.lineWidth = 3;
-    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, r1 = c * 0.86, r2 = c * 0.74;   // the border's lozenges
-      g.beginPath(); g.moveTo(c + r1 * Math.cos(a), c + r1 * Math.sin(a)); g.lineTo(c + (r1 + r2) / 2 * Math.cos(a + 0.13), c + (r1 + r2) / 2 * Math.sin(a + 0.13));
-      g.lineTo(c + r2 * Math.cos(a), c + r2 * Math.sin(a)); g.lineTo(c + (r1 + r2) / 2 * Math.cos(a - 0.13), c + (r1 + r2) / 2 * Math.sin(a - 0.13)); g.closePath(); g.stroke(); }
-    g.fillStyle = R.ring[7]; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.ellipse(c + c * 0.3 * Math.cos(a), c + c * 0.3 * Math.sin(a), c * 0.09, c * 0.035, a, 0, 7); g.fill(); }
-    const lamp = g.createRadialGradient(c * 1.15, c * 0.8, 0, c * 1.15, c * 0.8, c); lamp.addColorStop(0, "rgba(255,214,150,.28)"); lamp.addColorStop(1, "rgba(255,214,150,0)");
-    g.fillStyle = lamp; g.fillRect(0, 0, w, w);
-    const edge = g.createRadialGradient(c, c, c * 0.6, c, c, c); edge.addColorStop(0, "rgba(0,0,0,0)"); edge.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = edge; g.fillRect(0, 0, w, w);
-  });
-}
-function leatherTex() {                               // buttoned (tufted) leather: diamonds of creases, a button at each crossing, a sheen
-  const C = LIBPROPS.chair;
-  return canvasTex(256, 256, (g, w, h) => {
-    const v = g.createLinearGradient(0, 0, w, h); v.addColorStop(0, C.shine); v.addColorStop(0.45, C.leather); v.addColorStop(1, C.dark); g.fillStyle = v; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 2; const s = 42;
-    for (let k = -h; k < w + h; k += s) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + h, h); g.stroke(); g.beginPath(); g.moveTo(k, h); g.lineTo(k + h, 0); g.stroke(); }
-    g.fillStyle = "rgba(0,0,0,.55)"; for (let y = 0; y <= h; y += s / 2) for (let x = ((y / (s / 2)) % 2) * s / 2; x <= w; x += s) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
-  });
-}
-function globeTex() {                                 // an old map: sea, blotted continents, gold meridians
-  const G = LIBPROPS.globe;
-  return canvasTex(G.px * 2, G.px, (g, w, h) => {
-    g.fillStyle = G.sea; g.fillRect(0, 0, w, h); g.fillStyle = G.land;
-    const blobs = [[0.18, 0.35, 0.09, 0.16], [0.24, 0.62, 0.05, 0.13], [0.5, 0.3, 0.07, 0.1], [0.53, 0.58, 0.06, 0.15], [0.72, 0.33, 0.14, 0.12], [0.82, 0.7, 0.05, 0.06]];
-    for (const [x, y, rx, ry] of blobs) { g.beginPath(); g.ellipse(x * w, y * h, rx * w, ry * h, 0.4, 0, 7); g.fill(); }
-    g.strokeStyle = "rgba(226,196,110,.55)"; g.lineWidth = 1.5; for (let k = 1; k < 12; k++) { g.beginPath(); g.moveTo(k * w / 12, 0); g.lineTo(k * w / 12, h); g.stroke(); }
-    for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(0, k * h / 6); g.lineTo(w, k * h / 6); g.stroke(); }
-    const shade = g.createLinearGradient(0, 0, w, 0); shade.addColorStop(0, "rgba(0,0,0,.35)"); shade.addColorStop(0.5, "rgba(255,230,180,.12)"); shade.addColorStop(1, "rgba(0,0,0,.35)");
-    g.fillStyle = shade; g.fillRect(0, 0, w, h);
-  });
-}
-
-/* room: what library3d.js shares — scene, box(w,h,d,x,y,z,mat,parent), mesh(geo,mat,parent), basic(opts, tint), keep(x), plane,
-   glowTex (a soft round light), n (bookcases), side(k) (a place on the wall), SIDE, desk (PLAN.desk), alive.
-   Returns { tick(t), mood(L), triangles }. */
+/* room: what library3d.js shares — scene, box(w,h,d,x,y,z,mat,parent), mesh(geo,mat,parent), basic(opts, tint), keep(x), photo(picture, settings) → a texture, tint(mat) (the room's light on something that came late), later(promise), here() (is the room still there),
+   plane, glowTex (a soft round light), n (bookcases), side(k, before) (a place on the wall), SIDE, desk (PLAN.desk), alive, camera, carved, ladder.
+   Returns { tick(t), mood(L), sky(texture), triangles, things }. */
 export function addLibProps(room) {
-  const { scene, box, mesh, basic, keep, plane, glowTex, n, side, SIDE, alive } = room, D = PLAN.desk, C = PLAN.case;
-  const glows = [], sparks = []; let tris = 0;
-  const count = (geo) => { const g = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3; return g; };
+  const { scene, box, mesh, basic, keep, photo, plane, glowTex, n, side, SIDE, alive } = room, D = PLAN.desk, C = PLAN.case, P_ = LIBPROPS;
+  const glows = [], sparks = [], flames = [], things = []; let tris = 0;      // things: which pictures have come (a check names a missing one)
+  const count = (geo) => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   const add = (m) => { tris += count(m.geometry); return m; };
   const boxT = (...a) => add(box(...a));
   const additive = (colour, opacity) => { const m = new THREE.MeshBasicMaterial({ map: glowTex, color: colour, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); keep(m); return m; };
-  // ---- the rug, under the desk
-  const rug = add(mesh(keep(new THREE.CircleGeometry(LIBPROPS.rug.r, 40)), basic({ map: keep(rugTex()), color: 0xFFFFFF })));
-  rug.rotation.x = -Math.PI / 2; rug.position.set(D.x, 0.004, D.z + 0.2);
-  const fringe = add(mesh(keep(new THREE.RingGeometry(LIBPROPS.rug.r, LIBPROPS.rug.r + 0.05, 40)), basic({ color: LIBPROPS.rug.fringe })));
-  fringe.rotation.x = -Math.PI / 2; fringe.position.set(D.x, 0.003, D.z + 0.2);
-  // ---- gilt lines on every case: along the cornice and the plinth
-  const gilt = basic({ color: LIBPROPS.gilt.colour }), Gh = LIBPROPS.gilt.h;
-  for (let k = 0; k < n; k++) {
+  const at = (g, W, dy = 0) => { g.position.set(W.x, dy, W.z); g.rotation.y = W.turn; scene.add(g); return g; };
+  /* a thing: its picture on a plain shape w × h, its foot on the ground of `parent`, when it has come */
+  const thing = (name, w, h, x, foot, z, parent, set = {}, done) => room.later(picture(THINGS[name]).then((im) => { if (!im || !room.here()) return; const m = add(mesh(plane, basic({ map: photo(im), color: 0xFFFFFF, transparent: true, alphaTest: EDGE, ...set }), parent)); m.scale.set(w, h, 1); m.position.set(x, foot + Math.abs(h) / 2, z); m.renderOrder = 1; things.push(name); if (done) done(m); room.tint(m.material); }));
+  // ---- the rug under the desk, the desk's leather
+  const flat = (name, geo, w, d, y, z, colour) => room.later(picture(THINGS[name]).then((im) => { if (!im || !room.here()) return; const m = add(mesh(geo, basic({ map: photo(im), color: colour, transparent: name === "rug" }))); m.scale.set(w, d, 1); m.rotation.x = -Math.PI / 2; m.position.set(D.x, y, z); things.push(name); room.tint(m.material); }));
+  flat("rug", plane, 2 * P_.rug.r, 2 * P_.rug.r, 0.004, D.z + 0.2, P_.rug.tint); flat("desk", plane, D.w, D.d, D.h + 0.0015, D.z, 0xFFFFFF);
+  // ---- gilt lines on every case: along the cornice and the plinth (v9.71: not on a carved one, which has its own)
+  const gilt = basic({ color: P_.gilt.colour }), Gh = P_.gilt.h;
+  if (!room.carved) for (let k = 0; k < n; k++) {
     const P = casePlace(k, n), g = new THREE.Group(); g.position.set(P.x, 0, P.z); g.rotation.y = P.turn; scene.add(g);
     boxT(C.w + 0.13, Gh, 0.01, 0, C.h - C.top + Gh, C.d / 2 + 0.065, gilt, g);
     boxT(C.w + 0.13, Gh, 0.01, 0, C.h - Gh / 2, C.d / 2 + 0.065, gilt, g);
     boxT(C.w, Gh, 0.01, 0, C.base - Gh / 2, C.d / 2 + 0.006, gilt, g);
   }
-  // ---- a sconce between each pair of cases, its candle glow on the wall
-  const S = LIBPROPS.sconce, plateM = basic({ color: S.plate }), candleM = basic({ color: 0xEFE2C2 });
+  // ---- candles on the wall between each pair of cases
+  const S = P_.sconce;
   for (let k = 0; k < n - 1; k++) {
-    const W = side(k + 0.5), g = new THREE.Group(); g.position.set(W.x, 0, W.z); g.rotation.y = W.turn; scene.add(g);
-    boxT(0.12, 0.3, 0.03, 0, S.y, 0.02, plateM, g); boxT(0.05, 0.05, 0.16, 0, S.y - 0.06, 0.1, plateM, g);
-    boxT(0.035, 0.14, 0.035, 0, S.y + 0.04, 0.17, candleM, g);
-    const gl = add(mesh(plane, additive(S.glow, S.flicker[1]), g)); gl.scale.set(S.size, S.size * 1.2, 1); gl.position.set(0, S.y + 0.12, 0.19); gl.userData.phase = k * 1.7; glows.push(gl);
+    const g = at(new THREE.Group(), side(k + 0.5, 0.05)); thing("sconce", S.size, S.size, 0, S.y, 0, g);
+    const gl = add(mesh(plane, additive(S.glow, S.flicker[1]), g)); gl.scale.set(S.wide, S.wide, 1); gl.position.set(0, S.y + S.size * 0.82, 0.02); gl.userData.phase = k * 1.7; glows.push(gl);
   }
-  // ---- the armchair, turned to the fire
-  const Ch = LIBPROPS.chair, leather = basic({ map: keep(leatherTex()), color: 0xFFFFFF }), legs = basic({ color: Ch.wood });
-  const F = side(-SIDE + 0.55), chair = new THREE.Group(); chair.position.set(F.x * LIBPROPS.place.chair, 0, F.z * LIBPROPS.place.chair); chair.rotation.y = F.turn + Math.PI * 0.82; scene.add(chair);
-  boxT(Ch.w, 0.2, Ch.d, 0, Ch.seat, 0, leather, chair);                                         // seat cushion
-  boxT(Ch.w, Ch.back, 0.16, 0, Ch.seat + Ch.back / 2, -Ch.d / 2 + 0.08, leather, chair);         // back
-  for (const sx of [-1, 1]) {
-    boxT(0.14, 0.32, Ch.d, sx * (Ch.w / 2 - 0.07), Ch.seat + 0.16, 0, leather, chair);           // arms
-    boxT(0.2, 0.5, 0.14, sx * (Ch.w / 2 - 0.1), Ch.seat + Ch.back - 0.3, -Ch.d / 2 + 0.16, leather, chair);   // the wings
-    for (const sz of [-1, 1]) boxT(0.06, Ch.seat - 0.1, 0.06, sx * (Ch.w / 2 - 0.08), (Ch.seat - 0.1) / 2, sz * (Ch.d / 2 - 0.08), legs, chair);
-  }
-  boxT(Ch.w - 0.04, 0.12, Ch.d - 0.04, 0, Ch.seat - 0.1, 0, basic({ color: Ch.dark }), chair);   // the skirt under the cushion
-  // ---- the rolling ladder, against the last case
-  const L = LIBPROPS.ladder, lk = Math.max(0, n - 2), P = casePlace(lk, n), lad = new THREE.Group();
+  /* ---- the rolling ladder, at the last bookcase but one. v9.52 (his picture 26 Dec 01:22): it stood in front of the books, over a
+     third of their titles; now it stands at the bookcase's end (v9.71: leaning on it, as in his picture), clear of the names */
+  const L = P_.ladder, lk = Math.max(0, n - 2), P = casePlace(lk, n), lad = new THREE.Group();
   lad.position.set(P.x, 0, P.z); lad.rotation.y = P.turn; scene.add(lad);
-  const rail = new THREE.Group(); rail.position.set(C.w * 0.28, 0, C.d / 2 + 0.75); rail.rotation.x = -L.lean; lad.add(rail);
-  const ladM = basic({ color: L.wood }), brassM = basic({ color: L.brass });
-  for (const sx of [-1, 1]) boxT(0.05, L.h, 0.05, sx * L.w / 2, L.h / 2, 0, ladM, rail);
-  for (let r = 1; r <= L.rungs; r++) boxT(L.w, 0.035, 0.06, 0, r * L.h / (L.rungs + 1), 0, ladM, rail);
-  for (const sx of [-1, 1]) boxT(0.07, 0.07, 0.07, sx * L.w / 2, 0.035, 0, brassM, rail);       // the wheels
-  boxT(C.w * 0.9, 0.03, 0.03, 0, C.h - C.top - 0.05, C.d / 2 + 0.1, brassM, lad);              // the brass rail it hangs from
-  // ---- a globe on a stand by the desk
-  const Gb = LIBPROPS.globe, GW = side(LIBPROPS.place.globeAt), globe = new THREE.Group(); globe.position.set(GW.x * LIBPROPS.place.globe, 0, GW.z * LIBPROPS.place.globe); scene.add(globe);
-  boxT(0.05, 0.62, 0.05, 0, 0.31, 0, basic({ color: Gb.stand }), globe);
-  for (const a of [0, 2.1, 4.2]) { const f = boxT(0.32, 0.03, 0.05, 0.13 * Math.cos(a), 0.03, 0.13 * Math.sin(a), basic({ color: Gb.stand }), globe); f.rotation.y = -a; }
-  const ball = add(mesh(keep(new THREE.SphereGeometry(Gb.r, 20, 14)), basic({ map: keep(globeTex()), color: 0xFFFFFF }), globe)); ball.position.y = 0.62 + Gb.r; ball.rotation.z = 0.41;
-  const mer = add(mesh(keep(new THREE.TorusGeometry(Gb.r + 0.025, 0.01, 6, 32)), basic({ color: Gb.brass }), globe)); mer.position.y = ball.position.y; mer.rotation.z = 0.41;
-  // ---- books stacked on the floor beside the desk and by the chair
-  LIBPROPS.stacks.forEach((cols, s) => {
-    const base = s ? [chair.position.x + 0.7, chair.position.z + 0.3] : [D.x + D.w / 2 + 0.35, D.z + 0.1];
-    cols.forEach((c, i) => { const b = boxT(0.38 - i * 0.03, 0.07, 0.27 - i * 0.015, base[0], 0.035 + i * 0.07, base[1], basic({ color: c })); b.rotation.y = (i % 2 ? 0.25 : -0.12) + s; });
-  });
-  // ---- sparks rising from the fire (only with the room's life)
-  const Fp = side(-SIDE), Sp = LIBPROPS.sparks;
-  if (alive) for (let i = 0; i < Sp.count; i++) {
-    const m = add(mesh(plane, additive(Sp.colour, 0))); m.scale.set(Sp.size, Sp.size, 1); m.userData = { phase: i / Sp.count, dx: (i % 3 - 1) * 0.18 }; sparks.push(m);
+  const rail = new THREE.Group(); rail.position.set(C.w / 2 + L.beside, 0, C.d / 2 + 0.12 + L.h * Math.sin(L.lean)); rail.rotation.x = -L.lean; lad.add(rail);
+  if (room.ladder) { const m = add(mesh(plane, basic({ map: room.ladder, color: 0xFFFFFF, transparent: true, alphaTest: EDGE, side: THREE.DoubleSide }), rail)); m.scale.set(L.w + 0.04, L.h + 0.04, 1); m.position.y = L.h / 2; m.renderOrder = 4; }
+  else {
+    const ladM = basic({ color: L.wood }); for (const sx of [-1, 1]) boxT(0.05, L.h, 0.05, sx * L.w / 2, L.h / 2, 0, ladM, rail);
+    for (let r = 1; r <= L.rungs; r++) boxT(L.w, 0.035, 0.06, 0, r * L.h / (L.rungs + 1), 0, ladM, rail);
   }
-  const fireAt = new THREE.Vector3(Fp.x * 0.97, 0.55, Fp.z * 0.97);
+  const y0 = C.h - C.top / 2, z0 = C.d / 2 + 0.15; boxT(C.w * 0.96, 0.030, 0.02, 0, y0, z0, basic({ color: L.brass }), lad); boxT(C.w * 0.96, 0.008, 0.02, 0, y0 + 0.006, z0 + 0.002, basic({ color: L.shine }), lad);      // the brass rail it hangs from, the light along it
+  // ---- the hearth, its flames, the glow before it
+  const H = P_.hearth, hg = at(new THREE.Group(), side(-SIDE, H.before)); thing("hearth", H.w, H.h, 0, 0, 0, hg);
+  room.later(picture(THINGS.flame).then((im) => { if (!im || !room.here()) return;
+    for (const [x, foot, w, h, first] of H.flames) { const t = photo(im); t.repeat.set(1 / P_.flame.frames, 1); const m = add(mesh(plane, basic({ map: t, color: 0xFFFFFF, transparent: true, depthWrite: false }, false), hg)); m.scale.set(w, h, 1); m.position.set(x, foot + h / 2, 0.03 + flames.length * 0.012); m.renderOrder = 2; m.userData = { at: first, t }; t.offset.x = first / P_.flame.frames; flames.push(m); }
+    things.push("flame");
+    burn(); }));
+  const embers = add(mesh(plane, additive(0xFF7A28, 0.5), hg)); embers.scale.set(H.glow[0], H.glow[1], 1); embers.position.set(0, H.glow[2], 0.10); embers.renderOrder = 3;
+  // ---- the window: curtains and frame; the sky is laid behind its panes by sky()
+  const W = P_.window, wg = at(new THREE.Group(), side(n - 1 + SIDE, W.before), W.up); thing("window", W.w, W.h, 0, 0, 0, wg);
+  const pane = add(mesh(plane, basic({ color: 0xFFFFFF, transparent: true }), wg)); pane.scale.set(W.pane[0], W.pane[1], 1); pane.position.set(0, W.pane[2], -0.03);
+  // ---- the wing chair, turned to the fire; the globe by the desk; books on the floor by the chair
+  const Ch = P_.chair, cw = side(-SIDE + Ch.at), cg = new THREE.Group(); cg.position.set(cw.x * Ch.in, 0, cw.z * Ch.in); cg.rotation.y = cw.turn; scene.add(cg); thing("chair", -Ch.w, Ch.h, 0, 0, 0, cg, { side: THREE.DoubleSide });
+  const Gb = P_.globe, gw = side(Gb.at), gg = new THREE.Group(); gg.position.set(gw.x * Gb.in, 0, gw.z * Gb.in); gg.rotation.y = gw.turn; scene.add(gg); thing("globe", Gb.size, Gb.size, 0, -Gb.size * Gb.foot, 0, gg);
+  const St = P_.stack; thing("stack", St.size, St.size, St.x, -St.size * St.foot, St.z, cg);
+  // ---- sparks rising from the fire (only with the room's life)
+  const Sp = P_.sparks;
+  if (alive) for (let i = 0; i < Sp.count; i++) {
+    const m = add(mesh(plane, additive(Sp.colour, 0), hg)); m.scale.set(Sp.size, Sp.size, 1); m.position.z = 0.12; m.renderOrder = 4; m.userData = { phase: i / Sp.count, dx: (i % 3 - 1) * 0.18 }; sparks.push(m);
+  }
   let fireOn = 1;
+  const burn = () => { for (const f of flames) { f.visible = fireOn > 0.3; f.material.opacity = Math.min(1, 0.25 + 0.9 * fireOn); } };
   return {
-    triangles: tris,
-    mood(Lm) { fireOn = Lm.fire; for (const g of glows) g.material.opacity = S.flicker[1] * (0.6 + 0.4 * Lm.fire); },
+    get triangles() { return tris; }, things,
+    mood(Lm) { fireOn = Lm.fire; embers.material.opacity = 0.62 * Lm.fire; burn(); for (const g of glows) g.material.opacity = S.flicker[1] * (0.6 + 0.4 * Lm.fire); },
+    sky(t) { pane.material.map = t; pane.material.needsUpdate = true; },
     tick(t) {
       for (const g of glows) g.material.opacity = (S.flicker[0] + (S.flicker[1] - S.flicker[0]) * (0.5 + 0.5 * Math.sin(t * 5.3 + g.userData.phase) * Math.sin(t * 2.2 + g.userData.phase))) * (0.6 + 0.4 * fireOn);
-      for (const s of sparks) { const k = (t * 0.35 + s.userData.phase) % 1; s.position.set(fireAt.x + s.userData.dx + 0.08 * Math.sin(t * 3 + s.userData.phase * 9), fireAt.y + k * Sp.rise, fireAt.z);
-        s.material.opacity = fireOn > 0.3 ? (1 - k) * 0.9 : 0; s.quaternion.copy(room.camera.quaternion); }
+      if (fireOn > 0.3) for (const f of flames) { f.userData.at = (f.userData.at + P_.flame.every) % P_.flame.frames; f.userData.t.offset.x = f.userData.at / P_.flame.frames; }
+      embers.material.opacity = 0.62 * fireOn * (0.85 + 0.15 * Math.sin(t * 7.3) * Math.sin(t * 3.1));
+      for (const s of sparks) { const k = (t * 0.35 + s.userData.phase) % 1; s.position.x = s.userData.dx + 0.08 * Math.sin(t * 3 + s.userData.phase * 9); s.position.y = 0.45 + k * Sp.rise; s.material.opacity = fireOn > 0.3 ? (1 - k) * 0.9 : 0; }
     },
   };
 }

@@ -164,19 +164,27 @@ export class Stage {
       for (const f of [this.L, this.R]) { for (const s of f.springs()) s.snap(0); f.flash = 0; f.alpha = 0; f.fade = null; f.ghost = 0; if (f.setPose) { f.limp = false; f.act("guard"); f.setPose("guard", true); } }
       return true;
     }
-    /* v8.58: his jointed puppets (fightpuppet.js) where their parts can be read; the single picture otherwise */
-    let P = null; try { P = await import("./fightpuppet.js"); } catch { /* the pictures, as v8.56 */ }
-    const one = async (kind, side) => {
-      const d = P ? await P.loadPuppet(kind) : null;
-      if (d) return new P.Puppet(kind, side, d);
+    /* v9.72: his own 3D characters with real moves (fightmoves.js); the single picture of each where theirs can't be read, for both alike */
+    let P = null; try { P = await import("./fightmoves.js"); } catch { /* the pictures, as v8.56 */ }
+    const books = P ? await Promise.all([P.loadMoves(leftKind), P.loadMoves(rightKind)]) : [], filmed = books.length === 2 && books.every(Boolean);
+    this.moves = filmed ? P : null; this.next = null; if (filmed) await P.onStage([leftKind, rightKind]);
+    const one = async (kind, side, book) => {
+      if (filmed) return new P.Actor(kind, side, book);
       const art = await prep(kind, turnFor(kind, side)); return art ? new Fighter(kind, side, art) : null;
     };
-    const [L, R] = await Promise.all([one(leftKind, "left"), one(rightKind, "right")]);
+    const [L, R] = await Promise.all([one(leftKind, "left", books[0]), one(rightKind, "right", books[1])]);
     if (!L || !R) return false;
     this.L = L; this.R = R;
     return true;
   }
-  info() { return { kinds: [this.L && this.L.kind, this.R && this.R.kind], alpha: [this.L ? +this.L.alpha.toFixed(2) : 0, this.R ? +this.R.alpha.toFixed(2) : 0],
+  /* v9.72: what the two will do in this exchange is settled first and its pictures read, so it starts whole */
+  async ready(r, mine) {
+    if (!this.moves || !this.L || !this.R) return;
+    const p = this.moves.plan(r), n = this.moves.needs(p), me = mine ? this.L : this.R, them = mine ? this.R : this.L; this.next = { r, p };
+    if (me.kind === them.kind) await this.moves.want(me.kind, [...new Set([...n.me, ...n.them])]);
+    else await Promise.all([this.moves.want(me.kind, n.me), this.moves.want(them.kind, n.them)]);
+  }
+  info() { return { filmed: !!this.moves, moves: [this.L && this.L.now && this.L.now.m, this.R && this.R.now && this.R.now.m], kinds: [this.L && this.L.kind, this.R && this.R.kind], alpha: [this.L ? +this.L.alpha.toFixed(2) : 0, this.R ? +this.R.alpha.toFixed(2) : 0],
     figH: Math.round(this.geo ? this.geo.figH : 0), running: this.running, frames: this.frames }; }
   fit() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight, dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1);
@@ -284,10 +292,10 @@ export class Stage {
     const H = this.geo.figH, W = H * v.art.sw / v.art.sh, chest = (v.rig.hip + v.rig.neck) / 2;
     return [this.home(v) + v.x.v * v.dir + v.dir * W * 0.22, this.geo.ground - v.lift.v - H * (1 - chest) * 0.95];
   }
-  hit(a, v, power, style, count, piece) {
-    const [x, y] = this.contactPoint(a, v), s = this.geo.figH / 136, col = a.light.spark, rgb = hexRgb(col);
-    v.x.kick(-KNOCK * power * s); v.lean.kick(-1.7 * power); v.head.kick(-2.0 * power); if (v.act) v.act("hit", 160 + 60 * power); v.crouch.kick(0.5 * power); v.flash = FLASH_PEAK;
-    if (style === "upper" || style === "kick") { v.lift.kick(150 * power * s); v.rot.kick(-70 * power); }
+  hit(a, v, power, style, count, piece, at) {
+    const [x, y] = at || this.contactPoint(a, v), s = this.geo.figH / 136, col = a.light.spark, rgb = hexRgb(col);
+    v.x.kick(-KNOCK * power * s); v.lean.kick(-1.7 * power); v.head.kick(-2.0 * power); if (v.act) v.act("hit", 160 + 60 * power, style); v.crouch.kick(0.5 * power); v.flash = FLASH_PEAK;
+    if (!v.book && (style === "upper" || style === "kick")) { v.lift.kick(150 * power * s); v.rot.kick(-70 * power); }   // a filmed body reels by itself
     for (let i = 0, n = Math.round(9 + 6 * power); i < n; i++) {
       const ang = rnd(0, Math.PI * 2), sp = rnd(160, 420) * s * (0.7 + power * 0.3);
       this.parts.push({ kind: "spark", x, y, vx: Math.cos(ang) * sp + a.dir * 120 * s, vy: Math.sin(ang) * sp, drag: 0.9, life: rnd(0.18, 0.36), max: 0.36, col: i % 3 ? col : a.light.core, w: 2.4 * s });
@@ -348,6 +356,7 @@ function combo(st, A, V, { hits, finish, piece, ko }, t0 = 0) {
 }
 export function exchange(st, r, mine) {
   const me = mine ? st.L : st.R, them = mine ? st.R : st.L, T = TIMING;
+  if (st.moves) return st.moves.playOut(st, r, st.next && st.next.r === r ? st.next.p : st.moves.plan(r), me, them);   // v9.72: real moves
   const piece = r.taken ? { type: r.taken, colour: r.by === "w" ? "b" : "w" } : null;
   switch (r.event) {
     case "combo": return combo(st, me, them, { hits: r.hits, finish: r.check, piece });
