@@ -12,6 +12,7 @@ import { openingsCount } from "./openings.js";
 import { mistakes, session } from "./train.js";
 import { QUOTES } from "../quotes-data.js";
 import { mountInstall } from "../install.js";
+import { homeLine } from "../friends.js";
 
 const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
 const many = (n, one, more = one + "s") => `${n} ${n === 1 ? one : more}`;
@@ -47,16 +48,19 @@ export function render(v) {
     <a class="hm-door home-head" href="#library"><span class="hm-room" aria-hidden="true"><img src="img/rooms/library-door.webp" width="900" height="750" alt="" decoding="async"></span>
       <span class="hm-top"><h1>Iron Ledger Chess</h1><b>The Library</b></span><span class="hm-foot"><span>${all.length ? `${many(all.length, "game")} of yours, written up as a book` : "Your own games will fill these shelves"}</span><i class="hm-gold">Step inside ›</i></span></a>
     ${cur ? `<a class="hm-plate hm-carry" href="#game/resume">${faceOf(cur.oppId, waits ? waits.name : "")}<span class="hm-words"><small>Your game waits</small><b>${esc(waits ? waits.name : "The computer")}</b><span>${waits ? `Move ${waits.move}` : "Not begun yet"}</span></span><i class="hm-gold">Carry on</i></a>` : ""}
+    <div class="hm-friends"></div>
     ${plate(all)}
     ${figures(all)}
     <a class="hm-play home-duel" href="#play"><b>Play</b><small>Every way to play</small></a>
     <nav class="hm-two"><a class="hm-plate" href="#train">${emblem("puzzle")}<span><b>Daily Training</b><small>${train}</small></span></a>
       <a class="hm-plate" href="#profile/games">${emblem("database")}<span><b>My Games</b><small>${last ? `Latest: ${{ win: "won", loss: "lost", draw: "drew" }[last.mine] || "played"} against ${esc(last.opp.split(" · ")[0])}` : "Every game you finish is kept here"}</small></span></a></nav>
-    <nav class="hm-four" aria-label="More">${[["#legends", "laurel", "Hall of Legends"], ["#ladder", "ladder", "The Ladder"], ["#campaign", "scroll", "The Campaign"], ["#friend", "handshake", "Play a Friend"]].map(([h, e, t]) => `<a href="${h}">${emblem(e)}<span>${t}</span></a>`).join("")}</nav>
+    <nav class="hm-four" aria-label="More">${[["#legends", "laurel", "Hall of Legends"], ["#ladder", "ladder", "The Ladder"], ["#campaign", "scroll", "The Campaign"], ["#friend", "handshake", "Friends"]].map(([h, e, t]) => `<a href="${h}">${emblem(e)}<span>${t}</span></a>`).join("")}</nav>
     ${lastGame(last)}
     ${settings.boardQuotes === "off" ? "" : `<figure class="hm-quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.name)}</figcaption></figure>`}
     <div class="home-install" hidden></div>
   </section>`;
+  const spot = v.querySelector(".hm-friends"), line = () => { const l = homeLine(), html = l ? `<a class="hm-plate hm-friend" href="${l[1]}">${emblem("handshake")}<span><small>Friends</small><b>${esc(l[0])}</b></span><i class="hm-gold">${esc(l[2])} ›</i></a>` : ""; if (spot.dataset.is !== html) { spot.dataset.is = html; spot.innerHTML = html; } };      // 1.37.0: his move against a friend
+  const news = () => { if (spot.isConnected) line(); else document.removeEventListener("ilc-friends", news); }; line(); document.addEventListener("ilc-friends", news);
   mountInstall(v.querySelector(".home-install"));                 // 1.34.0: on the Home Screen, until it is there or put away
   const door = v.querySelector(".hm-door");
   door.onclick = (e) => { if (calm() || e.metaKey || e.ctrlKey) return; e.preventDefault(); import("./library.js").catch(() => {}); door.classList.add("opening"); setTimeout(() => { location.hash = "#library"; }, HOME.openMs); };   // he walks in

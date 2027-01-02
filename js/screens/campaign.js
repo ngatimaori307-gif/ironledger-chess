@@ -3,6 +3,7 @@
 import * as cp from "../campaign.js";
 import * as arena from "../arena.js";
 import { mayStart, setCurrent, settings } from "../store.js";
+import { sure } from "../sure.js";
 import { go, toast } from "../app.js";
 import { esc } from "./ui.js";
 const say = (t) => `<p>${esc(t.replace(/"([^"]+)"/g, "“$1”").replace(/'/g, "’"))}</p>`;
@@ -26,14 +27,14 @@ export function render(v) {
       ${d.done.length ? `<details class="cp-past"><summary>The chapters behind you</summary>${d.done.map((c) => `<h3>${esc(c.place)}, ${c.year}</h3>${say(c.before)}${say(c.after)}<a href="#replay/${c.game}">Your game against ${esc(c.rival)}</a>`).join("")}</details>` : ""}
       <button type="button" class="ilc-btn cp-again" id="cp-leave">Start the Campaign again</button>`;
   }
-  box.onclick = (e) => {
+  box.onclick = async (e) => {
     const on = (id) => e.target.closest("#" + id);
     try {
       if (on("cp-go")) { d = cp.begin(you); draw(); }
       else if (on("cp-next")) { d = cp.next(); draw(); scrollTo({ top: 0, behavior: arena.calm() ? "auto" : "smooth" }); }
-      else if (on("cp-leave")) { if (!confirm("Begin again from the first chapter? Your games stay.")) return; d = cp.leave(); draw(); }
+      else if (on("cp-leave")) { if (!await sure("Begin again from the first chapter?", { more: "Your games stay.", yes: "Begin again", no: "Stay here", bad: true })) return; d = cp.leave(); draw(); }
       else if (on("cp-play")) {
-        if (!mayStart()) return; const n = d.now, o = n.rival;
+        if (!await mayStart()) return; const n = d.now, o = n.rival;
         setCurrent({ mode: "computer", me: n.color, oppId: o.id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
         arena.versus({ id: o.id, name: o.name, rating: o.rating, you, white: n.color === "w" }); go("#game/resume");
       }

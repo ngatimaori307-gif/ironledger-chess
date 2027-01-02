@@ -4,14 +4,14 @@
    and walks on when it falls. The land round the one shown goes dim; the volcano smokes, clouds and birds pass (never with Moving pieces off).
    Only transforms and opacity move, and only one land's pieces are on the page, for a phone's graphics. No imports here. */
 
-/* A land: which opponents live there (their id's first part), its ground (borders below), its emblem (emblems.js), the colour of its light, where its pin stands. */
+/* A land: which opponents live there (their id's first part), its ground (borders below), its emblem (emblems.js), the colour of its light, where its name is written on the whole map. */
 export const FACTIONS = [
-  { id: "scrap", name: "The Scrapyard", kinds: ["weak"], land: ["south", "scrapCoast", "-west2"], mark: [620, 1600], emblem: "wrench", tone: "#FF8A3C" },
-  { id: "town", name: "The Townsfolk", kinds: ["maia"], land: ["east2", "townCoast", "-south"], mark: [1450, 1600], emblem: "home", tone: "#FFD078" },
-  { id: "mirror", name: "The Mirror Court", kinds: ["mirror", "m3"], land: ["west2", "mirrorCoast", "-west1", "spine"], mark: [560, 1120], emblem: "mirror", tone: "#B8C8FF" },
-  { id: "iron", name: "The Iron March", kinds: ["sf"], max: 2299, land: ["east1", "ironCoast", "-east2", "-spine"], mark: [1440, 1050], emblem: "shield", tone: "#FFB060" },
-  { id: "school", name: "The Grand School", kinds: ["ps"], land: ["west1", "schoolCoast", "-north"], mark: [560, 610], emblem: "book", tone: "#FFDC90" },
-  { id: "steel", name: "The Steel Crown", kinds: ["sf"], min: 2300, land: ["north", "steelCoast", "-east1"], mark: [1390, 590], emblem: "crown", tone: "#FF5A28" },
+  { id: "scrap", name: "The Scrapyard", kinds: ["weak"], land: ["south", "scrapCoast", "-west2"], mark: [640, 1625], emblem: "wrench", tone: "#FF8A3C" },
+  { id: "town", name: "The Townsfolk", kinds: ["maia"], land: ["east2", "townCoast", "-south"], mark: [1370, 1275], emblem: "home", tone: "#FFD078" },
+  { id: "mirror", name: "The Mirror Court", kinds: ["mirror", "m3"], land: ["west2", "mirrorCoast", "-west1", "spine"], mark: [600, 1125], emblem: "mirror", tone: "#B8C8FF" },
+  { id: "iron", name: "The Iron March", kinds: ["sf"], max: 2299, land: ["east1", "ironCoast", "-east2", "-spine"], mark: [1370, 815], emblem: "shield", tone: "#FFB060" },
+  { id: "school", name: "The Grand School", kinds: ["ps"], land: ["west1", "schoolCoast", "-north"], mark: [600, 630], emblem: "book", tone: "#FFDC90" },
+  { id: "steel", name: "The Steel Crown", kinds: ["sf"], min: 2300, land: ["north", "steelCoast", "-east1"], mark: [1390, 575], emblem: "crown", tone: "#FF5A28" },
 ];
 const SIZE = 1000;                                            // the map's own units, a square
 const MAP_PICTURE = "img/warmap.jpg";                 // his son's own picture (the page's folder, not the site root)
@@ -87,7 +87,7 @@ export function mountMap(box, { shown, esc, beaten, label, emblem, piece, me, st
   const lands = FACTIONS.filter((f) => (shown[f.id] || []).length), shape = Object.fromEntries(lands.map((f) => [f.id, outline(f)])), won = (id) => shown[id].filter(beaten).length;
   box.innerHTML = `<div class="wm-plane"><img src="${MAP_PICTURE}" alt="" decoding="async" draggable="false">${still ? "" : `<div class="wm-life" aria-hidden="true">${LIFE}</div>`}<canvas class="wm-veil" width="${VEIL.px}" height="${VEIL.px}"></canvas>
     <svg class="wm-lands" viewBox="0 0 ${SIZE} ${SIZE}" aria-hidden="true">${lands.map((f) => `<path data-land="${f.id}" d="${curve(shape[f.id], true)}"/>`).join("")}<path class="wm-road"/><path class="wm-road gone"/></svg>
-    <div class="wm-spot"></div><div class="wm-flags"></div><div class="wm-names">${lands.map((f) => `<button type="button" class="wm-pin${won(f.id) === shown[f.id].length ? " held" : ""}" data-land="${f.id}" style="left:${(f.mark[0] / PICTURE * SIZE).toFixed(0)}px;top:${(f.mark[1] / PICTURE * SIZE).toFixed(0)}px">${emblem(f.emblem)}<b>${f.name.replace("The ", "")}</b><i>${won(f.id)} / ${shown[f.id].length}</i></button>`).join("")}</div></div>`;
+    <div class="wm-spot"></div><div class="wm-flags"></div><div class="wm-names">${lands.map((f) => `<button type="button" class="wm-pin${won(f.id) === shown[f.id].length ? " held" : ""}" data-land="${f.id}" style="left:${(f.mark[0] / PICTURE * SIZE).toFixed(0)}px;top:${(f.mark[1] / PICTURE * SIZE).toFixed(0)}px"><b>${f.name.replace("The ", "")}</b><i>${won(f.id)} of ${shown[f.id].length}</i></button>`).join("")}</div></div>`;
   const q = (s) => box.querySelector(s), plane = q(".wm-plane"), flags = q(".wm-flags"), spot = q(".wm-spot"), veil = q(".wm-veil").getContext("2d"); plane.style.width = plane.style.height = SIZE + "px";
   let now = "", at = "", wide = false, home = { x: SIZE / 2, y: SIZE / 2, z: 1 }, cam = { ...home };
   const lean = () => (wide ? LEAN.whole : LEAN.land), flat = () => Math.cos(lean() * Math.PI / 180);

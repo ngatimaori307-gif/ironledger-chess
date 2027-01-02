@@ -14,6 +14,6 @@ export function render(v) {
     { href: "#ladder", pic: "shield-ladder", name: "The Ladder", line: "Win a game, climb a rung", now: `${Math.min(rungs, OPPONENTS.length)} of ${OPPONENTS.length}` },
     { href: "#hardcore", pic: "shield-shield", name: "Hardcore ladders", line: "Human, Engine, Human + Guard: every rung open" },
     { href: "#duel", emb: "robot", name: "Engine Duel", line: "Two engine personalities play it out" },
-    { href: "#friend", pic: "shield-handshake", name: "Play a Friend", line: "Send a link, play on two phones" },
+    { href: "#friend", pic: "shield-handshake", name: "Friends", line: "Challenge them, on their phone and yours" },
   ] });
 }

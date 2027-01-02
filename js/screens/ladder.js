@@ -16,8 +16,8 @@ export function render(v) {
     <ol class="tower" reversed>${OPPONENTS.map((o, k) => { const state = beaten.has(o.id) || k < nextIdx ? "beaten" : k === nextIdx ? "you" : "locked";
       return `<li class="${state}" style="${scene(o.id, o.rating)}"><button type="button" data-id="${o.id}"${state === "locked" ? " disabled" : ""} aria-label="${esc(`${o.name}, ${o.rating}${state === "beaten" ? ", beaten: play again" : state === "you" ? ", your next rung: play" : ", not open yet"}`)}">
         ${figure(o.id, o.name)}<span class="tw-words"><b>${esc(o.name)}</b><small>${state === "you" ? "you are here" : state === "locked" ? "not open yet" : "beaten · play again"}</small></span>${state === "you" ? me : state === "locked" ? emblem("lock") : ""}<strong>${o.rating}</strong></button></li>`; }).reverse().join("")}</ol></section>`;
-  v.querySelector(".pg").onclick = (e) => {                     // 1.31.0: on this screen alone. It sat on the page itself and stayed there, so after a look at the Ladder a Play tapped in Hardcore or the list started a Ladder game
-    const b = e.target.closest("[data-id]"); if (!b || b.disabled || !mayStart()) return;
+  v.querySelector(".pg").onclick = async (e) => {                     // 1.31.0: on this screen alone. It sat on the page itself and stayed there, so after a look at the Ladder a Play tapped in Hardcore or the list started a Ladder game
+    const b = e.target.closest("[data-id]"); if (!b || b.disabled || !await mayStart()) return;
     const won = ladder().beaten.length, col = v.querySelector("input[name=col]:checked")?.value || IN_TURN[0], o = OPPONENTS.find((x) => x.id === b.dataset.id);   // 1.9.0: his colour, or in turn as before
     settings.ladderColor = col; saveSettings(); const side = col === IN_TURN[0] ? (won % 2 ? "b" : "w") : pickColor(col);
     setCurrent({ mode: "computer", me: side, oppId: o.id, moves: [], startedAt: Date.now(), ladder: true });

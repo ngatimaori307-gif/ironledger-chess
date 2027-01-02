@@ -60,13 +60,13 @@ export function outcome(c) {
 export function finish(m, result, why) {
   if (m.result) return;
   m.result = result; m.why = why;
-  const mine = result === "1/2-1/2" ? "draw" : (result === "1-0") === (m.me === "w") ? "win" : "loss";
+  const mine = result === "1/2-1/2" ? "draw" : result === "*" ? "off" : (result === "1-0") === (m.me === "w") ? "win" : "loss";
   m.mine = mine;
   if (m.ladder && mine === "win") beat(m.oppId);
   const pgnHead = { White: m.me === "w" ? "You" : oppLabel(m), Black: m.me === "b" ? "You" : oppLabel(m), Result: result, Date: new Date(m.startedAt).toISOString().slice(0, 10).replace(/-/g, "."), ...(m.clock ? { TimeControl: m.tc } : {}) };
   for (const [k, v] of Object.entries(pgnHead)) m.chess.setHeader(k, v);
   const o = opponent(m);                                    // v1.4: the kind and rating kept for the Profile (friends: none)
-  addGame({ at: Date.now(), mode: m.mode, opp: oppLabel(m), me: m.me, result, why, mine, moves: m.moves.length, pgn: m.chess.pgn(),
+  if (!m.booked) addGame({ at: Date.now(), mode: m.mode, opp: oppLabel(m), me: m.me, result, why, mine, moves: m.moves.length, pgn: m.chess.pgn(),
     ...(o ? { oppId: o.id, oppRating: o.rating, kind: kindOf(o) } : {}), ladder: !!m.ladder, ...(m.hc ? { hc: m.hc } : {}), ...(m.takebacks ? { takebacks: m.takebacks } : {}) });
   persist(m); m.listeners.forEach((fn) => fn("end", { result, why, mine }));
 }

@@ -48,8 +48,8 @@ export function render(v, arg) {
   };
   show(which);
   v.querySelectorAll("input[name=hl]").forEach((r) => { r.onchange = () => show(r.value); });
-  v.querySelector(".pg").onclick = (e) => {
-    const b = e.target.closest("[data-id]"); if (!b || !mayStart()) return;
+  v.querySelector(".pg").onclick = async (e) => {
+    const b = e.target.closest("[data-id]"); if (!b || !await mayStart()) return;
     const col = v.querySelector("input[name=col]:checked").value; settings.lastColor = col; saveSettings();
     const side = pickColor(col), o = RUNGS[settings.lastHardcore].find((x) => x.id === b.dataset.id);
     setCurrent({ mode: "computer", me: side, oppId: o.id, moves: [], startedAt: Date.now(), ladder: false, hc: settings.lastHardcore });

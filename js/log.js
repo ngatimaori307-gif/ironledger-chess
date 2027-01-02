@@ -1,5 +1,5 @@
 /* Problem log: every uncaught error, refused promise, engine failure, lost connection and long stall is kept on the phone, and
-   (unless switched off) sent to the developer's ntfy topic. report() is the text Me → Report a problem copies. */
+   sent to his son's app with the friends' post (1.37.0: js/sendgames.js; ntfy.sh, which carried them, takes nothing from a web page any more). report() is the text Me → Report a problem copies. */
 import { APP, LOG } from "./config.js";
 
 let entries = load();
@@ -22,17 +22,21 @@ export function record(kind, message, extra = {}) {
 }
 
 function queueSend(e) {
-  if (!sendOn() || !navigator.onLine) return;
+  if (!sendOn()) return;
   pending = e; const wait = Math.max(0, lastSent + LOG.sendAtMostEveryMs - Date.now());
   clearTimeout(queueSend.t); queueSend.t = setTimeout(flush, wait);
 }
-async function flush() {
+function flush() {
   if (!pending) return; const e = pending; pending = null; lastSent = Date.now();
   const d = device();
-  const body = `${e.kind}: ${e.message}\n${e.stack || ""}\nscreen ${e.screen} · ${APP.name} ${APP.version}\n${d.ua}\n${d.screen}${d.standalone ? " · home screen app" : ""}`;
-  try { await fetch(LOG.ntfyUrl, { method: "POST", body, headers: { Title: `${APP.name}: ${e.kind}`, Tags: "warning" } }); }
-  catch { /* offline or blocked: it stays in the phone's log */ }
+  const message = `${e.kind}: ${e.message}\n${e.stack || ""}\nscreen ${e.screen} · ${APP.name} ${APP.version}\n${d.ua}\n${d.screen}${d.standalone ? " · home screen app" : ""}`;
+  keepOut([...reportsOut(), { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, time: Math.floor(Date.now() / 1000), title: `${APP.name}: ${e.kind}`, message }]);
+  try { dispatchEvent(new Event("ilc-report")); } catch { /* no window (tests) */ }
 }
+/* the reports that are on their way: kept until his son's app has said it has them */
+function keepOut(rows) { try { localStorage.setItem(LOG.outKey, JSON.stringify(rows.slice(-LOG.outKept))); } catch { /* storage full or blocked */ } }
+export function reportsOut() { try { const r = JSON.parse(localStorage.getItem(LOG.outKey) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
+export function dropReports(ids) { if (ids && ids.length) keepOut(reportsOut().filter((r) => !ids.includes(r.id))); }
 
 export function report() {
   const d = device();

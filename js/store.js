@@ -20,7 +20,8 @@ export function setCurrent(g) { if (g) write(STORE.current, g); else localStorag
 /* 1.32.0: the game he has going against the computer (null: none); and the question before another takes its place. Until now a new game
    from Play the Computer, The Ladder, Hardcore or a replay's What if threw it away without a word (only the Campaign asked). */
 export function going() { const c = current(); return c && c.mode === "computer" && c.moves && c.moves.length ? { name: (ALL_OPPONENTS.find((o) => o.id === c.oppId) || greatBy(c.oppId) || {}).name || "the computer", move: Math.ceil(c.moves.length / 2) } : null; }
-export function mayStart(ask = (words) => confirm(words)) { const g = going(); return !g || !!ask(`Leave your game with ${g.name} at move ${g.move}? It can't be carried on after that.`); }
+const question = (words, how) => import("./sure.js").then((s) => s.sure(words, how));      // 1.37.0: on the app's own plate, not in the browser's box
+export async function mayStart(ask = question) { const g = going(); return !g || !!await ask(`Leave your game with ${g.name} at move ${g.move}?`, { more: "It can't be carried on after that.", yes: "Leave it", no: "Keep it", bad: true }); }
 
 export function friendGames() { return read(STORE.friend, {}); }
 export function saveFriendGame(code, g) { const all = friendGames(); all[code] = g; write(STORE.friend, all); }

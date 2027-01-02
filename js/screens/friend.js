@@ -1,125 +1,75 @@
-/* Play a Friend: make an invite (a code and a link to send), or open one. The game then runs on this screen while the two
-   phones stay connected; a dropped connection reconnects and carries on from the same move. */
+/* Friends (#friend; 1.37.0). The games that are going, whose move it is; the friends, who of them is here now, how they stand; his code and the place for theirs; and a single game by a link, for
+   somebody who isn't on the list (friendonce.js). The book, the post and what is told on other pages: js/friends.js. The board: friendtable.js. */
 import { FRIEND } from "../config.js";
-import { settings, saveSettings, friendGames, saveFriendGame } from "../store.js";
-import { FriendLink, newCode, cleanCode, inviteLink, mergeMoves, PROTOCOL } from "../friend.js";
-import { newMatch, play, finish, uciObj } from "../match.js";
-import { mountGame } from "./gameview.js";
-import { colorPicker, pickColor, esc } from "./ui.js";
-import { onLeave, toast } from "../app.js";
-import { record } from "../log.js";
-import { myId, friends, addFriend, invite } from "../presence.js";
+import { settings, saveSettings } from "../store.js";
+import { newCode, cleanCode } from "../friend.js";
+import * as F from "../friends.js";
+import { Chess } from "../../vendor/chess.js";
+import { tinies } from "../tiny.js";
+import { sure, choose } from "../sure.js";
+import { esc, colorPicker, pickColor } from "./ui.js";
+import { go, onLeave, toast } from "../app.js";
+const { B } = F, DAY = 86400000;
+const day = (at) => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 7 ? new Date(at).toLocaleDateString(undefined, { weekday: "long" }) : new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
+const hue = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7), initials = (s) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+const face = (f) => { const n = f.as || f.name || "?"; return `<span class="fr-face${F.isHere(f) ? " on" : ""}" style="--h:${hue(n)}" aria-hidden="true">${esc(initials(n))}</span>`; };
 
-export function render(v, arg) {
-  if (arg && arg.startsWith("join:")) return joinScreen(v, cleanCode(arg.slice(5)));
-  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Play a Friend</h1><p class="sub">A live game on two phones. You both need the app open while you play.</p>
-    <div class="ilc-plate col"><h2 class="overline">Invite</h2>${colorPicker("col", "r")}
-      <div class="field"><label for="nm">Your name, as your friend sees it</label><input id="nm" maxlength="24" value="${esc(settings.name)}" placeholder="e.g. Dad"></div>
-      <button class="ilc-btn ilc-btn--primary wide" id="mk">Make an invite</button></div>
-    ${friends().length ? `<div class="ilc-plate col"><h2 class="overline">Friends</h2><ul class="friends">${friends().map((f) => `<li><span>${esc(f.name)}</span><button class="ilc-btn ilc-btn--primary" data-inv="${esc(f.id)}">Invite</button></li>`).join("")}</ul>
-      <p class="sub">The invite pops up on their phone while their app is open.</p></div>` : ""}
-    <div class="ilc-plate col"><h2 class="overline">Have a code?</h2>
-      <div class="field"><label for="cd">Game code</label><input id="cd" maxlength="${FRIEND.codeLength}" autocapitalize="characters" autocomplete="off" placeholder="${"X".repeat(FRIEND.codeLength)}"></div>
-      <button class="ilc-btn wide" id="jn">Join the game</button></div></section>`;
-  const nameNow = () => { settings.name = v.querySelector("#nm").value.trim(); saveSettings(); return settings.name; };
-  v.querySelector("#mk").onclick = () => { nameNow(); hostScreen(v, newCode(), pickColor(v.querySelector("input[name=col]:checked").value)); };
-  v.querySelectorAll("[data-inv]").forEach((b) => { b.onclick = () => { nameNow(); const f = friends().find((x) => x.id === b.dataset.inv);
-    hostScreen(v, newCode(), pickColor(v.querySelector("input[name=col]:checked").value), f); }; });
-  v.querySelector("#jn").onclick = () => { nameNow(); const c = cleanCode(v.querySelector("#cd").value); if (c.length === FRIEND.codeLength) joinScreen(v, c); else toast(`A game code has ${FRIEND.codeLength} letters and numbers`); };
+export async function render(v, arg = "") {
+  if (arg.startsWith("join:")) return (await import("./friendonce.js")).joinScreen(v, cleanCode(arg.slice(5)));
+  if (arg.startsWith("g:")) return (await import("./friendtable.js")).table(v, arg.slice(2));
+  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Friends</h1><p class="sub">Your friends, and your games with them on their own phone and yours.</p><div id="fr-page"></div></section>`;
+  await F.ready(); const box = v.querySelector("#fr-page"); if (!box || !box.isConnected) return; draw(box);
+  const news = (e) => { if (!box.isConnected) return; if (e.detail.kind === "state") { post(box); return faces(box); } const a = document.activeElement, id = a && box.contains(a) && a.tagName === "INPUT" ? a.id : ""; draw(box); const n = id && box.querySelector("#" + id); if (n) { n.value = a.value; n.focus({ preventScroll: true }); } };
+  document.addEventListener("ilc-friends", news); onLeave(() => document.removeEventListener("ilc-friends", news));
+  if (arg.startsWith("add:")) { history.replaceState(null, "", "#friend"); const c = B.cleanFriendCode(arg.slice(4)); if (c.length === B.BOOK.codeLength && await sure(`Add the friend with the code ${B.showCode(c)}?`, { more: "They are asked, and then you can challenge each other.", yes: "Add", no: "Not now" })) add(box, c, true); }
 }
-
-function session(v, { code, host, hostColor, inviteTo = null }) {
-  const kept = friendGames()[code] || {};
-  let wantAgain = null, m = null, link = null, ui = null, theirName = kept.oppName || "", myColor = host ? hostColor : kept.me || null;
-  const save = () => m && saveFriendGame(code, { me: m.me, moves: m.moves, oppName: theirName, result: m.result, at: Date.now() });
-  const begin = (moves, me) => {
-    myColor = me;
-    m = newMatch({ mode: "friend", me, code, moves, oppName: theirName });
-    m.listeners.push((kind) => { if (kind === "move" || kind === "end") save(); });
-    ui = mountGame(v, m, {
-      name: theirName || "Your friend", back: "#friend", person: true,   // 1.22.0: a person: the fighters read their name (js/fightart.js)
-      paused: () => link.status !== "connected",
-      status: () => link.status !== "connected" ? "Connection lost — reconnecting…" : null,
-      onMine: (mv) => { link.send({ t: "move", uci: mv.from + mv.to + (mv.promotion || ""), ply: m.moves.length - 1 }); },
-      resign: () => link.send({ t: "resign" }),
-      offerDraw: () => { link.send({ t: "draw?" }); toast("Draw offered"); },
-      againPick: () => settings.againColor || "r",
-      again: (want = "r") => { settings.againColor = want; saveSettings(); wantAgain = want; link.send({ t: "again?", want }); toast("Asked for a rematch"); },
-    });
-    save();
-  };
-  const onMessage = (msg) => {
-    if (msg.t === "_open") { if (!host) link.send({ t: "hello", v: PROTOCOL, name: settings.name, id: myId(), moves: kept.moves || [] }); if (ui) ui.redraw(); return; }
-    if ((msg.t === "hello" || msg.t === "start") && msg.id) addFriend(msg.id, msg.name);   // a friend to invite next time
-    if (msg.t === "hello" && host) {
-      theirName = String(msg.name || "").slice(0, 24);
-      const moves = mergeMoves(m ? m.moves : kept.moves || [], Array.isArray(msg.moves) ? msg.moves.map(String) : []);
-      link.send({ t: "start", v: PROTOCOL, hostColor, moves, name: settings.name, id: myId() });
-      if (!m || moves.length !== m.moves.length) begin(moves, hostColor); else ui.redraw();
-      return;
-    }
-    if (msg.t === "start" && !host) { theirName = String(msg.name || "").slice(0, 24); begin(Array.isArray(msg.moves) ? msg.moves.map(String) : [], msg.hostColor === "w" ? "b" : "w"); return; }
-    if (!m) return;
-    if (msg.t === "move") {
-      if (msg.ply !== m.moves.length) { record("friend", `move out of step (${msg.ply} vs ${m.moves.length})`); if (!host) link.send({ t: "hello", v: PROTOCOL, name: settings.name, moves: m.moves }); return; }
-      if (m.chess.turn() === m.me || !play(m, uciObj(String(msg.uci)))) record("friend", `a move the rules refused: ${msg.uci}`);
-    } else if (msg.t === "resign") finish(m, m.me === "w" ? "1-0" : "0-1", `${theirName || "your friend"} resigned`);
-    else if (msg.t === "draw?") drawAsk();
-    else if (msg.t === "draw!") finish(m, "1/2-1/2", "agreed");
-    else if (msg.t === "draw-no") toast("Draw declined");
-    else if (msg.t === "again?") againAsk(msg.want);
-    else if (msg.t === "again!") restart(wantAgain, true);
-    else if (msg.t === "again-no") toast(`${theirName || "Your friend"} said no to a rematch`);
-  };
-  function ask(text, yes, no) {
-    const el = document.createElement("div"); el.className = "ask";
-    el.innerHTML = `<div class="ilc-plate col"><p>${esc(text)}</p><div class="row"><button class="ilc-btn ilc-btn--primary" data-a="y">Yes</button><button class="ilc-btn" data-a="n">No</button></div></div>`;
-    el.onclick = (e) => { const b = e.target.closest("[data-a]"); if (!b) return; el.remove(); (b.dataset.a === "y" ? yes : no)(); };
-    v.append(el);
-  }
-  function drawAsk() { ask(`${theirName || "Your friend"} offers a draw`, () => { link.send({ t: "draw!" }); finish(m, "1/2-1/2", "agreed"); }, () => link.send({ t: "draw-no" })); }
-  function againAsk(want) {
-    const yours = want === "w" ? " — you'd play Black" : want === "b" ? " — you'd play White" : "";
-    ask(`${theirName || "Your friend"} wants a rematch${yours}`, () => { link.send({ t: "again!" }); restart(want, false); }, () => link.send({ t: "again-no" }));
-  }
-  /* The host deals the rematch: want = the colour the one who asked wants (w / b / r; none = colours swapped, as before); mine = this phone asked. */
-  function restart(want, mine) {
-    wantAgain = null; saveFriendGame(code, {}); kept.moves = []; if (!host) return;
-    const pick = want === "r" ? (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? "w" : "b") : want;
-    hostColor = pick === "w" || pick === "b" ? (mine ? pick : pick === "w" ? "b" : "w") : hostColor === "w" ? "b" : "w";
-    link.send({ t: "start", v: PROTOCOL, hostColor, moves: [], name: settings.name, id: myId() }); begin([], hostColor);
-  }
-  link = new FriendLink({ code, host, name: settings.name, onMessage,
-    onState: (s, detail) => { const el = v.querySelector("#fr-state"); if (el) el.textContent = detail || ""; if (ui) ui.redraw(); if (s === "failed" && !m) v.querySelector("#fr-state")?.classList.add("bad"); } });
-  link.start();
-  if (inviteTo) {                                                             // the invite pops up on their phone
-    const el = () => v.querySelector("#fr-state");
-    el() && (el().textContent = `Invite sent to ${inviteTo.name} — waiting for them`);
-    invite(inviteTo, { code, hostColor, name: settings.name }).then((r) => { if (m) return; const e = el(); if (!e) return;
-      e.textContent = { accepted: `${inviteTo.name} accepted — connecting…`, declined: `${inviteTo.name} declined`, offline: `${inviteTo.name}'s app isn't open — send the link instead` }[r]; });
-  }
-  onLeave(() => link.close());
-  return { get myColor() { return myColor; } };
+const game = ({ f, g }) => { const { chess } = B.play(Chess, g.m), san = chess.history().pop(), my = B.myTurn(g);
+  return `<li class="fr-game${my ? " mine" : ""}"><a href="#friend/g:${esc(g.gid)}"><canvas data-fen="${esc(chess.fen())}" data-side="${g.me === "b" ? "black" : "white"}" width="192" height="192" aria-hidden="true"></canvas>
+    <span class="fr-say"><b>${esc(F.nameOf(f))}</b><span class="fr-turn">${my ? "Your move" : "Their move"}</span><small>Move ${1 + (g.m.length >> 1)}${g.tc ? ` · ${B.timeWords(g.tc)}` : ""} · you play ${g.me === "w" ? "White" : "Black"}${san ? ` · ${g.m.length % 2 === (g.me === "w" ? 1 : 0) ? "you" : "they"} played ${esc(san)} ${day(g.at)}` : ""}</small></span><span class="ilc-btn${my ? " ilc-btn--primary" : ""}">${my ? "Play" : "Look"}</span></a></li>`; };
+const offer = ({ f, g }) => `<li class="fr-row">${face(f)}<span class="fr-say"><b>${g.mine ? `You challenged ${esc(F.nameOf(f))}` : `${esc(F.nameOf(f))} challenges you`}</b><small>${B.timeWords(g.tc)} · you play ${g.me === "w" ? "White" : "Black"}${g.mine ? " · waiting for their answer" : ""}</small></span>
+    <span class="fr-keys">${g.mine ? `<button class="ilc-btn" data-do="refuse" data-g="${esc(g.gid)}">Take back</button>` : `<button class="ilc-btn" data-do="refuse" data-g="${esc(g.gid)}">No</button><button class="ilc-btn ilc-btn--primary" data-do="accept" data-g="${esc(g.gid)}">Play</button>`}</span></li>`;
+function friend({ key, f }) {
+  const s = B.score(f), name = F.nameOf(f), last = Math.abs(f.here || 0), how = !f.pub ? "Their app hasn't got Friends yet" : f.they === "no" ? "Said no for now" : f.they !== "yes" ? "Asked. Waiting for their yes" : F.isHere(f) ? "Here now" : last ? `Seen ${day(last)}` : "Away";
+  return `<li class="fr-row">${face(f)}<span class="fr-say"><b>${esc(name)}</b><small>${how}${s.won + s.lost + s.drawn ? ` · you ${s.won}, they ${s.lost}${s.drawn ? `, drawn ${s.drawn}` : ""}` : ""}</small></span>
+    <span class="fr-keys">${f.pub && f.they === "yes" ? `<button class="ilc-btn ilc-btn--primary" data-do="challenge" data-k="${esc(key)}">Challenge</button>` : !f.pub && f.old ? `<button class="ilc-btn" data-do="invite" data-k="${esc(key)}">Invite</button>` : ""}<button class="ilc-btn fr-more" data-do="more" data-k="${esc(key)}" aria-label="More about ${esc(name)}">⋯</button></span></li>`;
 }
-
-function hostScreen(v, code, hostColor, inviteTo = null) {
-  const url = inviteLink(code);
-  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Invite a Friend</h1>
-    <div class="ilc-plate col"><p class="ilc-plate__over">Game code</p><p class="code">${code}</p>
-      <p>Send your friend this link. When they open it, the game starts here. You play ${hostColor === "w" ? "White" : "Black"}.</p>
-      <input class="link" readonly value="${esc(url)}" aria-label="Invite link">
-      <div class="row"><button class="ilc-btn ilc-btn--primary" id="share">Send the link</button><button class="ilc-btn" id="copy">Copy</button></div>
-      <p class="ilc-card__line" id="fr-state">Setting up…</p>
-      <p class="sub">If Messenger won't send it: tap Copy, open your chat with them and paste it — or read them the code; they type it under Play a Friend → Have a code?
-        Come back to this screen afterwards: the game waits here.</p></div></section>`;
-  v.querySelector("#copy").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { v.querySelector(".link").select(); toast("Hold the link to copy it"); } };
-  v.querySelector("#share").onclick = async () => {
-    if (navigator.share) { try { await navigator.share({ text: `Play me at chess — game code ${code}: ${url}` }); return; } catch { /* closed the share sheet */ } }
-    v.querySelector("#copy").click();
-  };
-  session(v, { code, host: true, hostColor, inviteTo });
+function draw(box) {
+  const all = F.friends(), games = all.flatMap(({ f }) => Object.values(f.games).map((g) => ({ f, g }))), by = (a, b) => (B.myTurn(b.g) - B.myTurn(a.g)) || b.g.at - a.g.at, on = games.filter(({ g }) => B.status(g) === "on").sort(by), offers = games.filter(({ g }) => B.status(g) === "offer").sort(by);
+  const asks = all.filter(({ f }) => f.me === "" && f.they === "yes"), mine = all.filter((x) => !asks.includes(x)), me = F.state.book, open = (box.querySelector(".fr-once") || {}).open, typed = (box.querySelector("#fr-code") || {}).value || "";
+  box.innerHTML = `${asks.length ? `<div class="ilc-plate col"><h2 class="overline">They'd like to be your friend</h2><ul class="fr-list">${asks.map(({ key, f }) => `<li class="fr-row">${face(f)}<span class="fr-say"><b>${esc(F.nameOf(f))}</b><small>Code ${B.showCode(f.code)}</small></span><span class="fr-keys"><button class="ilc-btn" data-do="no" data-k="${esc(key)}">No</button><button class="ilc-btn ilc-btn--primary" data-do="yes" data-k="${esc(key)}">Add</button></span></li>`).join("")}</ul></div>` : ""}
+    ${on.length || offers.length ? `<div class="ilc-plate col"><h2 class="overline">Your games</h2><ul class="fr-list">${offers.map(offer).join("")}${on.map(game).join("")}</ul></div>` : ""}
+    <div class="ilc-plate col"><h2 class="overline">Your friends</h2>${mine.length ? `<ul class="fr-list">${mine.map(friend).join("")}</ul>` : `<p class="sub">Nobody yet. Send your code, or type theirs.</p>`}</div>
+    <div class="ilc-plate col"><h2 class="overline">Add a friend</h2><div class="fr-mine"><span><small>Your code</small><b class="fr-code">${B.showCode(me.code)}</b></span><span class="fr-keys"><button class="ilc-btn ilc-btn--primary" data-do="send">Send it</button><button class="ilc-btn" data-do="copy">Copy</button></span></div>
+      <div class="field"><label for="fr-name">Your name, as they see it</label><input id="fr-name" maxlength="${B.BOOK.name}" value="${esc(settings.name)}" placeholder="e.g. Dad" autocomplete="off"></div>
+      <div class="field"><label for="fr-code">Their code</label><div class="fr-add"><input id="fr-code" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(typed)}"><button class="ilc-btn ilc-btn--primary" data-do="add">Add</button></div></div><p class="sub" id="fr-why" role="status"></p></div>
+    <details class="ilc-plate col fr-once"${open ? " open" : ""}><summary>A game by a link</summary><p class="sub">For somebody who isn't on your list. They play in their browser, nothing to install; both keep the app open while you play.</p>
+      ${colorPicker("col", "r")}<button class="ilc-btn wide" data-do="link">Make the link</button>
+      <div class="field"><label for="cd">Have a game code?</label><div class="fr-add"><input id="cd" maxlength="${FRIEND.codeLength}" autocapitalize="characters" autocomplete="off"><button class="ilc-btn" data-do="join">Join</button></div></div></details>
+    <p class="sub fr-post" id="fr-post"></p>`;
+  box.onclick = (e) => { const b = e.target.closest("[data-do]"); if (b) Promise.resolve(DO[b.dataset.do](box, b.dataset.k || b.dataset.g, b)).catch((x) => toast(x.message)); };
+  box.querySelector("#fr-name").onchange = (e) => { settings.name = B.cleanName(e.target.value); e.target.value = settings.name; saveSettings(); F.myName(settings.name); };
+  box.querySelector("#fr-code").onkeydown = (e) => { if (e.key === "Enter") DO.add(box); }; tinies(box); post(box);
 }
-function joinScreen(v, code) {
-  v.innerHTML = `<section class="pg"><h1 class="ilc-title">Joining ${code}</h1><p class="ilc-card__line" id="fr-state">Connecting…</p></section>`;
-  session(v, { code, host: false });
+function post(box) { const el = box.querySelector("#fr-post"), n = F.state.post.open(); if (el) el.textContent = n ? `Your letters go over ${n} of ${F.state.post.roads.length} free relays. Only your friend can read them.` : "Looking for a way out to the internet…"; }
+function faces(box) { for (const { key, f } of F.friends()) { const b = box.querySelector(`[data-do="more"][data-k="${CSS.escape(key)}"]`), at = b && b.closest("li").querySelector(".fr-face"); if (at && at.classList.contains("on") !== F.isHere(f)) { draw(box); return; } } }
+async function add(box, code) {
+  const say = (t) => { const el = box.querySelector("#fr-why"); if (el) el.textContent = t; }, key = (off) => { const b = box.querySelector('[data-do="add"]'); if (b) b.disabled = off; }; key(true); say("Looking for them…");
+  for (let i = 0; i < 20 && !F.state.post.open(); i++) await new Promise((ok) => setTimeout(ok, 250));      // (opened by a friend's link: the roads are still opening)
+  const r = await F.add(code).catch((e) => ({ why: e.message })); key(false); if (r.why) { say(r.why + "."); return; }
+  const i = box.querySelector("#fr-code"); if (i) i.value = ""; if (r.yes) { draw(box); await F.welcome(r.key); } else { draw(box); say("Asked. They are on your list as soon as they say yes."); }
 }
+const shareText = () => `Add me in Iron Ledger: my friend code is ${B.showCode(F.state.book.code)}. ${location.origin}${location.pathname}#${FRIEND.addHashKey}=${F.state.book.code}`;
+const DO = {
+  yes: (b, k) => F.welcome(k), no: (b, k) => F.befriend(k, false), accept: (b, g) => { if (F.accept(g)) go("#friend/g:" + g); }, refuse: (b, g) => F.refuse(g), add: (box) => add(box, box.querySelector("#fr-code").value),
+  async challenge(b, k) { const f = F.state.book.friends[k], c = await choose(`Challenge ${F.nameOf(f)}`, "Challenge", [["time", "Time for each", B.TIMES.map(([v, , w]) => [v, w]), settings.friendTime || ""], ["colour", "You play", [["w", "White"], ["b", "Black"], ["r", "Either"]], settings.friendColour || "r"]]); if (!c) return;
+    settings.friendTime = c.time; settings.friendColour = c.colour; saveSettings(); F.challenge(k, c.colour, c.time); toast(F.isHere(f) ? `${F.nameOf(f)} is asked` : `${F.nameOf(f)} sees it when they open their app`); },
+  async invite(b, k) { const f = F.state.book.friends[k], c = await choose(`Invite ${F.nameOf(f)}`, "Invite", [["colour", "You play", [["w", "White"], ["b", "Black"], ["r", "Either"]], "r"]]); if (c) once((m, v) => m.hostScreen(v, newCode(), pickColor(c.colour), { id: f.old, name: F.nameOf(f) })); },
+  async send(b) { if (navigator.share) { try { await navigator.share({ text: shareText() }); return; } catch (x) { if (x.name === "AbortError") return; } } return DO.copy(b, null, null, true); },
+  async copy(b, k, key, whole) { try { await navigator.clipboard.writeText(whole ? shareText() : B.showCode(F.state.book.code)); toast(whole ? "Copied: paste it in a message to them" : "Your code is copied"); } catch { toast(`Your code: ${B.showCode(F.state.book.code)}`); } },
+  async more(b, k) { const f = F.state.book.friends[k], name = F.nameOf(f), c = await choose(name, "Do it", [["what", f.code ? `Code ${B.showCode(f.code)}` : "What now?", [["name", "Call them something else"], ["off", "Take them off the list"]], "name"]]); if (!c) return;
+    if (c.what === "name") { const li = [...b.querySelectorAll('[data-do="more"]')].find((x) => x.dataset.k === k).closest("li"), say = li.querySelector(".fr-say"); say.innerHTML = `<input class="fr-as" maxlength="${B.BOOK.name}" aria-label="What you call them" value="${esc(name)}">`; const i = say.firstChild; i.focus(); i.select(); const done = () => F.rename(k, i.value); i.onchange = done; i.onblur = () => { if (i.isConnected) done(); }; i.onkeydown = (e) => { if (e.key === "Enter") i.blur(); }; }
+    else if (await sure(`Take ${name} off your list?`, { more: "Your games with them that aren't over go too. Finished ones stay in your games.", yes: "Take off", no: "Keep", bad: true })) { await F.befriend(k, false); if (!f.pub) F.drop(k); } },
+  link: (box) => { const c = pickColor(box.querySelector("input[name=col]:checked").value); once((m, v) => m.hostScreen(v, newCode(), c)); },
+  join: (box) => { const c = cleanCode(box.querySelector("#cd").value); if (c.length === FRIEND.codeLength) once((m, v) => m.joinScreen(v, c)); else toast(`A game code has ${FRIEND.codeLength} letters and numbers`); },
+};
+const once = async (f) => f(await import("./friendonce.js"), document.getElementById("view"));
