@@ -55,8 +55,8 @@ export function render(v) {
   const strength = (to) => { held = to; settings.legendsAt = to; saveSettings(); const at = card.firstElementChild.scrollTop; draw(); card.firstElementChild.scrollTop = at; };
   const close = () => { card.hidden = true; if (opp) q(`[data-great="${opp.gid}"]`)?.focus({ preventScroll: true }); };
   const open = (g) => { opp = of(g); if (!opp) return; draw(); card.hidden = false; card.firstElementChild.scrollTop = 0; sound("move"); card.querySelector("[data-x]").focus({ preventScroll: true }); };
-  function begin() {
-    if (!mayStart()) return; const me = pickColor(color), elo = eloOf(opp), id = idOf(opp, elo);
+  async function begin() {
+    if (!await mayStart()) return; const me = pickColor(color), elo = eloOf(opp), id = idOf(opp, elo);
     setCurrent({ mode: "computer", me, oppId: id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
     versus({ id, name: opp.name, rating: elo, you, white: me === "w" }); go("#game/resume");
   }

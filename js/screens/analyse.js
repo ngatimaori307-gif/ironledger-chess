@@ -8,6 +8,7 @@ import { ANALYSE } from "../config.js";
 import { esc } from "./ui.js";
 import { toolsHtml, wireTools } from "./gameview.js";
 import { onLeave } from "../app.js";
+import { heldBy } from "../friends.js";
 
 export const personGameOn = () => { try { return sessionStorage.getItem(ANALYSE.lockKey) === "1"; } catch { return false; } };
 export function setPersonGame(on) { try { if (on) sessionStorage.setItem(ANALYSE.lockKey, "1"); else sessionStorage.removeItem(ANALYSE.lockKey); } catch { /* none */ } }
@@ -49,6 +50,7 @@ export function renderAnalyse(v) {
   async function think() {
     const me = ++ask, fen = c.fen(), turn = c.turn();
     if (c.isGameOver()) { evalEl.textContent = c.isCheckmate() ? `${turn === "w" ? "Black" : "White"} has mated` : "Drawn"; linesEl.innerHTML = ""; return; }
+    const who = heldBy(c); if (who) { evalEl.textContent = `That's your game with ${who}. No engine on it until it's over.`; linesEl.innerHTML = ""; return; }      // 1.37.0: a friend's game that waits
     evalEl.textContent = "Stockfish is thinking…"; linesEl.innerHTML = "";
     try {
       const ls = await engine.lines(fen, { multipv: ANALYSE.lines, depth: ANALYSE.depth, ms: ANALYSE.ms });

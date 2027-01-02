@@ -1,7 +1,7 @@
 # Iron Ledger Chess
 
-A chess game for the phone: play the computer at the level you choose — Stockfish, or Maia-3 and Maia, which play like people — climb The Ladder, or play a friend on another phone
-with an invite link. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and keep it
+A chess game for the phone: play the computer at the level you choose — Stockfish, or Maia-3 and Maia, which play like people — climb The Ladder, or play your friends on their
+own phones, with a clock or without one. Open it at **https://ngatimaori307-gif.github.io/ironledger-chess/** and keep it
 as an app: Home shows the taps for an iPhone, and one button on Android.
 
 The sets and colours are modern Māori art, designed by the developer of Iron Ledger.
@@ -20,12 +20,18 @@ The sets and colours are modern Māori art, designed by the developer of Iron Le
   under its own licence — `vendor/lichess/`, list in `vendor/lichess/COPYING.md` (tools/looks_pack.py); Iron Ledger's own colour boards
   and its Staunton wood set
 - chess.js (BSD-2-Clause) for the rules — `vendor/chess.js`
-- PeerJS (MIT) for Play a Friend — `vendor/peerjs.min.js`
+- PeerJS (MIT) for a game by a link — `vendor/peerjs.min.js`
+- noble-secp256k1 (MIT) by Paul Miller, for the keys the friends' letters are signed and sealed with — `js/secp.min.js`, licence in `js/secp.LICENSE.md`
 - Fonts: Cinzel and Alegreya Sans (SIL Open Font License), from Google Fonts
 - From Iron Ledger, by its developer: the flat board's pinch-zoom (`js/flatzoom.js`), the eyes-and-glasses log (`js/eyes.js`) and
-  every game sent by itself to his son's Iron Ledger (`js/sendgames.js`): posted to an ntfy.sh topic his son's app collects
-  whenever it runs, and straight across PeerJS when both apps are open; posted again until his son's app confirms it. Profile says
-  what has arrived. The topic names are in this public code, so anyone reading it could read the games posted there
+  every game sent by itself to his son's Iron Ledger (`js/sendgames.js`), with the app's problem reports: sealed, with the friends'
+  post (1.37.0; through ntfy.sh until 16 December 2026, which takes nothing from a web page any more), and straight across PeerJS when
+  both apps are open; left again until his son's app confirms it. Profile says what has arrived. Only his son's app can read them
+- From Iron Ledger too (1.37.0): Friends (v9.80). Each app has a friend code; a code or a link adds a friend, and both say yes. A challenge says its time (unlimited, or 1 to 30 minutes)
+  and the colours; a game waits as long as it has to, whoever's app is shut, and the unfinished ones from before are there again. `js/friendbook.js` (what stands in the book, and how two
+  phones come to the same) and `js/friendpost.js` (the letters) are the same files in both apps. A letter is sealed for the one friend it is for and left at free public relays (Nostr, an open
+  standard): they see that two keys write to each other, never a name or a move. No analysis of a friend's game until it is over. `tools/friends_check.mjs`, `tools/friendpost_check.mjs`,
+  `tools/friends137_taps.py`. The whole war map has the lands' names written on it in place of medallions (v9.70), and the app asks on its own plate (`js/sure.js`, v9.79)
 - From Iron Ledger too (1.16.0): Black's carving made readable without lightening it, the lacquered 3D board with its inlaid line,
   the Lacquered wood board, and the 3D room (`js/room3d.js`, Me → 3D surroundings)
 - From Iron Ledger too (1.19.0): the 3D room's things (`js/roomprops.js`: his ledger, a chess clock, tea or a candle, bookcases,

@@ -48,11 +48,13 @@ export function render(v, arg) {
       <div class="wm-sel"><select class="wm-clock" aria-label="Clock">${CLOCKS.map(([k, n]) => `<option value="${k}"${k === (settings.clock || "") ? " selected" : ""}>${n}</option>`).join("")}</select></div>
       <button type="button" class="wm-play" aria-label="Play ${esc(opp.name)}">${emblem("swords")}<b>Play</b></button></div>`;
     q(".wm-clock").onchange = (e) => { settings.clock = e.target.value; saveSettings(); };
-    came = "";
+    came = ""; rise();
   }
+  /* 1.37.0 (Iron Ledger v9.78): a man with more to say stands higher over the map's edge. He had pushed the map up instead: it hopped under the finger, and the next rating touched was another land */
+  function rise() { const h = root.querySelector(".wm-card .ar-hero"); h.style.marginTop = ""; if (mode !== "all" && getComputedStyle(root).flexDirection === "column") h.style.marginTop = `${Math.min(0, Math.round((parseFloat(getComputedStyle(h).minHeight) || 0) - h.getBoundingClientRect().height))}px`; }
   function draw() { const f = lands.find((x) => x.id === land), list = shown[land]; title(f.name, `${list.filter(beaten).length} of ${list.length} beaten`); card(); if (mode === "all") roster(); else m.show(land, opp.id); }
-  function begin() {
-    if (!mayStart()) return; const me = pickColor(color); settings.lastOpp = opp.id; settings.lastColor = color; saveSettings();
+  async function begin() {
+    if (!await mayStart()) return; const me = pickColor(color); settings.lastOpp = opp.id; settings.lastColor = color; saveSettings();
     setCurrent({ mode: "computer", me, oppId: opp.id, moves: [], startedAt: Date.now(), ladder: false, tc: settings.clock || "" });
     versus({ id: opp.id, name: opp.name, rating: opp.rating, you, white: me === "w" }); go("#game/resume");                       // the board is made ready behind the two of them
   }

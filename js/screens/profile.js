@@ -7,7 +7,7 @@ import { esc } from "./ui.js";
 import { figure, hasFace } from "../arena.js";
 import { evaluate, STYLES } from "../style.js";
 import { loadReport } from "../review.js";
-import { confirmedKeys, ntfyState } from "../sendgames.js";
+import { confirmedKeys, waiting } from "../sendgames.js";
 import { summary as eyesSummary, EYES } from "../eyes.js";
 
 const ORDER = ["m3", "guard", "maia", "styled", "sf", "weak", "friend", "other"];
@@ -48,7 +48,7 @@ export function render(v, arg) {
 }
 /* 1.17.0 / 1.18.0: what has gone to his son's Iron Ledger by itself (js/sendgames.js), said plainly so he knows his games are sent */
 function sentLine() {
-  const n = confirmedKeys().size, w = ntfyState().waiting;
+  const n = confirmedKeys().size, w = waiting();
   return `<p class="sub pf-sent">Your games go by themselves, with your name on them, to your son's Iron Ledger: ${n} arrived${w ? `, ${w} on the way` : ""}.</p>`;
 }
 

@@ -3,14 +3,13 @@
    and ours"). While this app is open it tries each friend (the people played through Play a Friend) at their invite listener on
    PeerJS's meeting server — the same one invites use, nothing paid, no server of ours. Only Iron Ledger answers "games-hello"; another
    friend's Iron Ledger Chess doesn't, so nothing is sent there. Then the games that app hasn't confirmed go over, SEND.batch at a time,
-   as PGN (js/share.js). A game confirmed is never sent again. That road needs both apps open at once; 1.18.0 adds ntfy.sh (postNow below),
-   which his son's app collects whenever it runs.
+   as PGN (js/share.js). A game confirmed is never sent again. That road needs both apps open at once; the other (pack below) doesn't.
      {t:"games-hello", v, id, name} → {t:"games-want", v}      {t:"games", v, id, name, games:[{key, pgn}]} → {t:"games-ok", keys} | {t:"games-no", why} */
 import { PROTOCOL } from "./friend.js";
-import { GAMES_NTFY } from "./config.js";
 import { friends, myId, options, PRESENCE } from "./presence.js";
 import { games, settings } from "./store.js";
 import { gamePgn } from "./share.js";
+import { dropReports, record, reportsOut } from "./log.js";
 
 export const SEND = { key: "ilc-sent", batch: 25, helloMs: 9000, batchMs: 30000, everyMs: 5 * 60000, keepKeys: 1500 };
 const read = () => { try { return JSON.parse(localStorage.getItem(SEND.key) || "null") || {}; } catch { return {}; } };
@@ -49,52 +48,42 @@ function sendTo(peer, friend) {                       // → the number sent, or
     wait(SEND.helloMs);
   });
 }
-/* 1.18.0 (his son's word 26 Nov 17:43: "we should be able to receive them without having both apps open at once … they go to my app"):
-   the same games posted to his son's ntfy.sh topic, which his app collects whenever it runs. Its confirmations (the ack topic) are
-   read first; a confirmed game is never posted again, one not yet confirmed is posted again after GAMES_NTFY.repostMs. */
-const nread = () => { try { return JSON.parse(localStorage.getItem(GAMES_NTFY.key) || "null") || { ok: [], posted: {}, since: "" }; } catch { return { ok: [], posted: {}, since: "" }; } };
-const nwrite = (d) => { try { localStorage.setItem(GAMES_NTFY.key, JSON.stringify(d)); } catch { /* full: posted again later */ } };
+/* What the other app has said it has, by either road, and (1.37.0) how the games and the app's problem reports get there when the two are never open together: with the friends' post
+   (js/friendpost.js parcel). They had gone through ntfy.sh since 1.18.0 (his son's word 26 Nov 17:43: "we should be able to receive them without having both apps open at once"); since
+   16 December 2026 it takes nothing from a web page any more, and not one had arrived. A parcel is numbered, sealed for his son's app alone and left in one of POST.places; the numbers his
+   app has come back in its letter (friendbook.js f.got), and the place is free again. What wasn't taken by any relay, or has lain there for a day, is left once more. */
+export const PARCEL = { key: "ilc-parcels", okKey: "ilc-ntfy", againMs: 24 * 3600000, firstMs: 9000, full: .8 };
+const nread = () => { try { const d = JSON.parse(localStorage.getItem(PARCEL.okKey) || "null"); return { ok: [], ...d }; } catch { return { ok: [] }; } };
+const nwrite = (d) => { try { localStorage.setItem(PARCEL.okKey, JSON.stringify({ ok: d.ok })); } catch { /* full: kept next time */ } };
+const pread = () => { try { const d = JSON.parse(localStorage.getItem(PARCEL.key) || "null"); return { no: 0, out: {}, ...d }; } catch { return { no: 0, out: {} }; } };
+const pwrite = (d) => { try { localStorage.setItem(PARCEL.key, JSON.stringify(d)); } catch { /* full: left again next time, kept once there */ } };
 export function confirmedKeys() {                     // every game his son's app has said it has, by either road
   const out = new Set(nread().ok); for (const f of Object.values(read())) for (const k of f.keys || []) out.add(String(k)); return out;
 }
-export function parts(text) {                         // one message, or parts under ntfy.sh's limit (whole characters, never split)
-  const enc = new TextEncoder(); if (enc.encode(text).length <= GAMES_NTFY.partBytes) return [text];
-  const out = []; let cur = "";
-  for (const ch of text) { if (enc.encode(cur + ch).length > GAMES_NTFY.partBytes) { out.push(cur); cur = ""; } cur += ch; }
-  if (cur) out.push(cur); return out;
-}
-let posting = null;
-export function postNow() {
-  if (posting || !navigator.onLine) return posting || Promise.resolve(0);
-  posting = (async () => {
-    const d = nread(); let posted = 0;
-    try {                                              // what arrived (his app's confirmations)
-      const r = await fetch(`${GAMES_NTFY.base}/${GAMES_NTFY.ackTopic}/json?poll=1&since=${encodeURIComponent(d.since || GAMES_NTFY.since)}`);
-      const lines = (await r.text()).split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((m) => m && m.event === "message");
-      const ok = new Set(d.ok);
-      for (const m of lines) { try { const b = JSON.parse(m.message); if (b && b.t === "ok") for (const k of b.keys || []) ok.add(String(k)); } catch { /* not ours */ } }
-      if (lines.length) d.since = lines[lines.length - 1].id;
-      d.ok = [...ok].slice(-SEND.keepKeys);
-    } catch { nwrite(d); return 0; }                     // ntfy.sh not reached: tried again next time
-    const done = confirmedKeys(); for (const k of d.ok) done.add(k);
-    const now = Date.now(), todo = games().filter((g) => g && g.pgn && g.at && !done.has(String(g.at)) && !(now - (d.posted[String(g.at)] || 0) < GAMES_NTFY.repostMs)).reverse();
-    for (const g of todo.slice(0, GAMES_NTFY.postsPerRun)) {
-      const key = String(g.at), pieces = parts(gamePgn(g, settings.name));
-      if (pieces.length > GAMES_NTFY.maxParts) { d.posted[key] = now; continue; }     // far past any real game: left out
-      try {
-        for (let i = 0; i < pieces.length; i++) {
-          const body = { v: PROTOCOL, id: myId(), n: settings.name || "", k: key, p: pieces[i], ...(pieces.length > 1 ? { i, of: pieces.length } : {}) };
-          const r = await fetch(`${GAMES_NTFY.base}/${GAMES_NTFY.topic}`, { method: "POST", body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status);
-        }
-        d.posted[key] = now; posted++;
-      } catch { break; }                                 // ntfy.sh busy or away: the rest wait for the next round
+export const waiting = () => new Set(Object.values(pread().out).flatMap((o) => Object.values(o)).flatMap((p) => p.keys)).size;      // on the way, not there yet
+const bytes = (x) => new TextEncoder().encode(JSON.stringify(x)).length, text = (g) => ({ key: String(g.at), pgn: gamePgn(g, settings.name) });
+let packing = null;
+export function pack() { return packing ||= doPack().catch((e) => { record("info", `parcels: ${e.message}`); return 0; }).finally(() => { packing = null; }); }
+async function doPack() {
+  const [F, { POST }] = await Promise.all([import("./friends.js"), import("./friendpost.js")]), post = F.state.post; if (!post || !post.open()) return 0; let posted = 0;
+  for (const { f } of F.friends()) {
+    if (!f.pub || !f.wants) continue; const d = pread(), out = d.out[f.pub] ||= {};
+    for (const no of f.got || []) { const p = out[no]; if (!p) continue; const n = nread(); n.ok = [...new Set([...n.ok, ...p.keys])].slice(-SEND.keepKeys); nwrite(n); dropReports(p.reports); delete out[no]; pwrite(d); await post.parcel(f, p.place, null); }
+    const done = confirmedKeys(), all = games().filter((g) => g && g.pgn && g.at && !done.has(String(g.at))).reverse(), places = Array.from({ length: POST.places }, (_, i) => i);
+    const open = () => places.filter((n) => !Object.values(out).some((p) => p.place === n)), under = (k) => new Set(Object.values(out).flatMap((p) => p[k])), left = () => { const a = under("keys"), b = under("reports"); return [all.filter((g) => !a.has(String(g.at))), reportsOut().filter((r) => !b.has(r.id))]; };
+    let [todo, tell] = left();
+    if (!open().length && (todo.length || tell.length) && Object.values(out).reduce((a, p) => a + p.size, 0) < (POST.places - 1) * POST.parcelBytes * PARCEL.full) { for (const no of Object.keys(out)) delete out[no]; [todo, tell] = left(); }      // many small ones lie there: all in as few as will hold them
+    const leave = async (no, p) => { const what = { no: +no, id: myId(), games: all.filter((g) => p.keys.includes(String(g.at))).map(text), reports: reportsOut().filter((r) => p.reports.includes(r.id)) }; p.size = bytes(what); p.at = Date.now(); p.took = await post.parcel(f, p.place, what); pwrite(d); posted++; };
+    for (const place of open()) {
+      if (!todo.length && !tell.length) break; const p = { place, keys: [], reports: [] }; let size = 200;
+      while (tell.length && size < POST.parcelBytes / 2) { const r = tell.shift(); size += bytes(r) + 1; p.reports.push(r.id); }
+      while (todo.length) { const n = bytes(text(todo[0])) + 1; if (p.keys.length && size + n > POST.parcelBytes) break; const g = todo.shift(); if (n > POST.parcelBytes) continue; size += n; p.keys.push(String(g.at)); }      // (one longer than a whole parcel is no game of chess)
+      if (p.keys.length || p.reports.length) { const no = ++d.no; out[no] = p; pwrite(d); await leave(no, p); }
     }
-    for (const k of Object.keys(d.posted)) if (done.has(k)) delete d.posted[k];
-    nwrite(d); return posted;
-  })().finally(() => { posting = null; });
-  return posting;
+    for (const [no, p] of Object.entries(out)) if (!p.took || Date.now() - p.at > PARCEL.againMs) await leave(no, p);
+  }
+  return posted;
 }
-export const ntfyState = () => { const d = nread(); return { confirmed: d.ok.length, waiting: Object.keys(d.posted).length }; };
 let running = null;
 /* One round: every friend tried once. Never two rounds at once. */
 export function sendNow() {
@@ -110,8 +99,8 @@ export function sendNow() {
 }
 /* Started once: a round now, after every finished game (match.js), every SEND.everyMs while on screen, and when the app comes back. */
 export function startSending() {
-  const both = () => { postNow(); sendNow(); };      // 1.18.0: ntfy.sh (his app needn't be open) and, when it is, straight across
-  both();
+  const both = () => { pack(); sendNow(); };      // 1.37.0: with the friends' post (his app needn't be open) and, when it is, straight across
+  sendNow(); setTimeout(pack, PARCEL.firstMs); addEventListener("ilc-letter", pack); addEventListener("ilc-report", pack);      // (the post opens a moment after the app)
   setInterval(() => { if (document.visibilityState === "visible") both(); }, SEND.everyMs);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") both(); });
   addEventListener("online", both);

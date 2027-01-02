@@ -1,4 +1,4 @@
-/* Iron Ledger Chess — the player build. Screens by the page's #name; the bottom bar: Home · Play · Friend · Me. */
+/* Iron Ledger Chess — the player build. Screens by the page's #name; the bottom bar: Home · Play · Train · Friends · Me. */
 import { APP, FRIEND, THEMES } from "./config.js";
 import * as log from "./log.js";
 import { settings } from "./store.js";
@@ -32,7 +32,8 @@ async function route() {
   if (updated) { location.reload(); return; }
   const raw = location.hash.slice(1);
   const join = new RegExp(`^${FRIEND.joinHashKey}=([A-Za-z0-9]+)$`).exec(raw);
-  const [name, arg] = join ? ["friend", "join:" + join[1]] : raw.split("/");
+  const add = new RegExp(`^${FRIEND.addHashKey}=([A-Za-z0-9-]+)$`).exec(raw);      // 1.37.0: a friend's own link
+  const [name, arg] = join ? ["friend", "join:" + join[1]] : add ? ["friend", "add:" + add[1]] : raw.split("/");
   const screen = SCREENS[name] || "home";
   if (leave) { try { leave(); } catch (e) { log.record("error", e.message, { stack: e.stack }); } leave = null; }
   document.documentElement.dataset.screen = screen;
@@ -54,6 +55,7 @@ applyTheme(); applyBoard();
 document.title = APP.name;
 addEventListener("hashchange", route);
 route();
+import("./friends.js").then((f) => f.begin()).catch((e) => log.record("info", `friends: ${e.message}`));   // 1.37.0: what friends have done while the app was shut
 import("./presence.js").then((p) => p.start()).catch((e) => log.record("info", `invites not listened for: ${e.message}`));   // friends' invites pop up
 import("./sendgames.js").then((s) => s.startSending()).catch((e) => log.record("info", `games not sent: ${e.message}`));   // 1.17.0: every game to his son's Iron Ledger
 /* 1.28.0: a new version is used on the first opening after it is published, not the second. A phone's home-screen app often comes back

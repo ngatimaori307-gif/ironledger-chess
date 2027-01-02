@@ -110,8 +110,8 @@ export function render(v, arg) {
     if (!m || m.color !== col) return;
     const whatIf = g.mode === "computer" && g.oppId, ill = m.label === "mistake" || m.label === "blunder";
     el.innerHTML = `${whatIf ? `<button class="ilc-btn" id="rv-whatif">What if — play from here</button>` : ""}${ill ? `<button class="ilc-btn" id="rv-illusion">Illusion — what you hoped for</button>` : ""}`;
-    el.querySelector("#rv-whatif")?.addEventListener("click", () => {
-      if (!mayStart()) return;
+    el.querySelector("#rv-whatif")?.addEventListener("click", async () => {
+      if (!await mayStart()) return;
       setCurrent({ mode: "computer", me: g.me, oppId: g.oppId, moves: moves.slice(0, m.ply - 1).map((x) => x.from + x.to + (x.promotion || "")), startedAt: Date.now() });
       go("#game/resume");
     });

@@ -67,6 +67,7 @@ const STYLE = `
 .fight-pop { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 4px); left: 50%; width: min(100vw, 460px); height: ${POP_H}px; z-index: 60;
   pointer-events: none; transform: translateX(-50%); }
 @media (orientation: landscape) and (max-height: 520px) { .fight-pop { width: min(48vw, 380px); left: auto; right: 6px; transform: none; } }
+.fight-pop[hidden] { display: none; }
 .fight-pop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fight-pop .f-words { position: absolute; left: 0; right: 0; top: 8px; text-align: center; opacity: 0; }
 .fight-pop .f-say { font: 800 20px/1.1 "Cinzel", Georgia, serif; letter-spacing: .06em; color: #ffe9a8; -webkit-text-stroke: 4px #1b1a26; paint-order: stroke fill; }
@@ -88,6 +89,9 @@ function kinds(board, settings) {
   const f = board.fight, foe = f.foe() || {};
   return { meKind: myFighter(settings), foeKind: foe.kind || fighterFor(foe.name, settings) || (f.person ? "shadow" : "android"), foeName: foe.name || (f.person ? "Them" : "Computer") };
 }
+
+/* 1.37.0: an exchange ends with the page its board is on: it had gone on over the next one */
+if (typeof addEventListener === "function") addEventListener("hashchange", () => { const pop = document.querySelector(".fight-pop"); if (pop && pop.dataset.at !== location.hash) pop.hidden = true; });
 
 /* Board.set calls this for each move it animates (a game screen's board only). */
 export function onMove(board, { before, fen, last }, settings) {
@@ -121,6 +125,7 @@ async function next(board, run, settings) {
     pop = document.createElement("div"); pop.className = "fight-pop"; pop.setAttribute("role", "status"); document.body.append(pop);
     pop.innerHTML = `<canvas aria-hidden="true"></canvas><div class="f-hits"></div><div class="f-words"><div class="f-say"></div><div class="f-sub"></div></div>`;
   }
+  pop.hidden = false; pop.dataset.at = location.hash;
   const words = caption(r, meName, foeName, mine);
   pop.querySelector(".f-say").textContent = cut(words.big); pop.querySelector(".f-sub").textContent = cut(words.small);   // page text: no markup needed
   pop.setAttribute("aria-label", `${words.big} ${words.small}`);

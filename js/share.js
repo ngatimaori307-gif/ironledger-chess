@@ -18,7 +18,7 @@ export function gamePgn(g, name) {
   for (const side of ["White", "Black"]) if (heads[side] === "You") heads[side] = who;
   const out = { Event: `${SHARE.site} · ${eventOf(g)}`, Site: SHARE.site, Date: heads.Date || "????.??.??", Round: "-",
     White: heads.White || "?", Black: heads.Black || "?", Result: heads.Result || g.result || "*" };
-  if (g.mode !== "friend") out.TimeControl = "-";            // the computer played without a clock
+  if (g.mode !== "friend" && !heads.TimeControl) out.TimeControl = "-";            // the computer played without a clock (1.37.0: and where it had one, that is said: a 5-minute game went out as one without)
   if (g.why) out.Termination = g.why;                         // 1.17.0: how it ended, for the bot log (checkmate, resigned, …)
   for (const [k, v] of Object.entries(heads)) if (!(k in out)) out[k] = v;
   return Object.entries(out).map(([k, v]) => tag(k, v)).join("\n") + "\n\n" + (body || out.Result) + "\n";
